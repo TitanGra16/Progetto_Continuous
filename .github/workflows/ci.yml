@@ -1,0 +1,19 @@
+name: Controlli iniziali
+
+on:
+  pull_request:
+    branches: [Main]
+  push:
+    branches: [Main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verifica-struttura:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4

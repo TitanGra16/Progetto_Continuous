@@ -53,13 +53,21 @@ java -jar target/continuous-demo-0.1.0.jar
 
 Aprendo <http://localhost:8080/> compare un messaggio di prova. All'indirizzo <http://localhost:8080/health> compare `OK`. Per fermare il programma, premere `Ctrl+C`.
 
-In alternativa, con **Docker e Docker Compose** installati:
+In alternativa, con **Docker** installato e avviato (prima fermare l'eventuale applicazione Java locale):
 
 ```bash
-docker compose up --build
+docker build -t continuous-demo:local .
+docker run --rm -d --name continuous-demo -p 127.0.0.1:8080:8080 continuous-demo:local
 ```
 
-Poi aprire <http://localhost:8080/health>. Per interrompere usare `Ctrl+C`, quindi `docker compose down`.
+Poi aprire <http://localhost:8080/health>: la risposta attesa è `OK`. Per verificare l'avvio e arrestare il container:
+
+```bash
+bash src/scripts/smoke-test.sh
+docker stop continuous-demo
+```
+
+Su Linux, se Docker richiede privilegi amministrativi, anteporre `sudo` ai comandi `docker`. Docker Compose non è necessario per questa demo.
 
 Questi comandi **non pubblicano nulla online**: l'applicazione resta sul proprio computer.
 

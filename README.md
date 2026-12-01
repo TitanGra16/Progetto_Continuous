@@ -38,6 +38,7 @@ src/
 
 pom.xml             Build Maven
 Dockerfile          Immagine Docker dell'esempio
+compose.yaml        Avvio locale con Docker Compose
 ```
 
 Non abbiamo ancora definito frontend, database o altri microservizi: li aggiungeremo solo se servono per la traccia.
@@ -67,7 +68,15 @@ bash src/scripts/smoke-test.sh
 docker stop continuous-demo
 ```
 
-Su Linux, se Docker richiede privilegi amministrativi, anteporre `sudo` ai comandi `docker`. Docker Compose non è necessario per questa demo.
+In alternativa, con **Docker Compose** installato, il file `compose.yaml` permette di avviare la stessa demo (prima fermare eventuali altre istanze sulla porta 8080):
+
+```bash
+docker compose up --build -d
+bash src/scripts/smoke-test.sh
+docker compose down
+```
+
+Su Linux, se Docker richiede privilegi amministrativi, anteporre `sudo` ai comandi `docker`. Docker Compose è facoltativo.
 
 Questi comandi **non pubblicano nulla online**: l'applicazione resta sul proprio computer.
 

@@ -22,8 +22,8 @@ Assicurarsi di avere Git e di essere autorizzati ad accedere alla repository. Po
 ```bash
 git config --global user.name "Nome Cognome"
 git config --global user.email "email-usata-su-github"
-git clone https://github.com/TitanGra16/Progetto_Continous.git
-cd Progetto_Continous
+git clone https://github.com/TitanGra16/Progetto_Continuous.git
+cd Progetto_Continuous
 ```
 
 L'email può anche essere l'indirizzo `noreply` fornito da GitHub. Non condividiamo password o token.

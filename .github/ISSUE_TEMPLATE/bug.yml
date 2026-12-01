@@ -1,0 +1,29 @@
+name: Segnalazione bug
+description: Qualcosa non funziona come previsto
+title: "[BUG] "
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qual è il problema?
+    validations:
+      required: true
+  - type: textarea
+    id: passaggi
+    attributes:
+      label: Come si riproduce?
+      placeholder: "1. Avvio ...\n2. Chiamo ...\n3. Vedo ..."
+    validations:
+      required: true
+  - type: textarea
+    id: atteso
+    attributes:
+      label: Cosa dovrebbe succedere?
+    validations:
+      required: true
+  - type: textarea
+    id: ambiente
+    attributes:
+      label: Ambiente o log utili (senza password)
+    validations:
+      required: false

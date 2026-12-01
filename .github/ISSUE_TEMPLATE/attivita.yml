@@ -1,0 +1,26 @@
+name: Attività
+description: Una cosa da preparare o sistemare
+title: "[TASK] "
+body:
+  - type: textarea
+    id: lavoro
+    attributes:
+      label: Cosa dobbiamo fare?
+      description: Spieghiamo l'attività in poche righe.
+      placeholder: "Esempio: preparare il documento dei requisiti"
+    validations:
+      required: true
+  - type: textarea
+    id: fine
+    attributes:
+      label: Quando possiamo considerarla finita?
+      description: Elencare risultati verificabili.
+      placeholder: "- [ ] Documento scritto\n- [ ] Controllato da un altro componente"
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: Note o dubbi (facoltativo)
+    validations:
+      required: false

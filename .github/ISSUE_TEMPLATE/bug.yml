@@ -24,6 +24,7 @@ body:
   - type: textarea
     id: ambiente
     attributes:
-      label: Ambiente o log utili (senza password)
+      label: Ambiente o log utili
+      description: Non inserire credenziali o dati sensibili.
     validations:
       required: false

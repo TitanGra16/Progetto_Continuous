@@ -1,19 +1,18 @@
-# Come lavoriamo insieme
+# Collaborare al progetto
 
-Questa guida è per tutti e quattro. Non dobbiamo usare Git in modo complicato: l'importante è non perdere le modifiche degli altri e riuscire a capire cosa è stato fatto.
+Questa guida raccoglie le regole pratiche per contribuire al repository. Il processo Agile e l'organizzazione Kanban sono descritti in [docs/processo-sviluppo.md](docs/processo-sviluppo.md).
 
 ## Regole principali
 
-1. **Una Issue per ogni attività**: serve a spiegare cosa fare e come capire se è finita.
-2. **Un branch per ogni attività**, non uno per ogni persona.
-3. **Niente push diretti su `Main`** durante il normale sviluppo.
-4. **Una Pull Request** per proporre il lavoro finito.
-5. **Una revisione da un compagno** prima del merge.
-6. **Squash and merge** per integrare il lavoro in `Main`.
-7. Branch eliminato dopo il merge, così la repository resta ordinata.
-8. Se un cambiamento può interferire col lavoro di un altro, ci sentiamo prima.
+1. Creiamo una **Issue per ogni attività operativa** e un branch temporaneo per svolgerla; non usiamo branch personali fissi.
+2. Durante lo sviluppo ordinario non facciamo push diretti su `Main`: proponiamo le modifiche con una Pull Request verso `Main`.
+3. Prima del merge è richiesta la review di almeno un altro componente e la CI deve essere verde.
+4. Integriamo con **Squash and merge**. Il branch remoto viene eliminato automaticamente.
+5. Se una modifica può interferire con il lavoro di un altro, ci coordiniamo prima.
 
-Il branch si chiama **`Main` con la M maiuscola** nella repository che stiamo usando.
+Il branch stabile si chiama **`Main` con la M maiuscola**; non usiamo un branch `Develop`.
+
+Queste sono regole concordate dal gruppo. La protezione di `Main` non è attiva nella repository privata per le limitazioni disponibili, quindi GitHub non le impone tecnicamente.
 
 ## Prima configurazione (una sola volta per PC)
 
@@ -91,10 +90,10 @@ Su GitHub: **Pull requests → New pull request**.
 - Base: `Main`.
 - Compare: `feature/12-nuovo-endpoint`.
 - Scrivere cosa è cambiato e come è stato verificato.
-- Inserire nella descrizione `Closes #12` per chiudere automaticamente la Issue quando la PR viene integrata nel branch predefinito.
+- Inserire `Closes #12` solo se questa PR completa l'intera Issue; per un lavoro parziale non usare la chiusura automatica.
 - Chiedere una review a un componente diverso dall'autore.
 
-Controlliamo anche l'esito della pipeline nella scheda della PR.
+La CI deve risultare verde prima del merge.
 
 ### 6. Fare il merge
 
@@ -131,17 +130,18 @@ Se Git segnala conflitti:
 
 **Non usare `git push --force` per risolvere i conflitti** e non cancellare il lavoro di un compagno senza parlarne.
 
-## Come usiamo le Issues
+## Product Backlog, Issues e Project
 
-Per iniziare usiamo i modelli già presenti in `.github/ISSUE_TEMPLATE/`:
+Il **Product Backlog** è organizzato su Excel per raccogliere user stories con ID, criteri di accettazione, priorità e stime. La traccia e i contenuti del backlog finale non sono ancora formalizzati. Anche gli obiettivi e le attività pianificate per la settimana sono organizzati su Excel. Non aggiungere stime o priorità all'Issue come sostituti dei dati del backlog.
 
-- **Attività**: compiti generici, preparazione e documentazione.
-- **Funzionalità**: comportamento nuovo da aggiungere all'applicazione.
-- **Bug**: qualcosa che non funziona come dovrebbe.
+Apriamo GitHub Issues per le attività operative, usando i modelli disponibili (attività, funzionalità e bug). Quando applicabile, riportiamo nell'Issue l'ID della user story Excel. La board privata [Progetto Continuous](https://github.com/users/TitanGra16/projects/6/views/1) è la fonte dello stato:
 
-Ogni Issue dovrebbe avere un titolo semplice, una persona responsabile (assignee) e dei criteri per capire quando il lavoro è finito. Per esempio: "L'app risponde `OK` su `/health` e il test passa".
+- **Backlog**: da pianificare; **Ready**: pronta; **In Progress**: in sviluppo; **In Review**: PR pronta per review; **Done**: completata.
+- I limiti organizzativi sono 4 elementi in In Progress e 4 in In Review. Non sono limiti tecnici o alle assegnazioni.
+- L'aggiunta di Issue aperte al Project, la chiusura e la riapertura sono automatizzate; gli altri passaggi di stato sono manuali.
+- Le label principali sono `enhancement`, `bug`, `documentation`, `testing`, `ci-cd`, `infrastructure` e `technical-debt`.
 
-Se ci fa comodo, in seguito creiamo un progetto Kanban su GitHub Projects con colonne **Da fare → In corso → In review → Fatto**. Non è indispensabile per iniziare.
+Ogni Issue deve descrivere il lavoro e i risultati verificabili. Il Project, non il testo dell'Issue o un campo Iteration, è il riferimento per lo stato corrente.
 
 ## Cosa controllo quando faccio una review
 
@@ -153,17 +153,13 @@ Se ci fa comodo, in seguito creiamo un progetto Kanban su GitHub Projects con co
 
 Se manca qualcosa, lasciare un commento chiaro e proporre la correzione. La review serve per migliorare il lavoro, non per dare voti tra noi.
 
-## Protezione di Main (da configurare su GitHub)
-
-Quando abbiamo impostato la repository, ci conviene creare una regola per `Main` che richieda Pull Request, almeno **una approvazione** e il superamento dei controlli CI prima del merge (se il piano e i permessi GitHub lo consentono). Queste regole **non sono attivate dal semplice contenuto di questo ZIP**: vanno configurate nelle impostazioni della repository.
-
 ## Prima di chiedere il merge
 
-- [ ] Ho collegato la PR alla Issue (`Closes #numero`).
+- [ ] Ho collegato la Issue con `Closes #numero` solo se la PR la completa interamente.
 - [ ] Il lavoro è stato verificato localmente.
-- [ ] La pipeline passa, se configurata.
+- [ ] La CI è verde.
 - [ ] Ho controllato il diff e non ho inserito file personali.
 - [ ] Ho aggiornato i documenti se ho cambiato comportamento o configurazione.
-- [ ] Un altro componente ha revisionato la PR.
+- [ ] Almeno un altro componente ha revisionato la PR.
 
 Quando non sappiamo come fare qualcosa, lo scriviamo nella Issue e ne discutiamo. Meglio chiedere che rischiare di perdere il lavoro.

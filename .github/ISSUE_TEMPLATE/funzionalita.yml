@@ -9,6 +9,14 @@ body:
       placeholder: "Come utente vorrei ..., così posso ..."
     validations:
       required: true
+  - type: input
+    id: user_story_excel
+    attributes:
+      label: ID user story nel Product Backlog Excel (se applicabile)
+      description: Riportare l'ID della user story collegata, se presente nel backlog.
+      placeholder: "Riportare l'ID esatto indicato nel backlog"
+    validations:
+      required: false
   - type: textarea
     id: accettazione
     attributes:

@@ -8,18 +8,18 @@ Questa è una versione **riassunta con parole nostre** del PDF "Criteri valutazi
 
 - [ ] **1. Obiettivo e utenti:** descrivere a chi serve l'app e perché. → `docs/progetto.md`
 - [ ] **2. Requisiti:** indicare funzionalità e requisiti non funzionali (es. tempi, sicurezza). → `docs/progetto.md`
-- [ ] **3. Scelta SDP:** confrontare brevemente Agile e sequenziale, spiegando la scelta. → `docs/processo-sviluppo.md`
-- [ ] **4. Framework:** spiegare perché usiamo Kanban (oppure cambiarlo se la traccia lo richiede). → `docs/processo-sviluppo.md`
-- [ ] **5. Team, ruoli e attività:** mostrare chi fa cosa, come ci organizziamo e come ci confrontiamo. → `docs/processo-sviluppo.md`
-- [ ] **6. Backlog e storie utente:** Issues con criteri di accettazione. → GitHub Issues
-- [ ] **7. Iterazioni e avanzamento:** lavorare per piccoli obiettivi e segnare lo stato. → GitHub Issues/Projects, `docs/processo-sviluppo.md`
-- [ ] **8. Debito tecnico:** trovare e gestire qualche problema di qualità o miglioramento. → `docs/technical-debt.md`
+- [ ] **3. Scelta SDP:** motivare la scelta Agile rispetto a un processo sequenziale. → `docs/processo-sviluppo.md`
+- [ ] **4. Framework:** motivare l'organizzazione Kanban e descriverne il flusso. → GitHub Projects, `docs/processo-sviluppo.md`
+- [ ] **5. Team, ruoli e attività:** documentare i componenti, l'organizzazione del lavoro e il confronto nel gruppo senza attribuire ruoli non concordati. → `docs/processo-sviluppo.md`
+- [ ] **6. Backlog e storie utente:** Product Backlog Excel con ID, user stories, criteri di accettazione, priorità e stime; GitHub Issues per le attività operative. → Excel + GitHub Issues
+- [ ] **7. Pianificazione e avanzamento:** definire obiettivi settimanali e misurare attività pianificate/completate, percentuale di completamento, incomplete o bloccate ed esiti CI. → Excel, GitHub Projects, `docs/processo-sviluppo.md`
+- [ ] **8. Debito tecnico:** individuare e gestire problemi di qualità o miglioramento. → GitHub Issues con label `technical-debt`
 
 ## Git e collaborazione
 
 - [ ] **9. Branching model:** spiegare la scelta di GitHub Flow. → `CONTRIBUTING.md`
-- [ ] **10. Configurazione GitHub:** usare Issues; definire e, se possibile, attivare protezione di Main e code review. → GitHub + `CONTRIBUTING.md`
-- [ ] **11. Funzionalità GitHub avanzate:** dimostrare almeno una Pull Request e uno **squash merge**. → link alle PR
+- [ ] **10. Configurazione GitHub:** usare repository, Issues, Project, label e regole di collaborazione; la branch protection non è attiva nella repository privata e le regole del gruppo non sono imposte tecnicamente. → GitHub + `CONTRIBUTING.md`
+- [ ] **11. Funzionalità GitHub avanzate:** dimostrare almeno una Pull Request revisionata e uno **squash merge**. → link alle PR
 
 ## Architettura, cloud e sicurezza
 

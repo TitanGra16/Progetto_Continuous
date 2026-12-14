@@ -1,6 +1,6 @@
-# Scelte tecnologiche (iniziali)
+# Scelte tecnologiche
 
-Queste sono le tecnologie che abbiamo deciso di provare nella base. Le confermeremo quando arriverà la traccia.
+Queste sono le tecnologie e gli strumenti usati per la base del progetto. La traccia e il backlog del progetto finale non sono ancora formalizzati; le scelte applicative potranno essere riviste quando saranno definiti.
 
 | Cosa ci serve | Per ora scegliamo | Alternativa / perché |
 | --- | --- | --- |
@@ -10,14 +10,15 @@ Queste sono le tecnologie che abbiamo deciso di provare nella base. Le confermer
 | Pipeline | GitHub Actions | È dentro GitHub; Jenkins sarebbe possibile ma richiede una configurazione separata. |
 | Container | Docker | Per provare avvio e versione dell'immagine. |
 | Più container | Docker Compose | Il professore lo permette come alternativa a Kubernetes nei progetti semplici. |
-| Gestione codice | GitHub Flow | Un branch per attività, PR, squash merge. |
-| Organizzazione | Issues + Kanban leggero | Facile da capire in quattro. |
+| Gestione codice | GitHub Flow | Branch temporaneo per attività, PR verso `Main`, review e squash merge. |
+| Product Backlog | Excel | User stories con ID, criteri di accettazione, priorità e stime; pianificazione settimanale sullo stesso strumento. |
+| Attività e stato | GitHub Issues + GitHub Projects | Issues per le attività operative; il Project è la fonte dello stato Kanban. |
 
 ## XaaS / cloud
 
-Dovremo indicare i servizi effettivamente usati nel progetto finale:
+Servizi e ambienti effettivamente usati:
 
-- **SaaS:** GitHub come servizio online per codice, PR e automazioni.
+- **SaaS:** GitHub per repository, Issues, Pull Requests, Project e automazioni.
 - **IaaS / PaaS:** da scegliere **solo se servirà** un hosting o ambiente cloud vero.
 - **Risorse dinamiche:** per adesso eseguiamo l'esempio in container Docker in locale.
 

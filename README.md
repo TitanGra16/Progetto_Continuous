@@ -2,7 +2,7 @@
 
 Repository per il corso **Continuous Integration and Development** dell'Università degli Studi dell'Aquila (prof. Tiziano Lombardi).
 
-Siamo ancora nella fase iniziale: **la traccia del progetto finale non è arrivata**. Per ora abbiamo preparato una base semplice per provare GitHub, Maven, i test, Docker e una pipeline CI. Il piccolo programma Java che trovate qui serve solo come esercizio e potrà essere sostituito quando sapremo cosa realizzare.
+Siamo ancora nella fase iniziale: **la traccia del progetto finale e il backlog non sono ancora formalizzati**. La base attuale serve a provare GitHub, Maven, i test, Docker e una pipeline CI. Il piccolo programma Java è solo un esempio e non definisce l'architettura o i requisiti del progetto finale.
 
 ## Il gruppo
 
@@ -11,18 +11,17 @@ Siamo ancora nella fase iniziale: **la traccia del progetto finale non è arriva
 - Francesco Patricelli
 - Davide Benignetti
 
-Lavoriamo tutti sullo stesso repository, senza branch personali fissi. Le attività vengono decise insieme e organizzate con le **GitHub Issues**.
+Lavoriamo tutti sullo stesso repository, senza branch personali fissi. Usiamo un processo Agile con organizzazione **Kanban**. Il Product Backlog e la pianificazione settimanale sono su Excel; le attività operative sono gestite con GitHub Issues e il loro stato ufficiale è nel [GitHub Project](https://github.com/users/TitanGra16/projects/6/views/1).
 
-## Come lavoriamo (in breve)
+## Flusso di lavoro (in breve)
 
-1. Apriamo una **Issue** per il lavoro da fare (descrizione e criteri per considerarlo concluso).
-2. Creiamo un branch da `Main`, ad esempio `feature/12-servizio-utenti` o `docs/15-requisiti`.
-3. Lavoriamo sul branch, facciamo commit e lo pubblichiamo.
-4. Apriamo una **Pull Request** verso `Main`, scrivendo `Closes #12` nella descrizione.
-5. Un altro componente controlla la PR. Se i test passano, facciamo **Squash and merge**.
-6. Eliminiamo il branch e passiamo alla prossima attività.
+1. Pianifichiamo la settimana su Excel, scegliendo le user stories dal Product Backlog.
+2. Creiamo una **Issue** per ciascuna attività operativa e seguiamo il suo stato nel Project: Backlog, Ready, In Progress, In Review, Done.
+3. Creiamo un branch temporaneo da `Main`, sviluppiamo e apriamo una **Pull Request** verso `Main`.
+4. Un altro componente revisiona la PR e la CI deve essere verde. Se la PR completa l'Issue, la colleghiamo con `Closes #numero`.
+5. Integriamo con **Squash and merge**; il branch remoto viene eliminato automaticamente.
 
-La guida con tutti i comandi e le regole è in **[CONTRIBUTING.md](CONTRIBUTING.md)**.
+I limiti organizzativi della board sono 4 elementi in In Progress e 4 in In Review; non sono blocchi tecnici né limiti alle assegnazioni. Per il flusso completo e le regole operative, vedere [CONTRIBUTING.md](CONTRIBUTING.md), [processo di sviluppo](docs/processo-sviluppo.md) e [workflow del team](docs/team-workflow.md).
 
 ## Cartelle principali
 

@@ -169,3 +169,149 @@ I requisiti non funzionali descrivono le caratteristiche che il sistema deve ris
 - RNF-17: L'applicazione deve poter essere avviata attraverso Docker Compose, seguendo le istruzioni presenti nella documentazione.
 - RNF-18: L'ambiente di sviluppo deve poter essere riprodotto sui computer dei componenti del gruppo.
 - RNF-19: Le configurazioni necessarie alla compilazione, ai test e all'avvio dell'applicazione devono essere versionate nella repository.
+
+## 6. Regole del dominio
+
+Le regole del dominio definiscono i vincoli che devono essere rispettati durante il funzionamento dell'applicazione. Queste regole rappresentano un riferimento comune per lo sviluppo delle funzionalità e dei relativi test.
+
+### 6.1 Utenti e autenticazione
+
+- Ogni utente deve essere identificato da un account personale.
+- Non possono esistere due account con lo stesso indirizzo email.
+- La registrazione richiede nome, cognome, email e password.
+- A ogni nuovo account registrato viene assegnato automaticamente il ruolo di cliente.
+- Un cliente non può assegnarsi autonomamente il ruolo di gestore.
+- L'account del gestore viene predisposto durante la configurazione del sistema.
+- La consultazione dei tracciati non richiede l'autenticazione.
+- Per effettuare prenotazioni o iscriversi alle gare è necessario essere autenticati.
+- Le operazioni amministrative sono riservate al gestore.
+
+### 6.2 Tracciati
+
+- Il sistema gestisce un unico centro di go-kart, che può disporre di più tracciati.
+- Ogni tracciato possiede un nome, una descrizione, una lunghezza e una capienza massima.
+- Il nome è obbligatorio, mentre lunghezza e capienza devono essere maggiori di zero.
+- Soltanto il gestore può creare, modificare e disattivare un tracciato.
+- Nel catalogo vengono mostrati soltanto i tracciati attivi.
+- Un tracciato disattivato non può essere utilizzato per nuove prenotazioni o iscrizioni.
+- La disattivazione non deve eliminare le informazioni storiche associate al tracciato.
+
+### 6.3 Sessioni e prenotazioni
+
+Una sessione rappresenta un intervallo di tempo durante il quale i clienti possono utilizzare un determinato tracciato.
+
+- Le sessioni vengono configurate dal gestore su tracciati attivi.
+- Ogni sessione possiede una data, un orario di inizio, una durata e una capienza.
+- La durata deve essere positiva e la capienza non può superare quella del tracciato.
+- Non è possibile creare una sessione con un orario di inizio già trascorso.
+- Due sessioni sullo stesso tracciato non possono sovrapporsi.
+- Una sessione non può sovrapporsi a una gara sullo stesso tracciato.
+- Ogni cliente può prenotare un solo posto per ciascuna sessione.
+- Non sono consentite prenotazioni attive duplicate per lo stesso cliente e la stessa sessione.
+- La prenotazione viene confermata automaticamente se la sessione non è ancora iniziata e sono disponibili posti.
+- Non è possibile superare la capienza della sessione, anche in presenza di richieste contemporanee.
+- Il cliente può annullare una propria prenotazione soltanto prima dell'inizio della sessione.
+- L'annullamento libera un posto. Ripetere l'operazione non deve liberare ulteriori posti.
+
+Una prenotazione può assumere i seguenti stati:
+
+| Stato | Descrizione |
+| --- | --- |
+| Confermata | Il cliente ha un posto riservato nella sessione. |
+| Annullata | Il cliente ha rinunciato alla prenotazione e il posto è stato liberato. |
+
+### 6.4 Gare e iscrizioni
+
+Una gara rappresenta una competizione organizzata dal gestore su uno dei tracciati del centro.
+
+- Ogni gara possiede un nome, un tracciato, una data, un orario, una durata e un numero massimo di partecipanti.
+- Il tracciato utilizzato deve essere attivo al momento della creazione della gara.
+- La durata deve essere positiva e il numero massimo di partecipanti non può superare la capienza del tracciato.
+- Non è possibile organizzare una gara con un orario di inizio già trascorso.
+- Due gare sullo stesso tracciato non possono sovrapporsi.
+- Una gara non può sovrapporsi a una sessione sullo stesso tracciato.
+- Soltanto i clienti autenticati possono iscriversi.
+- Non sono consentite iscrizioni attive duplicate per lo stesso cliente e la stessa gara.
+- L'iscrizione viene confermata automaticamente se la gara non è ancora iniziata, il tracciato è attivo e sono disponibili posti.
+- Non è prevista un'approvazione manuale delle iscrizioni da parte del gestore.
+- Il numero di iscrizioni confermate non può superare il numero massimo di partecipanti, anche in presenza di richieste contemporanee.
+- Il cliente può annullare la propria iscrizione soltanto prima dell'inizio della gara.
+- L'annullamento libera un posto senza permettere che venga liberato più volte.
+- Il gestore può consultare l'elenco dei partecipanti confermati e il numero di posti disponibili.
+
+Un'iscrizione può assumere i seguenti stati:
+
+| Stato | Descrizione |
+| --- | --- |
+| Confermata | Il cliente risulta iscritto alla gara. |
+| Annullata | Il cliente ha rinunciato alla partecipazione. |
+
+La traccia prevede la possibilità di richiedere l'iscrizione a una gara. Il gruppo ha scelto di gestire automaticamente queste richieste, verificando la disponibilità e il rispetto delle condizioni previste.
+
+### 6.5 Disponibilità dei tracciati
+
+Le sessioni e le gare utilizzano gli stessi tracciati del centro. Per questo motivo è necessario gestire in maniera coordinata gli intervalli di utilizzo.
+
+- Uno stesso tracciato non può ospitare contemporaneamente due sessioni, due gare oppure una sessione e una gara.
+- Tracciati differenti possono essere utilizzati contemporaneamente.
+- La disponibilità dei posti dipende dalla capienza prevista e dal numero di prenotazioni o iscrizioni confermate.
+- Le prenotazioni e le iscrizioni annullate non occupano posti.
+- Una sessione o una gara già iniziata non può ricevere nuove prenotazioni o iscrizioni.
+
+### 6.6 Risultati, classifiche e storico
+
+- I tempi dei partecipanti vengono inseriti manualmente dal gestore.
+- È possibile registrare i risultati soltanto dopo la conclusione della gara.
+- Possono essere registrati risultati soltanto per partecipanti con un'iscrizione confermata.
+- Per ciascun partecipante viene registrato il miglior tempo sul giro.
+- I tempi vengono rappresentati mediante valori interi positivi in millisecondi.
+- Non possono esistere due risultati per la stessa iscrizione.
+- I risultati diventano consultabili dai clienti soltanto dopo la pubblicazione da parte del gestore.
+- Non è possibile pubblicare i risultati di una gara non conclusa o priva di risultati validi.
+- La classifica viene ordinata in ordine crescente rispetto ai tempi registrati.
+- In caso di parità, i partecipanti occupano la stessa posizione.
+- Lo storico di un tracciato comprende soltanto i risultati pubblicati delle gare associate a quel tracciato.
+- Lo storico non deve esporre indirizzi email o altri dati riservati dei partecipanti.
+
+Esempio di classifica con due partecipanti a pari merito:
+
+| Posizione | Partecipante | Miglior tempo (ms) |
+| --- | --- | --- |
+| 1 | Pilota A | 42500 |
+| 2 | Pilota B | 43100 |
+| 2 | Pilota C | 43100 |
+| 4 | Pilota D | 44800 |
+
+## 7. Vincoli e funzionalità escluse
+
+Per mantenere il progetto compatibile con il tempo a disposizione e con gli obiettivi del corso, il gruppo ha definito alcuni limiti.
+
+Non rientrano nell'attuale ambito del progetto:
+
+- Pagamenti online.
+- Gestione di più centri di go-kart.
+- Applicazioni native per dispositivi mobili.
+- Rilevamento automatico dei tempi tramite dispositivi hardware.
+- Invio automatico di notifiche tramite email o SMS.
+- Approvazione manuale delle richieste di iscrizione alle gare.
+- Registrazione pubblica di account con ruolo gestore.
+
+Queste funzionalità potranno essere valutate come possibili estensioni future, ma non fanno parte del Product Backlog attuale.
+
+## 8. Riferimenti e documentazione
+
+Il Product Backlog condiviso dal gruppo contiene le user stories, i criteri di accettazione, le priorità e le stime delle funzionalità.
+
+GitHub Issues viene utilizzato per gestire le singole attività, mentre il Project Kanban permette di monitorarne lo stato di avanzamento.
+
+Documentazione collegata:
+
+- [Architettura del sistema](architecture.md)
+- [Scelte tecnologiche](scelte-tecnologiche.md)
+- [Processo di sviluppo](processo-sviluppo.md)
+- [Workflow del team](team-workflow.md)
+- [Integrazione e distribuzione continua](ci-cd.md)
+- [DevSecOps](devsecops.md)
+- [Criteri di valutazione](criteri-valutazione.md)
+
+Il presente documento rappresenta il riferimento iniziale per i requisiti del progetto e potrà essere aggiornato durante lo sviluppo, in accordo con le decisioni del gruppo.

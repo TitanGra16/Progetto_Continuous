@@ -4,6 +4,38 @@
 **Anno accademico:** 2026/2027  
 **Gruppo:** MelonMusk
 
+## Indice
+
+- [1. Presentazione del progetto](#1-presentazione-del-progetto)
+  - [1.1 Traccia originale](#11-traccia-originale)
+  - [1.2 Descrizione](#12-descrizione)
+- [2. Obiettivi del progetto](#2-obiettivi-del-progetto)
+- [3. Attori del sistema](#3-attori-del-sistema)
+  - [3.1 Visitatore](#31-visitatore)
+  - [3.2 Cliente](#32-cliente)
+  - [3.3 Gestore](#33-gestore)
+- [4. Requisiti funzionali](#4-requisiti-funzionali)
+  - [4.1 Gestione utenti](#41-gestione-utenti)
+  - [4.2 Gestione dei tracciati](#42-gestione-dei-tracciati)
+  - [4.3 Gestione delle prenotazioni](#43-gestione-delle-prenotazioni)
+  - [4.4 Gestione delle competizioni](#44-gestione-delle-competizioni)
+  - [4.5 Gestione dei risultati](#45-gestione-dei-risultati)
+- [5. Requisiti non funzionali](#5-requisiti-non-funzionali)
+  - [5.1 Sicurezza](#51-sicurezza)
+  - [5.2 Affidabilità e integrità dei dati](#52-affidabilità-e-integrità-dei-dati)
+  - [5.3 Usabilità](#53-usabilità)
+  - [5.4 Manutenibilità e testabilità](#54-manutenibilità-e-testabilità)
+  - [5.5 Portabilità e riproducibilità](#55-portabilità-e-riproducibilità)
+- [6. Regole del dominio](#6-regole-del-dominio)
+  - [6.1 Utenti e autenticazione](#61-utenti-e-autenticazione)
+  - [6.2 Tracciati](#62-tracciati)
+  - [6.3 Sessioni e prenotazioni](#63-sessioni-e-prenotazioni)
+  - [6.4 Gare e iscrizioni](#64-gare-e-iscrizioni)
+  - [6.5 Disponibilità dei tracciati](#65-disponibilità-dei-tracciati)
+  - [6.6 Risultati, classifiche e storico](#66-risultati-classifiche-e-storico)
+- [7. Vincoli e funzionalità escluse](#7-vincoli-e-funzionalità-escluse)
+- [8. Riferimenti e documentazione](#8-riferimenti-e-documentazione)
+
 ## 1. Presentazione del progetto
 
 ### 1.1 Traccia originale

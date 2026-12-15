@@ -208,7 +208,7 @@ Le regole del dominio definiscono i vincoli che devono essere rispettati durante
 
 ### 6.1 Utenti e autenticazione
 
-- Ogni utente deve essere identificato da un account personale.
+- Ogni utente registrato deve essere identificato da un account personale.
 - Non possono esistere due account con lo stesso indirizzo email.
 - La registrazione richiede nome, cognome, email e password.
 - A ogni nuovo account registrato viene assegnato automaticamente il ruolo di cliente.
@@ -236,7 +236,7 @@ Una sessione rappresenta un intervallo di tempo durante il quale i clienti posso
 
 - Le sessioni vengono configurate dal gestore su tracciati attivi.
 - Ogni sessione possiede una data, un orario di inizio, una durata e una capienza.
-- La durata deve essere positiva e la capienza non può superare quella del tracciato.
+- La durata deve essere positiva, la capienza deve essere maggiore di zero e non può superare quella del tracciato.
 - Non è possibile creare una sessione con un orario di inizio già trascorso.
 - Due sessioni sullo stesso tracciato non possono sovrapporsi.
 - Una sessione non può sovrapporsi a una gara sullo stesso tracciato.
@@ -261,7 +261,7 @@ Una gara rappresenta una competizione organizzata dal gestore su uno dei traccia
 
 - Ogni gara possiede un nome, un tracciato, una data, un orario, una durata e un numero massimo di partecipanti.
 - Il tracciato utilizzato deve essere attivo al momento della creazione della gara.
-- La durata deve essere positiva e il numero massimo di partecipanti non può superare la capienza del tracciato.
+- La durata deve essere positiva, il numero massimo di partecipanti deve essere maggiore di zero e non può superare la capienza del tracciato.
 - Non è possibile organizzare una gara con un orario di inizio già trascorso.
 - Due gare sullo stesso tracciato non possono sovrapporsi.
 - Una gara non può sovrapporsi a una sessione sullo stesso tracciato.
@@ -309,7 +309,6 @@ Le sessioni e le gare utilizzano gli stessi tracciati del centro. Per questo mot
 - Lo storico di un tracciato comprende soltanto i risultati pubblicati delle gare associate a quel tracciato.
 - Lo storico non deve esporre indirizzi email o altri dati riservati dei partecipanti.
 - Nelle classifiche e nello storico dei tempi i partecipanti vengono identificati attraverso il proprio nome e cognome.
-- Non vengono mostrati indirizzi email o altri dati personali non necessari alla consultazione dei risultati.
 
 Esempio di classifica con due partecipanti a pari merito:
 

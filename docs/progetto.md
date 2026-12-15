@@ -227,6 +227,8 @@ Le regole del dominio definiscono i vincoli che devono essere rispettati durante
 - Nel catalogo vengono mostrati soltanto i tracciati attivi.
 - Un tracciato disattivato non può essere utilizzato per nuove prenotazioni o iscrizioni.
 - La disattivazione non deve eliminare le informazioni storiche associate al tracciato.
+- Il gestore non può disattivare un tracciato se sono presenti sessioni o gare future associate a esso.
+- In questo caso il sistema rifiuta la disattivazione e mostra un messaggio di errore.
 
 ### 6.3 Sessioni e prenotazioni
 
@@ -244,6 +246,7 @@ Una sessione rappresenta un intervallo di tempo durante il quale i clienti posso
 - Non è possibile superare la capienza della sessione, anche in presenza di richieste contemporanee.
 - Il cliente può annullare una propria prenotazione soltanto prima dell'inizio della sessione.
 - L'annullamento libera un posto. Ripetere l'operazione non deve liberare ulteriori posti.
+- Un cliente che ha annullato una prenotazione può prenotare nuovamente la stessa sessione, purché questa non sia ancora iniziata e siano disponibili posti.
 
 Una prenotazione può assumere i seguenti stati:
 
@@ -270,6 +273,7 @@ Una gara rappresenta una competizione organizzata dal gestore su uno dei traccia
 - Il cliente può annullare la propria iscrizione soltanto prima dell'inizio della gara.
 - L'annullamento libera un posto senza permettere che venga liberato più volte.
 - Il gestore può consultare l'elenco dei partecipanti confermati e il numero di posti disponibili.
+- Un cliente che ha annullato un'iscrizione può iscriversi nuovamente alla stessa gara, purché questa non sia ancora iniziata e siano disponibili posti.
 
 Un'iscrizione può assumere i seguenti stati:
 
@@ -304,6 +308,8 @@ Le sessioni e le gare utilizzano gli stessi tracciati del centro. Per questo mot
 - In caso di parità, i partecipanti occupano la stessa posizione.
 - Lo storico di un tracciato comprende soltanto i risultati pubblicati delle gare associate a quel tracciato.
 - Lo storico non deve esporre indirizzi email o altri dati riservati dei partecipanti.
+- Nelle classifiche e nello storico dei tempi i partecipanti vengono identificati attraverso il proprio nome e cognome.
+- Non vengono mostrati indirizzi email o altri dati personali non necessari alla consultazione dei risultati.
 
 Esempio di classifica con due partecipanti a pari merito:
 

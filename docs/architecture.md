@@ -136,3 +136,60 @@ propri; il frontend resterà separato dai moduli Java. Le versioni delle
 dipendenze Spring saranno gestite centralmente dal progetto radice. Non ci
 sarà un modulo condiviso per entità di dominio, per evitare che i servizi
 dipendano dai modelli interni gli uni degli altri.
+
+## Versioni, porte e configurazione locale
+
+Per mantenere un ambiente comune, tutti i moduli Java useranno Java 21,
+Spring Boot 4.2.0 e la stessa versione di MySQL 8.4.13 LTS. Java 21 è già
+impostato nel POM e nella CI del repository. La versione Spring Boot sarà
+definita una sola volta nel POM radice; le versioni del driver MySQL e di
+Flyway saranno gestite dal suo dependency management per evitare
+disallineamenti tra moduli.
+
+In Docker Compose ogni servizio Spring ascolterà sulla porta interna `8080`;
+le porte esposte solo su `localhost` saranno:
+
+| Servizio | Porta locale | Porta nel container |
+| --- | ---: | ---: |
+| User Service | `8081` | `8080` |
+| Booking Service | `8082` | `8080` |
+| Race Service | `8083` | `8080` |
+| MySQL | `3307` | `3306` |
+
+La porta locale `8080` resta disponibile per la demo attuale del repository.
+Tra container si useranno i nomi DNS `user-service`, `booking-service`,
+`race-service` e `mysql`, con le rispettive porte interne; le chiamate dei
+servizi non useranno `localhost`.
+
+Flyway gestirà lo schema con migrazioni SQL versionate, conservate
+separatamente in ciascun modulo in `src/main/resources/db/migration`. Ogni
+servizio applicherà le migrazioni soltanto al proprio database all'avvio.
+L'inizializzazione MySQL creerà i tre database e gli account dedicati; le
+applicazioni useranno ciascuna il proprio account, senza credenziali
+amministrative.
+
+Docker Compose imposterà le proprietà Spring per ogni modulo in questo modo:
+
+| Modulo | `SPRING_DATASOURCE_URL` | Username e password |
+| --- | --- | --- |
+| `user-service` | `jdbc:mysql://mysql:3306/user_db` | `USER_DB_USERNAME`, `USER_DB_PASSWORD` |
+| `booking-service` | `jdbc:mysql://mysql:3306/booking_db` | `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD` |
+| `race-service` | `jdbc:mysql://mysql:3306/race_db` | `RACE_DB_USERNAME`, `RACE_DB_PASSWORD` |
+
+Le configurazioni locali saranno fornite tramite `.env`, escluso dal
+controllo versione; `.env.example` conterrà solo nomi e valori segnaposto.
+Il file `.env` conterrà porte e credenziali; Docker Compose assegnerà a ogni
+container i valori `SPRING_DATASOURCE_USERNAME` e
+`SPRING_DATASOURCE_PASSWORD` riferiti al suo database.
+
+| Variabile | Uso |
+| --- | --- |
+| `USER_SERVICE_HOST_PORT`, `BOOKING_SERVICE_HOST_PORT`, `RACE_SERVICE_HOST_PORT`, `MYSQL_HOST_PORT` | Porte locali pubblicate; valori predefiniti `8081`, `8082`, `8083` e `3307`. |
+| `MYSQL_ROOT_PASSWORD` | Solo inizializzazione locale del container MySQL; mai usata dalle applicazioni. |
+| `USER_DB_USERNAME`, `USER_DB_PASSWORD`, `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, `RACE_DB_USERNAME`, `RACE_DB_PASSWORD` | Account applicativi, ciascuno limitato al proprio database. |
+| `USER_SERVICE_URL`, `BOOKING_SERVICE_URL` | Indirizzi interni usati dai servizi chiamanti, con i nomi DNS Docker. |
+| `BOOKING_SERVICE_INTERNAL_KEY`, `RACE_SERVICE_INTERNAL_KEY` | Credenziali tecniche distinte; User Service autorizza Booking e Race, mentre Booking autorizza Race. |
+| `CORS_ALLOWED_ORIGIN` | Origine esatta del frontend autorizzata dalle API. |
+
+`SERVER_PORT` resterà `8080` in tutti i container. Le chiavi e le password
+reali saranno presenti soltanto nel `.env` locale e non nei file versionati.

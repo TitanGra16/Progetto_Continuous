@@ -44,9 +44,9 @@ Scelte concordate finora:
 - I tracciati non vengono eliminati fisicamente: il flag `attivo` permette di
   preservare i riferimenti e lo storico.
 
-Il database dovrebbe usare MySQL 8.0.16 o successivo, così i vincoli `CHECK`
-sono applicati dal database. I servizi devono comunque validare i dati in
-ingresso e verificare i vincoli che coinvolgono più righe o database.
+L'ambiente comune usa MySQL 8.4.13 LTS; questa versione applica i vincoli
+`CHECK`. I servizi devono comunque validare i dati in ingresso e verificare
+i vincoli che coinvolgono più righe o database.
 
 ## Database `user_db` — User Service
 
@@ -78,9 +78,10 @@ Vincoli e indici aggiuntivi:
 Ogni account può avere una sola sessione attiva. Lo User Service genera il
 token con `SecureRandom`, lo restituisce al client e conserva soltanto il suo
 hash SHA-256 e la scadenza di otto ore. Un nuovo accesso sostituisce hash e
-scadenza precedenti. Il logout cerca la riga tramite l'hash del token
-presentato e invalida soltanto quella sessione: un vecchio token non può
-revocare una sessione successiva.
+scadenza precedenti. Il logout calcola l'hash del token presentato ed esegue
+un singolo aggiornamento atomico che imposta entrambi i campi a `NULL` solo
+se `hash_credenziale = :hashRicevuto`. Se un nuovo accesso ha già sostituito
+il token, l'aggiornamento non modifica la riga e non revoca la sessione nuova.
 
 ## Database `booking_db` — Booking Service
 
@@ -191,7 +192,13 @@ concorrenti.
 
 Il riferimento viene creato alla prima iscrizione e riutilizzato per le
 operazioni successive. La chiave primaria garantisce una sola riga per gara;
-le iscrizioni hanno una FK locale verso questa riga.
+le iscrizioni hanno una FK locale verso questa riga. All'inizio della
+transazione che registra o riattiva un'iscrizione, Race esegue un upsert sulla
+chiave primaria `gara_id` e poi legge la riga con `SELECT ... FOR UPDATE`,
+nella stessa transazione. Se due prime iscrizioni arrivano insieme, il vincolo
+univoco dell'upsert serializza la creazione: una sola riga viene inserita e
+entrambe le richieste bloccano poi la stessa riga. L'upsert non modifica
+`data_pubblicazione_risultati`.
 
 ### `iscrizione`
 
@@ -260,16 +267,21 @@ chiavi esterne.
 - La capienza di una sessione o gara deve essere positiva e non superare la
   capienza massima del tracciato. Booking verifica la regola nella stessa
   transazione che crea l'occupazione.
-- Per prenotare, annullare o riattivare una prenotazione, Booking avvia una
-  transazione e blocca la riga della sessione (`SELECT ... FOR UPDATE`),
-  verifica i posti confermati e aggiorna la prenotazione.
-- Per iscrivere, annullare o riattivare un'iscrizione, Race recupera da
-  Booking i dati della gara, quindi avvia una transazione e blocca la riga
-  locale univoca `gara_riferimento` (`SELECT ... FOR UPDATE`). Conta le
-  iscrizioni confermate e aggiorna quella del cliente solo se la gara non è
-  iniziata e resta capienza.
+- Per una nuova prenotazione o la riattivazione di una riga annullata, Booking
+  avvia una transazione, blocca la riga della sessione con `SELECT ... FOR UPDATE`,
+  verifica i posti confermati e aggiorna la prenotazione solo se resta
+  capienza. L'annullamento blocca la stessa riga ma non controlla la
+  disponibilità: cambia soltanto lo stato e libera il posto.
+- Per una nuova iscrizione o la riattivazione di una riga annullata, Race
+  recupera prima i dati aggiornati della gara da Booking; nella stessa
+  transazione esegue l'upsert di `gara_riferimento`, la legge con
+  `SELECT ... FOR UPDATE`, conta le iscrizioni confermate e scrive solo se
+  resta capienza. L'annullamento blocca la riga locale ma non controlla la
+  disponibilità: cambia soltanto lo stato e libera il posto.
 - Le chiavi univoche su sessione/utente e gara/utente impediscono duplicati
   anche se arrivano richieste ripetute.
+- La verifica della disponibilità dei posti si applica soltanto a nuove
+  prenotazioni o iscrizioni e alle riattivazioni, mai agli annullamenti.
 
 ### Sovrapposizione degli utilizzi
 
@@ -337,7 +349,7 @@ Sessioni, prenotazioni, gare e risultati passati restano consultabili.
 | --- | --- | --- | --- |
 | `POST /api/v1/autenticazione/registrazione` | Visitatore | `nome`, `cognome`, `email`, `password` | `201 Created`; restituisce `utenteId`, nome, cognome, email e ruolo `CLIENTE`. Email già registrata: `409`. |
 | `POST /api/v1/autenticazione/accesso` | Visitatore | `email`, `password` | `200 OK`; restituisce `utenteId`, `ruolo`, `credenzialeAccesso` opaca e `dataScadenza`. Credenziali errate: `401`. |
-| `POST /api/v1/autenticazione/uscita` | Cliente o gestore autenticato | Credenziale nell'intestazione `Authorization` | `204 No Content`; invalida soltanto la sessione associata al token presentato. Un token già sostituito non invalida la nuova sessione. |
+| `POST /api/v1/autenticazione/uscita` | Cliente o gestore autenticato | Credenziale nell'intestazione `Authorization` | `204 No Content`; invalida la sessione con un aggiornamento atomico condizionato all'hash del token presentato. Se il token è già stato sostituito, non revoca la sessione nuova; nessuna riga corrispondente è un esito idempotente. |
 
 ### Tracciati (Booking Service)
 
@@ -371,14 +383,15 @@ Sessioni, prenotazioni, gare e risultati passati restano consultabili.
 
 | Metodo e percorso | Permesso | Richiesta | Risposta e condizioni |
 | --- | --- | --- | --- |
-| `GET /api/v1/gare` | Cliente, gestore | Filtri facoltativi: `da`, `a`, `tracciatoId` | `200 OK`; gare future con nome, tracciato, data, orario, capienza e posti disponibili. Race compone i dati di programmazione ricevuti da Booking con il conteggio locale delle iscrizioni. Se Booking non è disponibile: `503`. |
+| `GET /api/v1/gare` | Cliente, gestore | Filtri facoltativi: `periodo` (`FUTURA` predefinito o `CONCLUSA`), `da`, `a`, `tracciatoId` | `200 OK`; gare corrispondenti con nome, tracciato, data, orario, capienza, posti disponibili e `risultatiPubblicati`. `FUTURA` seleziona gare non ancora iniziate; `CONCLUSA` quelle terminate, incluse le gare con risultati non pubblicati. Race compone i dati di Booking con le iscrizioni locali. Se Booking non è disponibile: `503`. |
 | `POST /api/v1/gare/{garaId}/iscrizioni` | Cliente autenticato | Nessun corpo | `201 Created` per una nuova iscrizione; `200 OK` se riattiva una riga annullata. Restituisce `iscrizioneId`, `garaId`, `stato`. Gara inesistente: `404`; gara piena, iniziata, tracciato inattivo o iscrizione già attiva: `409`. La disponibilità viene verificata con i dati aggiornati del Booking Service; se Booking non è raggiungibile: `503`. |
 | `GET /api/v1/iscrizioni/mie` | Cliente autenticato | Facoltativo: `stato` | `200 OK`; solo iscrizioni del cliente, incluse quelle annullate, con gara, tracciato, data, orario e stato. Se Booking non è disponibile per completare i dati: `503`. |
 | `DELETE /api/v1/iscrizioni/{iscrizioneId}` | Cliente proprietario | — | Annulla l'iscrizione e libera un posto; `204 No Content`. Ripetere la cancellazione non libera altri posti. Iscrizione altrui o inesistente: `404`; gara già iniziata: `409`. Se Booking non è raggiungibile per verificare l'orario: `503`. |
-| `GET /api/v1/gare/{garaId}/iscrizioni` | Gestore | — | `200 OK`; partecipanti confermati, numero di iscritti e posti disponibili aggiornati. Gara inesistente: `404`. |
+| `GET /api/v1/gare/{garaId}/iscrizioni` | Gestore | — | `200 OK`; partecipanti confermati, numero di iscritti e posti disponibili aggiornati. Per ogni partecipante include `tempoMiglioreMs` se già registrato, anche prima della pubblicazione. Gara inesistente: `404`. |
 | `PUT /api/v1/gare/{garaId}/iscrizioni/{iscrizioneId}/risultato` | Gestore | `tempoMiglioreMs` (intero positivo) | `201 Created` se inserisce il primo risultato; `200 OK` se corregge quello esistente prima della pubblicazione. Gara non terminata o iscrizione non confermata: `409`; iscrizione non appartenente alla gara: `404`. Risultati già pubblicati: `409 RISULTATI_GIA_PUBBLICATI`. |
 | `PUT /api/v1/gare/{garaId}/risultati/pubblicazione` | Gestore | Nessun corpo | `200 OK`; restituisce `dataPubblicazione`. Gara non terminata o senza risultati validi: `409`. La ripetizione della pubblicazione è idempotente. |
 | `GET /api/v1/gare/{garaId}/classifica` | Cliente, gestore | — | `200 OK`; classifica di una gara conclusa con risultati pubblicati, con posizione, nome, cognome e tempo migliore. Gara non terminata: `409 GARA_NON_TERMINATA`; risultati non pubblicati: `409 RISULTATI_NON_PUBBLICATI`. |
+| `GET /api/v1/storico/tracciati` | Cliente, gestore | — | `200 OK`; elenco dei tracciati con almeno un risultato pubblicato, inclusi quelli disattivati, con `tracciatoId`, nome, `tracciatoAttivo` e `numeroGareConRisultatiPubblicati`. Permette di raggiungere lo storico senza passare dal catalogo prenotabile. |
 | `GET /api/v1/tracciati/{tracciatoId}/storico-tempi` | Cliente, gestore | Facoltativi: `da`, `a` | `200 OK`; risultati pubblicati delle gare associate al tracciato, anche se disattivato, con nome, cognome, `dataOraGara` e tempo migliore. Nessun risultato: lista vuota. |
 
 La classifica ordina i tempi in millisecondi in ordine crescente; i pari merito

@@ -9,9 +9,9 @@
 
 1. Parte su Pull Request verso `Main` e push su `Main`.
 2. Prepara Java 21.
-3. Esegue `mvn clean verify` (compilazione + unit test).
-4. Esegue `docker build` per controllare che l'immagine si costruisca.
-5. Avvia il container e verifica che `/health` risponda `OK`.
+3. Esegue `mvn clean verify` dalla radice (compilazione + unit test di tutti i moduli Maven: la demo e i tre microservizi `user-service`, `booking-service`, `race-service`). La pipeline usa il Maven installato sul runner, non il Maven Wrapper.
+4. Esegue `docker build` per controllare che l'immagine della demo si costruisca.
+5. Avvia il container della demo e verifica che `/health` risponda `OK`.
 
 Dopo aver integrato una PR, il push su `Main` avvia nuovamente la CI: è l'evento che ci interessa mostrare per il punto 18.
 
@@ -27,4 +27,4 @@ Perché per un gruppo universitario con codice su GitHub è più immediato parti
 
 - Non pubblica immagini su registry.
 - Non effettua deployment su server o cloud.
-- Non testa una vera applicazione a microservizi, perché dobbiamo ancora avere la traccia.
+- Non costruisce immagini Docker dei microservizi e non ne verifica l'avvio: per ora compila i loro moduli ed esegue i loro test.

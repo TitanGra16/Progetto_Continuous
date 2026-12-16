@@ -1,0 +1,6 @@
+# Fine riga coerenti tra Windows e Linux (Issue #9).
+# Gli script per Linux devono avere terminatori LF, altrimenti "/bin/sh^M: bad interpreter".
+/mvnw       text eol=lf
+*.sh        text eol=lf
+# Gli script per Windows mantengono i terminatori CRLF.
+*.cmd       text eol=crlf

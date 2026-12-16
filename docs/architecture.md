@@ -93,11 +93,11 @@ conservano gli identificativi dell'utente o del tracciato necessari a
 collegare le informazioni, ma la relativa anagrafica rimane di proprietà del
 servizio responsabile.
 
-L'eventuale uso di un'unica istanza MySQL con tre database separati è una
-possibile configurazione di distribuzione, non una condivisione dei dati:
-ogni servizio deve usare solo il proprio database. La scelta finale di
-istanza, schemi, tabelle, chiavi e vincoli sarà descritta nel documento
-[Dati e contratti REST](api.md).
+La configurazione scelta è un'unica istanza MySQL con tre database separati:
+`user_db`, `booking_db` e `race_db`. Questo semplifica l'avvio locale
+e la CI senza condividere gli schemi: ogni servizio usa soltanto il proprio
+database e i propri dati. Le tabelle, le chiavi e i vincoli sono descritti nel
+documento [Dati e contratti REST](api.md).
 
 ## Motivazioni e alternative
 
@@ -136,4 +136,3 @@ servizi dipendano dai modelli interni gli uni degli altri.
 - Meccanismo concreto di compensazione e idempotenza per la riserva degli slot
   delle gare.
 - Struttura definitiva dei moduli Maven e framework applicativo.
-- Modalità di distribuzione dei database MySQL per ambiente locale e CI.

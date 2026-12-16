@@ -24,9 +24,13 @@ Scelte concordate finora:
 - Spring Security gestisce l'autenticazione e l'autorizzazione; le password
   sono memorizzate con BCrypt. Le chiamate interne usano credenziali
   distinte per servizio configurate tramite variabili d'ambiente.
-- In locale i servizi comunicano su HTTP nella rete Docker; le porte sono
-  pubblicate su `localhost` e il CORS è limitato all'origine del frontend.
-  HTTPS è previsto per un eventuale ambiente distribuito reale.
+- Il frontend locale, raggiungibile da `http://localhost:8080`, chiama
+  direttamente User Service su `http://localhost:8081`, Booking Service su
+  `http://localhost:8082` e Race Service su `http://localhost:8083`, senza
+  API Gateway. Le tre API consentono CORS soltanto dall'origine esatta
+  `http://localhost:8080`. In locale i servizi comunicano tra loro su HTTP
+  nella rete Docker; HTTPS è previsto per un eventuale ambiente distribuito
+  reale.
 - Ogni servizio usa credenziali MySQL con accesso limitato al proprio
   database, anche se i tre database risiedono sulla stessa istanza.
 
@@ -370,7 +374,7 @@ Sessioni, prenotazioni, gare e risultati passati restano consultabili.
 | `POST /api/v1/sessioni/{sessioneId}/prenotazioni` | Cliente autenticato | Nessun corpo | `201 Created` per una prenotazione nuova; `200 OK` se riattiva una riga annullata. Restituisce `prenotazioneId`, `sessioneId`, `stato`. Sessione piena, iniziata o non prenotabile, oppure prenotazione già attiva: `409`. |
 | `GET /api/v1/prenotazioni/mie` | Cliente autenticato | Facoltativo: `stato` | `200 OK`; solo prenotazioni del cliente, incluse quelle annullate, con tracciato, data, orario e stato. |
 | `DELETE /api/v1/prenotazioni/{prenotazioneId}` | Cliente proprietario | — | Annulla la prenotazione e libera un posto; `204 No Content`. Ripetere la cancellazione non libera altri posti. Prenotazione altrui o inesistente: `404`; sessione già iniziata: `409`. |
-| `GET /api/v1/sessioni/{sessioneId}/prenotazioni` | Gestore | — | `200 OK`; elenco delle prenotazioni e relativi stati, posti occupati e posti disponibili. Sessione inesistente: `404`. |
+| `GET /api/v1/sessioni/{sessioneId}/prenotazioni` | Gestore | — | `200 OK`; elenco delle prenotazioni con `utenteId`, nome, cognome e stato, posti occupati e posti disponibili. Sessione inesistente: `404`; User Service non disponibile per i nomi: `503`. |
 
 ### Programmazione gare (Booking Service)
 
@@ -406,7 +410,7 @@ le gare passate di un tracciato disattivato.
 | `POST /api/v1/interno/autenticazione/verifica` | Booking o Race Service, con `X-Credenziale-Servizio` | `credenziale` opaca dell'utente | `200 OK`; restituisce `utenteId`, `ruolo` e `dataScadenza` se la sessione è valida. Credenziale tecnica assente o non valida: `401`; credenziale utente scaduta o revocata: `401`. |
 | `GET /api/v1/interno/gare` | Race Service, con `X-Credenziale-Servizio` | Filtri facoltativi: `tracciatoId`, `da`, `a` | `200 OK`; elenco con `garaId`, `nome`, `tracciatoId`, `nomeTracciato`, `tracciatoAttivo`, `dataOraInizio`, `dataOraFine` e `capienzaMassima`. Include anche gare passate per comporre lo storico. |
 | `GET /api/v1/interno/gare/{garaId}` | Race Service, con `X-Credenziale-Servizio` | — | `200 OK`; restituisce gli stessi dati per una gara. È consultabile anche se passata o associata a un tracciato disattivato; gara inesistente: `404`. |
-| `POST /api/v1/interno/utenti/nomi-pubblici` | Race Service, con `X-Credenziale-Servizio` | `utentiId` | `200 OK`; restituisce per ciascun identificativo soltanto `utenteId`, `nome` e `cognome`, senza email o credenziali. |
+| `POST /api/v1/interno/utenti/nomi-pubblici` | Booking o Race Service, con `X-Credenziale-Servizio` | `utentiId` | `200 OK`; restituisce per ciascun identificativo soltanto `utenteId`, `nome` e `cognome`, senza email o credenziali. |
 
 Ogni chiamata alle API interne include `X-Credenziale-Servizio`, con una
 credenziale distinta per il servizio chiamante, configurata tramite

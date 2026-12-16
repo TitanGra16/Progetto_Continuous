@@ -36,6 +36,7 @@ flowchart LR
     Browser -->|REST/JSON| Race
     Race -->|REST: dati di programmazione| Booking
     Race -->|REST: nomi pubblici| User
+    Booking -->|REST: nomi pubblici| User
     Booking -->|REST: verifica sessione| User
     Race -->|REST: verifica sessione| User
     User --> UserDB
@@ -43,18 +44,22 @@ flowchart LR
     Race --> RaceDB
 ```
 
-Il frontend chiama direttamente le API REST dei tre servizi con payload
-JSON, senza API Gateway. In ambiente locale i servizi comunicano su HTTP
-nella rete Docker; le porte pubblicate sono associate a `localhost` e il CORS
-è limitato all'origine del frontend. HTTPS è previsto per un eventuale
-ambiente distribuito reale, senza configurare certificati tra i container
-nella prima versione.
+Il frontend locale è raggiungibile da `http://localhost:8080` e chiama
+direttamente le API REST di User, Booking e Race, rispettivamente su
+`http://localhost:8081`, `http://localhost:8082` e `http://localhost:8083`,
+con payload JSON e senza API Gateway. I servizi comunicano tra loro su HTTP
+nella rete Docker; le porte pubblicate sono associate a `localhost`. Ogni API
+consente CORS soltanto dall'origine esatta `http://localhost:8080`. HTTPS è
+previsto per un eventuale ambiente distribuito reale, senza configurare
+certificati tra i container nella prima versione.
 
 Le chiamate interne sono sincrone e usano credenziali tecniche distinte,
 fornite tramite variabili d'ambiente e inviate nell'intestazione
 `X-Credenziale-Servizio`. Booking e Race verificano presso User Service la
 credenziale opaca dell'utente per ogni richiesta protetta; Race recupera da
 Booking i dati delle gare e da User i nomi pubblici necessari ai risultati.
+Booking richiede a User i nomi pubblici per l'elenco amministrativo delle
+prenotazioni.
 Le chiamate interne transitano sulla rete Docker privata e le relative API
 richiedono la credenziale tecnica del servizio; le porte pubblicate sono
 limitate a `localhost`. Un servizio dipendente non raggiungibile produce
@@ -149,17 +154,23 @@ disallineamenti tra moduli.
 In Docker Compose ogni servizio Spring ascolterà sulla porta interna `8080`;
 le porte esposte solo su `localhost` saranno:
 
-| Servizio | Porta locale | Porta nel container |
+| Componente | Porta locale | Porta nel container |
 | --- | ---: | ---: |
+| Frontend web | `8080` | `8080` |
 | User Service | `8081` | `8080` |
 | Booking Service | `8082` | `8080` |
 | Race Service | `8083` | `8080` |
 | MySQL | `3307` | `3306` |
 
-La porta locale `8080` resta disponibile per la demo attuale del repository.
 Tra container si useranno i nomi DNS `user-service`, `booking-service`,
 `race-service` e `mysql`, con le rispettive porte interne; le chiamate dei
 servizi non useranno `localhost`.
+
+La demo attuale usa già la porta `8080`; la CI costruisce la relativa
+immagine e verifica l'endpoint `/health` su quella porta. La sostituzione
+della demo con il frontend va coordinata con l'aggiornamento di questi
+passaggi della pipeline nella stessa modifica, mantenendo i controlli su
+`Main`.
 
 Flyway gestirà lo schema con migrazioni SQL versionate, conservate
 separatamente in ciascun modulo in `src/main/resources/db/migration`. Ogni
@@ -189,7 +200,7 @@ container i valori `SPRING_DATASOURCE_USERNAME` e
 | `USER_DB_USERNAME`, `USER_DB_PASSWORD`, `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`, `RACE_DB_USERNAME`, `RACE_DB_PASSWORD` | Account applicativi, ciascuno limitato al proprio database. |
 | `USER_SERVICE_URL`, `BOOKING_SERVICE_URL` | Indirizzi interni usati dai servizi chiamanti, con i nomi DNS Docker. |
 | `BOOKING_SERVICE_INTERNAL_KEY`, `RACE_SERVICE_INTERNAL_KEY` | Credenziali tecniche distinte; User Service autorizza Booking e Race, mentre Booking autorizza Race. |
-| `CORS_ALLOWED_ORIGIN` | Origine esatta del frontend autorizzata dalle API. |
+| `CORS_ALLOWED_ORIGIN` | Origine esatta `http://localhost:8080`, autorizzata dalle tre API. |
 
 `SERVER_PORT` resterà `8080` in tutti i container. Le chiavi e le password
 reali saranno presenti soltanto nel `.env` locale e non nei file versionati.

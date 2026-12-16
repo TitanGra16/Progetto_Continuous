@@ -274,4 +274,103 @@ consultabili.
 
 ## API REST
 
-Da definire nel prossimo passaggio della Issue #8.
+### Convenzioni
+
+- Gli endpoint pubblici hanno prefisso `/api/v1`; richieste e risposte usano
+  JSON.
+- I nomi dei campi JSON sono in `camelCase` e in italiano.
+- Date e orari sono ISO 8601 in UTC, per esempio
+  `2026-07-18T14:30:00Z`.
+- Gli endpoint protetti richiedono un'identità autenticata. Il formato della
+  credenziale, la sua scadenza e il meccanismo di revoca sono ancora da
+  concordare; il ruolo non viene mai accettato nei dati di registrazione.
+- Ogni cliente può leggere o modificare soltanto le proprie prenotazioni e
+  iscrizioni.
+- I servizi chiamano gli endpoint `/api/v1/interno` con credenziali di
+  servizio, non con quelle del browser.
+
+### Autenticazione e tracciati
+
+| Metodo e percorso | Permesso | Richiesta | Risposta e condizioni |
+| --- | --- | --- | --- |
+| `POST /api/v1/autenticazione/registrazione` | Visitatore | `nome`, `cognome`, `email`, `password` | `201 Created`; restituisce `utenteId`, nome, cognome, email e ruolo `CLIENTE`. Email già registrata: `409`. |
+| `POST /api/v1/autenticazione/accesso` | Visitatore | `email`, `password` | `200 OK`; restituisce l'identità autenticata e una credenziale di accesso opaca. Credenziali errate: `401`. |
+| `POST /api/v1/autenticazione/uscita` | Cliente o gestore autenticato | Nessun corpo | `204 No Content`; invalida la sessione o la credenziale secondo il meccanismo di autenticazione scelto. |
+| `GET /api/v1/tracciati` | Visitatore, cliente, gestore | Facoltativo: `includiDisattivi=true` (solo gestore) | `200 OK`; elenco con `tracciatoId`, nome, descrizione, lunghezza, capienza e stato. A visitatori e clienti sono mostrati solo tracciati attivi. |
+| `GET /api/v1/tracciati/{tracciatoId}` | Visitatore, cliente, gestore | — | `200 OK`; dettaglio del tracciato. Ai visitatori e clienti non sono mostrati tracciati disattivati; risorsa assente o non visibile: `404`. |
+| `POST /api/v1/tracciati` | Gestore | `nome`, `descrizione`, `lunghezzaM`, `capienzaMassima` | `201 Created`; restituisce il tracciato creato. Dati non validi: `400`. |
+| `PATCH /api/v1/tracciati/{tracciatoId}` | Gestore | Uno o più campi modificabili: `nome`, `descrizione`, `lunghezzaM`, `capienzaMassima` | `200 OK`; restituisce il tracciato aggiornato. Capienza incompatibile con attività future: `409`. |
+| `DELETE /api/v1/tracciati/{tracciatoId}` | Gestore | — | Disattivazione logica, senza cancellare lo storico; `204 No Content`. Sessioni o gare future: `409 TRACCIATO_CON_ATTIVITA_FUTURE`. |
+
+### Sessioni e prenotazioni
+
+| Metodo e percorso | Permesso | Richiesta | Risposta e condizioni |
+| --- | --- | --- | --- |
+| `POST /api/v1/sessioni` | Gestore | `tracciatoId`, `dataOraInizio`, `durataMinuti`, `capienza` | `201 Created`; restituisce sessione, intervallo e capienza. Tracciato inattivo, orario passato, capienza non valida o sovrapposizione: `409`. |
+| `GET /api/v1/sessioni` | Cliente, gestore | Filtri facoltativi: `tracciatoId`, `da`, `a` | `200 OK`; sessioni future con tracciato, intervallo, capienza, posti occupati, posti disponibili e indicazione `prenotabile`. |
+| `POST /api/v1/sessioni/{sessioneId}/prenotazioni` | Cliente autenticato | Nessun corpo | `201 Created` per una prenotazione nuova; `200 OK` se riattiva una riga annullata. Restituisce `prenotazioneId`, `sessioneId`, `stato`. Sessione piena, iniziata o non prenotabile, oppure prenotazione già attiva: `409`. |
+| `GET /api/v1/prenotazioni/mie` | Cliente autenticato | Facoltativo: `stato` | `200 OK`; solo prenotazioni del cliente, incluse quelle annullate, con tracciato, data, orario e stato. |
+| `DELETE /api/v1/prenotazioni/{prenotazioneId}` | Cliente proprietario | — | Annulla la prenotazione e libera un posto; `204 No Content`. Ripetere la cancellazione non libera altri posti. Prenotazione altrui o inesistente: `404`; sessione già iniziata: `409`. |
+| `GET /api/v1/sessioni/{sessioneId}/prenotazioni` | Gestore | — | `200 OK`; elenco delle prenotazioni e relativi stati, posti occupati e posti disponibili. Sessione inesistente: `404`. |
+
+### Gare, iscrizioni e risultati
+
+| Metodo e percorso | Permesso | Richiesta | Risposta e condizioni |
+| --- | --- | --- | --- |
+| `POST /api/v1/gare` | Gestore | `nome`, `tracciatoId`, `dataOraInizio`, `durataMinuti`, `capienzaMassima` | `201 Created`; restituisce la gara programmata e i posti disponibili. Tracciato inattivo, orario passato, capienza non valida o sovrapposizione: `409`. |
+| `GET /api/v1/gare` | Cliente, gestore | Filtri facoltativi: `da`, `a`, `tracciatoId` | `200 OK`; gare future prenotabili con nome, tracciato, data, orario, capienza e posti disponibili. Nessuna gara corrispondente: lista vuota. |
+| `POST /api/v1/gare/{garaId}/iscrizioni` | Cliente autenticato | Nessun corpo | `201 Created` per una nuova iscrizione; `200 OK` se riattiva una riga annullata. Restituisce `iscrizioneId`, `garaId`, `stato`. Gara piena, iniziata, non prenotabile o iscrizione già attiva: `409`. |
+| `GET /api/v1/iscrizioni/mie` | Cliente autenticato | Facoltativo: `stato` | `200 OK`; solo iscrizioni del cliente, incluse quelle annullate, con gara, tracciato, data, orario e stato. |
+| `DELETE /api/v1/iscrizioni/{iscrizioneId}` | Cliente proprietario | — | Annulla l'iscrizione e libera un posto; `204 No Content`. Ripetere la cancellazione non libera altri posti. Iscrizione altrui o inesistente: `404`; gara già iniziata: `409`. |
+| `GET /api/v1/gare/{garaId}/iscrizioni` | Gestore | — | `200 OK`; partecipanti confermati, numero di iscritti e posti disponibili aggiornati. Gara inesistente: `404`. |
+| `PUT /api/v1/gare/{garaId}/iscrizioni/{iscrizioneId}/risultato` | Gestore | `tempoMiglioreMs` (intero positivo) | `201 Created` se inserisce il primo risultato; `200 OK` se corregge quello esistente. Gara non terminata o iscrizione non confermata: `409`. |
+| `PUT /api/v1/gare/{garaId}/risultati/pubblicazione` | Gestore | Nessun corpo | `200 OK`; restituisce `dataPubblicazione`. Gara non terminata o senza risultati validi: `409`. La ripetizione della pubblicazione è idempotente. |
+| `GET /api/v1/gare/{garaId}/classifica` | Cliente, gestore | — | `200 OK`; classifica pubblicata con posizione, nome, cognome e tempo migliore. Risultati non pubblicati: `409 RISULTATI_NON_PUBBLICATI`. |
+| `GET /api/v1/tracciati/{tracciatoId}/storico-tempi` | Cliente, gestore | Facoltativi: `da`, `a` | `200 OK`; storico dei soli risultati pubblicati per il tracciato, con nome, cognome e tempo migliore. Nessun risultato: lista vuota. |
+
+La classifica ordina i tempi in millisecondi in ordine crescente; i pari merito
+ricevono la stessa posizione. Gli endpoint di lettura non restituiscono email.
+La correzione di un risultato già pubblicato aggiorna la stessa risorsa e il
+nuovo tempo resta visibile senza una seconda pubblicazione.
+
+### API interne tra microservizi
+
+| Metodo e percorso | Permesso | Richiesta | Risposta e condizioni |
+| --- | --- | --- | --- |
+| `GET /api/v1/interno/tracciati/{tracciatoId}` | Race Service | — | `200 OK`; restituisce nome, capienza e stato del tracciato, anche se disattivato per consultazioni storiche. |
+| `POST /api/v1/interno/occupazioni-tracciato` | Race Service | `tracciatoId`, `dataOraInizio`, `dataOraFine`, `capienzaRichiesta`, `chiavePrenotazione` | `201 Created`; restituisce `occupazioneId`. La chiave ripetuta restituisce l'occupazione esistente. Tracciato inattivo, capienza non valida o sovrapposizione: `409`. |
+| `PUT /api/v1/interno/occupazioni-tracciato/{chiavePrenotazione}` | Race Service | `tracciatoId`, `dataOraInizio`, `dataOraFine`, `capienzaRichiesta` | `200 OK`; aggiorna l'occupazione esistente se non crea sovrapposizioni e la capienza è valida. |
+| `DELETE /api/v1/interno/occupazioni-tracciato/{chiavePrenotazione}` | Race Service | — | Libera l'occupazione della gara; `204 No Content`. Ripetere la richiesta è idempotente. |
+| `POST /api/v1/interno/utenti/nomi-pubblici` | Race Service | `utentiId` | `200 OK`; restituisce per ciascun identificativo soltanto `utenteId`, `nome` e `cognome`, senza email o credenziali. |
+
+La prenotazione dell'occupazione precede il salvataggio della gara. Il Race
+Service riutilizza la stessa `chiavePrenotazione` nei tentativi ripetuti e
+libera l'occupazione se non riesce a completare la creazione. Timeout o
+indisponibilità di un servizio dipendente producono `503`; l'operazione non
+deve essere presentata come riuscita se la conferma dell'occupazione è
+incerta.
+
+### Errori
+
+Gli errori usano un oggetto JSON uniforme:
+
+```json
+{
+  "codice": "POSTI_ESAURITI",
+  "messaggio": "Non ci sono posti disponibili.",
+  "dettagli": []
+}
+```
+
+| HTTP | Codice tipico | Significato |
+| --- | --- | --- |
+| `400` | `RICHIESTA_NON_VALIDA` | Campo mancante, formato errato o valore fuori dai limiti. |
+| `401` | `NON_AUTENTICATO` | Credenziale assente, non valida o scaduta. |
+| `403` | `NON_AUTORIZZATO` | Utente autenticato senza il ruolo richiesto. |
+| `404` | `RISORSA_NON_TROVATA` | Risorsa inesistente o non appartenente al cliente autenticato. |
+| `409` | `EMAIL_GIA_REGISTRATA`, `POSTI_ESAURITI`, `SOVRAPPOSIZIONE`, `PRENOTAZIONE_ATTIVA_ESISTENTE`, `TRACCIATO_NON_ATTIVO`, `TRACCIATO_CON_ATTIVITA_FUTURE`, `ATTIVITA_GIA_INIZIATA`, `GARA_NON_TERMINATA`, `NESSUN_RISULTATO_DA_PUBBLICARE`, `RISULTATI_NON_PUBBLICATI` | Conflitto con lo stato o con una regola di dominio. |
+| `503` | `SERVIZIO_DIPENDENTE_NON_DISPONIBILE` | Un microservizio necessario non è raggiungibile; l'operazione non è confermata. |
+| `500` | `ERRORE_INTERNO` | Errore inatteso; la risposta non espone stack trace o dati sensibili. |
+
+Il formato definitivo delle credenziali, le scadenze delle sessioni e le
+modalità di autenticazione tra servizi restano da concordare.

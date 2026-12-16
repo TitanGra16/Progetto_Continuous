@@ -4,19 +4,14 @@
 
 Kart Play è progettato come applicazione web suddivisa in tre microservizi,
 coerenti con le aree funzionali del progetto. La suddivisione qui descritta è
-la base concordata finora per la Issue #8; le scelte ancora da confrontare
-sono indicate esplicitamente come aperte.
-
-Il repository contiene attualmente una demo Java e non implementa ancora
-questa architettura. Il documento descrive il sistema previsto, non lo stato
-del codice esistente.
+la base concordata finora per la Issue #8.
 
 ## Componenti e responsabilità
 
 | Componente | Responsabilità | Dati di cui è proprietario |
 | --- | --- | --- |
 | Frontend web | Interfaccia per visitatori, clienti e gestore; mostra le funzionalità consentite e invia richieste ai servizi. | Nessun dato di dominio persistente. |
-| User Service | Registrazione, autenticazione, profili e assegnazione/gestione dei ruoli. La registrazione pubblica assegna il ruolo cliente; l'account gestore è predisposto. | Utenti, credenziali protette e ruoli. |
+| User Service | Registrazione, autenticazione, profili e assegnazione/gestione dei ruoli. La registrazione pubblica assegna il ruolo cliente; l'account gestore è predisposto. | Utenti, credenziali protette, sessioni autenticate e ruoli. |
 | Booking Service | Gestione dei tracciati, sessioni, prenotazioni e disponibilità. È l'autorità sull'agenda condivisa dei tracciati, inclusi gli slot riservati alle gare. | Tracciati, sessioni, prenotazioni e calendario degli utilizzi. |
 | Race Service | Creazione e gestione delle gare, iscrizioni, inserimento e pubblicazione dei risultati, classifiche e storico. | Gare, iscrizioni e risultati. |
 
@@ -41,6 +36,8 @@ flowchart LR
     Browser -->|REST/JSON| Race
     Race -->|REST: riserva o libera uno slot| Booking
     Race -->|REST: dati pubblici per i risultati| User
+    Booking -->|REST: verifica sessione| User
+    Race -->|REST: verifica sessione| User
     User --> UserDB
     Booking --> BookingDB
     Race --> RaceDB
@@ -52,11 +49,13 @@ richiede un gateway aggiuntivo; frontend e servizi dovranno però essere
 configurati per consentire le richieste cross-origin (CORS). Le richieste tra
 microservizi usano REST sincrono: Race Service chiede a Booking Service di
 riservare gli slot e a User Service i soli dati pubblici (nome e cognome)
-necessari ai risultati. Questa scelta evita di introdurre un message broker,
-ma rende ogni chiamata dipendente dalla disponibilità del servizio chiamato e
-richiede timeout ed errori espliciti. Un reverse proxy/API gateway potrà
-essere introdotto in seguito se sarà necessario esporre un unico endpoint
-pubblico.
+necessari ai risultati; Booking e Race verificano inoltre le credenziali
+opache presso User Service per ogni richiesta protetta. Logout revoca la
+sessione conservata da User Service. Le chiamate interne usano HTTPS e una
+credenziale tecnica distinta per ciascun servizio, inviata
+nell'intestazione `X-Credenziale-Servizio`; le credenziali sono configurate
+fuori dal codice e le API interne non sono esposte ai client.Un reverse proxy/API 
+gateway potrà essere introdotto in seguito se sarà necessario esporre un unico endpoint pubblico.
 
 ## Agenda condivisa e coordinamento
 
@@ -65,18 +64,21 @@ Booking Service o nel solo Race Service non sarebbe sufficiente a impedire
 sovrapposizioni. Perciò il Booking Service mantiene l'agenda autorevole e
 accetta slot sia per le sessioni sia per le gare.
 
-Quando il gestore crea o modifica una gara, il Race Service chiede al Booking
-Service di riservare l'intervallo sul tracciato. La prenotazione dello slot
-viene accettata soltanto se il tracciato è attivo e l'intervallo non si
-sovrappone ad altri utilizzi. Il Race Service registra la gara dopo la
-risposta positiva; se la registrazione fallisce dopo la riserva, deve chiedere
-al Booking Service di liberare lo slot. L'eventuale rimozione di una gara
-libera la relativa riserva.
+Quando il gestore crea una gara, il Race Service salva prima la richiesta in
+stato tecnico `IN_ATTESA`, con una chiave di prenotazione stabile, e poi chiede
+al Booking Service di riservare l'intervallo. Booking verifica che il
+tracciato sia attivo, che la capienza richiesta sia valida e che non ci siano
+sovrapposizioni. Dopo la conferma, Race salva l'identificativo
+dell'occupazione e porta la gara a `PROGRAMMATA`. Un conflitto definitivo
+porta la richiesta a `RIFIUTATA`; le gare non programmate non sono visibili ai
+clienti.
 
-Questa operazione coinvolge due servizi e non può essere coperta da una
-transazione SQL unica. Il flusso deve quindi gestire esplicitamente esiti
-parziali, timeout e tentativi ripetuti; il dettaglio del meccanismo di
-compensazione e idempotenza resta da definire nell'analisi dei contratti API.
+I due servizi non possono usare una transazione SQL unica. In caso di timeout
+o indisponibilità, la gara resta `IN_ATTESA` e Race ripete la richiesta con la
+stessa chiave idempotente; Booking restituisce l'occupazione esistente se
+l'aveva già creata. Un processo di recupero riprende le richieste in attesa
+anche dopo il riavvio del Race Service. Questa saga evita di perdere la
+richiesta e limita le occupazioni orfane senza introdurre un message broker.
 La stessa autorità centralizzata permette al Booking Service di rifiutare la
 disattivazione di un tracciato con sessioni o gare future.
 
@@ -99,7 +101,7 @@ e la CI senza condividere gli schemi: ogni servizio usa soltanto il proprio
 database e i propri dati. Le tabelle, le chiavi e i vincoli sono descritti nel
 documento [Dati e contratti REST](api.md).
 
-## Motivazioni e alternative
+## Motivazioni
 
 La suddivisione in User, Booking e Race segue le aree funzionali del backlog e
 assegna a ciascun servizio la responsabilità delle proprie regole e dei propri
@@ -109,30 +111,18 @@ aree in modo indipendente.
 
 La separazione comporta anche costi: più processi da avviare, API da
 versionare, configurazione e logging distribuiti e coordinamento tra servizi.
-In particolare, la riserva di uno slot gara richiede una compensazione se il
-salvataggio successivo non riesce. Questi costi vanno mantenuti contenuti
-evitando ulteriori servizi senza una responsabilità autonoma.
-
-| Alternativa | Vantaggi | Svantaggi rispetto alla scelta proposta |
-| --- | --- | --- |
-| Monolite modulare | Avvio e distribuzione più semplici; transazioni locali più immediate per agenda, prenotazioni e gare. | Confini tra responsabilità meno isolati e rilasci non indipendenti. |
-| Un servizio distinto per ogni area, incluso un servizio Track/Scheduling | L'agenda condivisa avrebbe un proprietario dedicato e i tre domini applicativi sarebbero più separati. | Aggiunge un quarto servizio e una ulteriore API da mantenere per un progetto di dimensioni contenute. |
-| Tre servizi con database condiviso e accesso diretto alle tabelle | Meno chiamate tra servizi e join più semplici. | Accoppia i servizi allo schema altrui, rende difficile rispettare la proprietà dei dati e può aggirare i vincoli di dominio. |
-| Comunicazione asincrona tramite eventi e broker | Riduce la dipendenza dalla disponibilità immediata del servizio chiamato e facilita la gestione di eventi. | Introduce broker, consistenza eventuale e maggiore complessità operativa, non necessaria per l'ambito iniziale. |
+La programmazione delle gare richiede inoltre una saga persistente con
+ritentativi idempotenti in caso di esiti temporaneamente incerti. Questi costi
+vanno mantenuti contenuti evitando ulteriori servizi senza una responsabilità
+autonoma.
 
 ## Struttura Maven
 
-La proposta è un progetto Maven multi-modulo con un POM aggregatore alla
-radice e un modulo applicativo per ciascun microservizio. Il frontend può
-essere mantenuto separato dai moduli Java. Il repository usa al momento un
-singolo modulo Maven dimostrativo: la migrazione e i framework dei servizi
-sono da definire prima dell'implementazione. Si propone inoltre di non
-introdurre un modulo condiviso per entità di dominio, per evitare che i
-servizi dipendano dai modelli interni gli uni degli altri.
-
-## Decisioni ancora aperte
-
-- Gestione e validazione delle credenziali di autenticazione tra i servizi.
-- Meccanismo concreto di compensazione e idempotenza per la riserva degli slot
-  delle gare.
-- Struttura definitiva dei moduli Maven e framework applicativo.
+La repository sarà un progetto Maven multi-modulo con un POM aggregatore alla
+radice (`packaging` `pom`) e tre moduli applicativi indipendenti:
+`user-service`, `booking-service` e `race-service`. Ogni modulo sarà
+un'applicazione Spring Boot eseguibile, con configurazione, dipendenze e test
+propri; il frontend resterà separato dai moduli Java. Le versioni delle
+dipendenze Spring saranno gestite centralmente dal progetto radice. Non ci
+sarà un modulo condiviso per entità di dominio, per evitare che i servizi
+dipendano dai modelli interni gli uni degli altri.

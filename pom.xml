@@ -1,61 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+    <!--
+        Parent POM di Kart Play (Issue #9).
+        Eredita da Spring Boot 4.2.0, così i futuri servizi (user-service, booking-service,
+        race-service) avranno versioni di dipendenze e plugin definite in un solo punto,
+        come previsto da docs/architecture.md.
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/>
+    </parent>
+
     <groupId>it.univaq</groupId>
-    <artifactId>continuous-demo</artifactId>
-    <version>0.1.0</version>
-    <packaging>jar</packaging>
+    <artifactId>kartplay-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>Kart Play</name>
+    <description>Progetto Maven multi-modulo di Kart Play (gruppo MelonMusk)</description>
 
     <properties>
-        <maven.compiler.release>21</maven.compiler.release>
+        <!-- Il default di spring-boot-starter-parent 4.2.0 è Java 17: il progetto usa Java 21. -->
+        <java.version>21</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <junit.version>5.11.4</junit.version>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     </properties>
 
-    <dependencies>
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <version>${junit.version}</version>
-            <scope>test</scope>
-        </dependency>
-    </dependencies>
-
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.13.0</version>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.5.2</version>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-shade-plugin</artifactId>
-                <version>3.6.0</version>
-                <executions>
-                    <execution>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>shade</goal>
-                        </goals>
-                        <configuration>
-                            <createDependencyReducedPom>false</createDependencyReducedPom>
-                            <transformers>
-                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>it.univaq.continuous.App</mainClass>
-                                </transformer>
-                            </transformers>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-        </plugins>
-    </build>
+    <!--
+        Moduli del reactor.
+        "demo" è il progetto dimostrativo temporaneo: è soltanto aggregato e NON eredita
+        da questo POM, quindi mantiene invariati coordinate (it.univaq:continuous-demo:0.1.0),
+        JUnit 5.11.4 e plugin Shade. Sarà rimosso quando i nuovi servizi e la nuova
+        pipeline saranno funzionanti e verificati.
+        user-service, booking-service e race-service sono i microservizi Spring Boot
+        descritti in docs/architecture.md e ereditano da questo POM.
+    -->
+    <modules>
+        <module>demo</module>
+        <module>user-service</module>
+        <module>booking-service</module>
+        <module>race-service</module>
+    </modules>
 </project>

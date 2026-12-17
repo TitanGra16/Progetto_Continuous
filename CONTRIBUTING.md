@@ -64,7 +64,7 @@ Il numero è quello della Issue; usiamo minuscole e trattini, senza spazi.
 ### 3. Modificare, provare e fare commit
 
 ```bash
-mvn clean verify
+./mvnw clean verify    # su Windows (PowerShell): .\mvnw.cmd clean verify
 git status
 git diff
 git add percorso/del/file

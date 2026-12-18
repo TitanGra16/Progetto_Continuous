@@ -91,11 +91,32 @@ jwebserver -d "$PWD\frontend" -b 127.0.0.1 -p 8080
 Poi aprire <http://localhost:8080/>. Le pagine vanno sempre aperte tramite un
 server HTTP: i moduli ES non funzionano aprendo i file direttamente dal disco.
 
+## Container Docker (Nginx)
+
+`Dockerfile` e `nginx.conf` creano un'immagine basata su Nginx
+(`nginxinc/nginx-unprivileged`, utente non root, porta interna 8080) che serve
+**soltanto i file statici** `index.html`, `css/` e `js/`. Nginx non fa da reverse
+proxy: le chiamate alle API partono dal browser verso gli indirizzi di `js/config.js`.
+
+```bash
+docker build -t kartplay/frontend:0.1.0-SNAPSHOT frontend
+docker run --rm -d --name frontend -p 127.0.0.1:8080:8080 kartplay/frontend:0.1.0-SNAPSHOT
+```
+
+La configurazione di Nginx:
+- accetta solo `GET` e `HEAD`, non elenca le cartelle e restituisce `404` per i
+  file inesistenti o nascosti;
+- invia intestazioni di sicurezza, tra cui una `Content-Security-Policy` che
+  consente script e stili solo dal frontend e richieste solo verso le tre API:
+  **se cambiano gli indirizzi in `js/config.js`, va aggiornato anche `connect-src`
+  in `nginx.conf`**;
+- disattiva la cache per le pagine HTML e per `config.js`;
+- ha un `HEALTHCHECK` che verifica che `index.html` venga servito.
+
 ## Limiti attuali
 
-- I microservizi non espongono ancora endpoint applicativi né la configurazione
-  CORS: per ora il browser non può leggere le loro risposte e `richiesta`
-  segnala il servizio come non raggiungibile.
-- Il frontend non è ancora containerizzato né incluso in `compose.yaml`; il server
-  da usare in Docker è ancora da concordare.
+- I microservizi consentono CORS dall'origine `http://localhost:8080`, ma non
+  espongono ancora endpoint applicativi `/api/v1`: per ora rispondono con errori
+  `404` (gestiti da `richiesta`).
+- Il frontend non è ancora incluso in `compose.yaml`.
 - Non sono presenti test automatici del codice JavaScript.

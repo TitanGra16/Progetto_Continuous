@@ -3,7 +3,7 @@
 # e il POM padre (kartplay-parent):
 #   docker build -f user-service/Dockerfile -t kartplay/user-service:0.1.0-SNAPSHOT .
 
-# ---------- Stage 1: compilazione e test con JDK 21 e Maven Wrapper ----------
+# ---------- Stage 1: compilazione con JDK 21 e Maven Wrapper (test eseguiti prima, con mvnw verify) ----------
 FROM eclipse-temurin:21.0.13_9-jdk-noble AS build
 WORKDIR /workspace
 
@@ -20,10 +20,13 @@ RUN sed -i 's/\r$//' mvnw .mvn/wrapper/maven-wrapper.properties && chmod +x mvnw
 # Scarica in anticipo plugin e dipendenze (strato riusato se i POM non cambiano).
 RUN ./mvnw --batch-mode --no-transfer-progress -f user-service/pom.xml dependency:go-offline
 
-# Sorgenti del modulo, poi compilazione, test e creazione del JAR eseguibile.
-# I test NON vengono saltati.
+# Sorgenti del modulo, poi compilazione e creazione del JAR eseguibile.
+# -DskipTests (decisione del gruppo): i test vengono compilati ma NON eseguiti qui.
+# Tutti i test si eseguono PRIMA della build delle immagini con "mvnw clean verify"
+# (in locale e nella CI, Issue #12): i test con Testcontainers devono avviare un
+# container MySQL, cosa che non e' possibile dentro "docker build".
 COPY user-service/src user-service/src
-RUN ./mvnw --batch-mode --no-transfer-progress -f user-service/pom.xml package
+RUN ./mvnw --batch-mode --no-transfer-progress -f user-service/pom.xml -DskipTests package
 
 # ---------- Stage 2: esecuzione con la sola JRE 21 ----------
 FROM eclipse-temurin:21.0.13_9-jre-noble
@@ -38,6 +41,14 @@ USER spring
 # la porta pubblicata sull'host (8081 per user-service) si sceglie con "docker run -p" o Compose.
 ENV SERVER_PORT=8080
 EXPOSE 8080
+
+# Controllo di salute: Docker interroga l'endpoint di Actuator /actuator/health
+# (curl e' gia' presente nell'immagine base). Non basta il codice HTTP: Actuator
+# risponde 200 anche con stato UNKNOWN, quindi si controlla che il corpo contenga
+# esattamente "status":"UP". DOWN e OUT_OF_SERVICE (HTTP 503) e ogni altro stato
+# rendono il container "unhealthy". start-period lascia il tempo all'avvio di Spring.
+HEALTHCHECK --interval=10s --timeout=3s --start-period=40s --retries=3 \
+    CMD curl --fail --silent --show-error --max-time 2 "http://localhost:${SERVER_PORT}/actuator/health" | grep -q '"status":"UP"' || exit 1
 
 # Forma "exec": java e' il processo principale e riceve SIGTERM da "docker stop".
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

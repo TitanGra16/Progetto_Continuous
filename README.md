@@ -107,7 +107,15 @@ Su Linux, se Docker richiede privilegi amministrativi, anteporre `sudo` ai coman
 
 ### Immagini Docker dei microservizi
 
-Ogni microservizio ha un proprio `Dockerfile` nella sua cartella (`user-service/Dockerfile`, `booking-service/Dockerfile`, `race-service/Dockerfile`). La build è multi-stage: compila il modulo ed **esegue i suoi test** con JDK 21 e Maven Wrapper, poi copia soltanto il JAR in un'immagine con la sola JRE 21, eseguita da un utente senza privilegi. Il contesto di build è la **radice** della repository, perché servono il Maven Wrapper e il POM principale. La prima build scarica le dipendenze e richiede alcuni minuti.
+Ogni microservizio ha un proprio `Dockerfile` nella sua cartella (`user-service/Dockerfile`, `booking-service/Dockerfile`, `race-service/Dockerfile`). La build è multi-stage: compila il modulo con JDK 21 e Maven Wrapper, poi copia soltanto il JAR in un'immagine con la sola JRE 21, eseguita da un utente senza privilegi. Il contesto di build è la **radice** della repository, perché servono il Maven Wrapper e il POM principale. La prima build scarica le dipendenze e richiede alcuni minuti.
+
+**I test non vengono eseguiti durante `docker build`** (opzione `-DskipTests`, decisa dal gruppo): vengono compilati ma si eseguono **prima**, con `mvnw clean verify`. I test di integrazione con Testcontainers dovranno infatti avviare un container MySQL, cosa che non è possibile dentro la build di un'immagine. L'ordine corretto è quindi:
+
+1. `./mvnw clean verify` (su Windows `mvnw.cmd clean verify`): compila ed esegue tutti i test;
+2. `docker build` delle immagini, senza ripetere i test;
+3. avvio dei container e controllo del loro stato di salute.
+
+La CI dovrà seguire lo stesso ordine (Issue #12).
 
 ```bash
 docker build -f user-service/Dockerfile -t kartplay/user-service:0.1.0-SNAPSHOT .
@@ -132,7 +140,26 @@ docker stop user-service booking-service race-service
 
 `docker stop` invia il segnale di arresto e Spring Boot termina in modo ordinato (graceful shutdown).
 
-**Avvio non significa disponibilità.** Questi comandi verificano soltanto che il container sia partito. I servizi non espongono ancora endpoint applicativi né un endpoint di health: una richiesta a `http://localhost:8081/` risponde `404`, che indica solo che Spring Boot è in ascolto. Il controllo di salute verrà aggiunto quando sarà concordato l'endpoint di health. Le immagini dei microservizi non sono ancora costruite dalla CI e non sono incluse in `compose.yaml`, che per ora avvia soltanto la demo.
+**Avvio non significa disponibilità.** Che il container sia partito non garantisce che il servizio risponda. Ogni servizio espone, tramite Spring Boot Actuator, soltanto l'endpoint di health `/actuator/health`, che risponde con lo stato `UP` e i nomi dei gruppi `liveness` e `readiness`, senza dettagli interni; gli altri endpoint di Actuator non sono esposti. Il `Dockerfile` contiene un `HEALTHCHECK` che interroga questo endpoint, quindi Docker mostra lo stato del container:
+
+```bash
+curl http://localhost:8081/actuator/health     # {"groups":["liveness","readiness"],"status":"UP"}
+docker ps --format "{{.Names}}: {{.Status}}"   # ... (healthy) dopo l'avvio
+```
+
+L'endpoint di health indica che l'applicazione è avviata e risponde; non verifica ancora il database, che non è presente. Il `HEALTHCHECK` considera sano il container solo se la risposta contiene lo stato `UP` (Actuator risponde con codice 200 anche per stati come `UNKNOWN`). Le API accettano richieste dal browser (CORS) soltanto dall'origine `http://localhost:8080`, modificabile con la variabile `CORS_ALLOWED_ORIGIN`: deve essere **una sola** origine nella forma `http(s)://host[:porta]`, senza liste, caratteri jolly o percorsi, altrimenti il servizio non si avvia. Le immagini non sono ancora costruite dalla CI e non sono incluse in `compose.yaml`, che per ora avvia soltanto la demo.
+
+### Immagine Docker del frontend
+
+Il frontend ha un proprio `frontend/Dockerfile` basato su **Nginx** (immagine `nginx-unprivileged`, utente non root), usato **soltanto per servire i file statici**: non fa da reverse proxy e il browser chiama direttamente le API dei servizi. Il contesto di build è la cartella `frontend/`. La porta 8080 deve essere libera (fermare prima la demo, se avviata):
+
+```bash
+docker build -t kartplay/frontend:0.1.0-SNAPSHOT frontend
+docker run --rm -d --name frontend -p 127.0.0.1:8080:8080 kartplay/frontend:0.1.0-SNAPSHOT
+docker stop frontend
+```
+
+Poi aprire <http://localhost:8080/>. Dettagli in [frontend/README.md](frontend/README.md).
 
 Questi comandi **non pubblicano nulla online**: l'applicazione resta sul proprio computer.
 

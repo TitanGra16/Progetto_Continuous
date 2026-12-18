@@ -35,9 +35,9 @@ demo/               Modulo Maven temporaneo con il piccolo esempio Java
   src/main/java/    Piccolo esempio Java
   src/test/java/    Unit test JUnit (struttura standard Maven)
   src/scripts/      Script utili per le prove
-user-service/       Microservizio Spring Boot User Service (scheletro iniziale)
-booking-service/    Microservizio Spring Boot Booking Service (scheletro iniziale)
-race-service/       Microservizio Spring Boot Race Service (scheletro iniziale)
+user-service/       Microservizio Spring Boot User Service (scheletro iniziale, con Dockerfile)
+booking-service/    Microservizio Spring Boot Booking Service (scheletro iniziale, con Dockerfile)
+race-service/       Microservizio Spring Boot Race Service (scheletro iniziale, con Dockerfile)
 
 pom.xml             POM principale del progetto Maven multi-modulo
 mvnw, mvnw.cmd      Maven Wrapper per Linux/macOS e Windows (configurazione in .mvn/wrapper/)
@@ -103,6 +103,35 @@ docker compose down
 ```
 
 Su Linux, se Docker richiede privilegi amministrativi, anteporre `sudo` ai comandi `docker`. Docker Compose è facoltativo.
+
+### Immagini Docker dei microservizi
+
+Ogni microservizio ha un proprio `Dockerfile` nella sua cartella (`user-service/Dockerfile`, `booking-service/Dockerfile`, `race-service/Dockerfile`). La build è multi-stage: compila il modulo ed **esegue i suoi test** con JDK 21 e Maven Wrapper, poi copia soltanto il JAR in un'immagine con la sola JRE 21, eseguita da un utente senza privilegi. Il contesto di build è la **radice** della repository, perché servono il Maven Wrapper e il POM principale. La prima build scarica le dipendenze e richiede alcuni minuti.
+
+```bash
+docker build -f user-service/Dockerfile -t kartplay/user-service:0.1.0-SNAPSHOT .
+docker build -f booking-service/Dockerfile -t kartplay/booking-service:0.1.0-SNAPSHOT .
+docker build -f race-service/Dockerfile -t kartplay/race-service:0.1.0-SNAPSHOT .
+```
+
+Nel container ogni servizio ascolta sulla porta interna `8080`; la porta sull'host si sceglie con `-p` ed è pubblicata soltanto su `127.0.0.1` (vedere [docs/architecture.md](docs/architecture.md)):
+
+```bash
+docker run --rm -d --name user-service -p 127.0.0.1:8081:8080 kartplay/user-service:0.1.0-SNAPSHOT
+docker run --rm -d --name booking-service -p 127.0.0.1:8082:8080 kartplay/booking-service:0.1.0-SNAPSHOT
+docker run --rm -d --name race-service -p 127.0.0.1:8083:8080 kartplay/race-service:0.1.0-SNAPSHOT
+```
+
+Per controllare l'avvio e arrestare i container:
+
+```bash
+docker logs user-service      # deve comparire "Started UserServiceApplication"
+docker stop user-service booking-service race-service
+```
+
+`docker stop` invia il segnale di arresto e Spring Boot termina in modo ordinato (graceful shutdown).
+
+**Avvio non significa disponibilità.** Questi comandi verificano soltanto che il container sia partito. I servizi non espongono ancora endpoint applicativi né un endpoint di health: una richiesta a `http://localhost:8081/` risponde `404`, che indica solo che Spring Boot è in ascolto. Il controllo di salute verrà aggiunto quando sarà concordato l'endpoint di health. Le immagini dei microservizi non sono ancora costruite dalla CI e non sono incluse in `compose.yaml`, che per ora avvia soltanto la demo.
 
 Questi comandi **non pubblicano nulla online**: l'applicazione resta sul proprio computer.
 

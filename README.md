@@ -38,6 +38,7 @@ demo/               Modulo Maven temporaneo con il piccolo esempio Java
 user-service/       Microservizio Spring Boot User Service (scheletro iniziale, con Dockerfile)
 booking-service/    Microservizio Spring Boot Booking Service (scheletro iniziale, con Dockerfile)
 race-service/       Microservizio Spring Boot Race Service (scheletro iniziale, con Dockerfile)
+frontend/           Struttura comune del frontend web (HTML, CSS e JavaScript)
 
 pom.xml             POM principale del progetto Maven multi-modulo
 mvnw, mvnw.cmd      Maven Wrapper per Linux/macOS e Windows (configurazione in .mvn/wrapper/)
@@ -46,7 +47,7 @@ Dockerfile          Immagine Docker dell'esempio
 compose.yaml        Avvio locale con Docker Compose
 ```
 
-I tre microservizi descritti in [docs/architecture.md](docs/architecture.md) sono per ora soltanto scheletri Spring Boot, senza funzionalità di dominio. Frontend e database non sono ancora presenti. La demo resta temporaneamente come modulo separato, finché i nuovi servizi e la nuova pipeline non saranno funzionanti e verificati.
+I tre microservizi descritti in [docs/architecture.md](docs/architecture.md) sono per ora soltanto scheletri Spring Boot, senza funzionalità di dominio. Il frontend contiene per ora soltanto la struttura comune (vedere [frontend/README.md](frontend/README.md)); il database non è ancora presente. La demo resta temporaneamente come modulo separato, finché i nuovi servizi e la nuova pipeline non saranno funzionanti e verificati.
 
 ## Provare l'esempio
 

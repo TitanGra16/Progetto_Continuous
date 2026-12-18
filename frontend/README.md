@@ -1,0 +1,101 @@
+# Frontend di Kart Play
+
+Struttura comune dell'interfaccia web (Issue #11). Usa soltanto HTML, CSS e
+JavaScript (moduli ES), senza framework, librerie esterne o passaggi di build.
+Le pagine delle singole funzionalità vengono aggiunte con le relative user stories.
+
+Come descritto in [docs/architecture.md](../docs/architecture.md), il frontend è
+raggiungibile da `http://localhost:8080` e chiama **direttamente** le API REST
+dei tre microservizi, senza API Gateway né reverse proxy.
+
+## Struttura
+
+```text
+frontend/
+  index.html          Home: menu e presentazione, nessuna funzionalità di dominio
+  css/style.css       Stile comune (colori, layout, menu, messaggi, pulsanti, moduli, tabelle)
+  js/config.js        UNICO punto con gli indirizzi delle API dei microservizi
+  js/api.js           Funzione comune `richiesta` per chiamare le API
+  js/sessione.js      Interfaccia comune della sessione (ruolo e credenziale)
+  js/navigazione.js   Voci del menu e ruoli a cui vengono mostrate
+  js/ui.js            Funzioni comuni di interfaccia (elementi, messaggi, formati, menu)
+  js/pagine/          Un modulo JavaScript per ogni pagina (home.js per index.html)
+```
+
+## Convenzioni per le nuove pagine
+
+1. Ogni pagina è un file HTML nella cartella `frontend/` con la stessa
+   intestazione di `index.html` (collegamento "Vai al contenuto", `<nav id="navigazione">`,
+   area `<div id="messaggi" aria-live="polite">`) e carica il proprio modulo:
+   `<script type="module" src="js/pagine/nome-pagina.js"></script>`.
+2. Il modulo della pagina chiama `inizializzaPagina()` da `js/ui.js`.
+3. Le API si chiamano solo con `richiesta(servizio, percorso, opzioni)` da `js/api.js`,
+   indicando il nome del servizio (`"user"`, `"booking"` o `"race"`) e il percorso
+   successivo a `/api/v1`, per esempio:
+
+   ```js
+   import { richiesta } from "../api.js";
+   const tracciati = await richiesta("booking", "/tracciati");
+   ```
+
+   Per le richieste protette si passa `{ autenticata: true }`; per inviare dati,
+   `{ metodo: "POST", corpo: { ... } }`.
+4. Gli errori arrivano come `ErroreApi`, una sottoclasse di `Error`, con le proprietà
+   `message` (testo già comprensibile: il `messaggio` del formato uniforme di
+   [docs/api.md](../docs/api.md) oppure un testo predefinito), `stato` (codice HTTP,
+   `0` se la risposta non è arrivata), `codice` e `dettagli`. Si mostra con
+   `mostraMessaggio(errore.message, "errore")`. Oltre ai codici del backend, il
+   frontend usa `SERVIZIO_NON_RAGGIUNGIBILE`, `TEMPO_SCADUTO` (anche durante la
+   ricezione della risposta) e `RISPOSTA_NON_VALIDA` (risposta di successo non JSON
+   o JSON malformato). Una risposta senza contenuto, come `204 No Content`,
+   restituisce `null`.
+5. Il testo ricevuto dalle API si inserisce sempre con `textContent` (per esempio
+   tramite il parametro `testo` di `crea()` in `js/ui.js`), mai con `innerHTML`.
+   La protezione riguarda solo il testo: gli **attributi** passati a `crea()` non
+   vengono resi sicuri. Dati provenienti dalle API o dall'utente non vanno mai
+   inseriti in attributi come `on*`, `style`, `href` o `src`.
+6. Quando una pagina è pronta, si inserisce il nome del suo file nella voce
+   corrispondente di `js/navigazione.js` (oggi `pagina: null`, mostrata "in arrivo").
+7. Indirizzi, host e porte non si scrivono nelle pagine: solo in `js/config.js`.
+
+## Sessione e ruoli
+
+`js/sessione.js` offre `apriSessione`, `chiudiSessione`, `ruoloCorrente`,
+`utenteCorrente` e `credenzialeCorrente`. Quando il backend risponde `401` a una
+richiesta autenticata, `js/api.js` chiude la sessione solo se usa ancora la
+credenziale rifiutata (`chiudiSessioneSeCredenziale`): una sessione aperta nel
+frattempo non viene cancellata. **Dove conservare la credenziale non è
+ancora deciso**: va concordato dal gruppo con la UE-05, considerando le
+raccomandazioni OWASP sulla gestione delle sessioni. Per ora la sessione resta solo
+in memoria e si perde ricaricando o cambiando pagina.
+
+Il ruolo serve esclusivamente a mostrare le voci di menu pertinenti (RNF-10):
+**le autorizzazioni effettive sono sempre verificate dal backend**.
+
+## Provare il frontend in locale
+
+Serve una JDK 21, che include il piccolo server di file statici `jwebserver`
+(adatto a prove e sviluppo, non alla produzione). Dalla radice della repository,
+con la porta 8080 libera (fermare prima la demo, se avviata):
+
+```bash
+jwebserver -d "$(pwd)/frontend" -b 127.0.0.1 -p 8080
+```
+
+Su Windows (PowerShell):
+
+```powershell
+jwebserver -d "$PWD\frontend" -b 127.0.0.1 -p 8080
+```
+
+Poi aprire <http://localhost:8080/>. Le pagine vanno sempre aperte tramite un
+server HTTP: i moduli ES non funzionano aprendo i file direttamente dal disco.
+
+## Limiti attuali
+
+- I microservizi non espongono ancora endpoint applicativi né la configurazione
+  CORS: per ora il browser non può leggere le loro risposte e `richiesta`
+  segnala il servizio come non raggiungibile.
+- Il frontend non è ancora containerizzato né incluso in `compose.yaml`; il server
+  da usare in Docker è ancora da concordare.
+- Non sono presenti test automatici del codice JavaScript.

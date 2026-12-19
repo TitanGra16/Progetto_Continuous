@@ -12,7 +12,8 @@ FROM nginxinc/nginx-unprivileged:1.30.6-alpine3.24
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 # Solo i file che il browser deve ricevere (niente README, Dockerfile o nginx.conf).
-COPY index.html /usr/share/nginx/html/
+# *.html copia tutte le pagine, senza modificare il Dockerfile a ogni nuova pagina.
+COPY *.html /usr/share/nginx/html/
 COPY css/ /usr/share/nginx/html/css/
 COPY js/ /usr/share/nginx/html/js/
 

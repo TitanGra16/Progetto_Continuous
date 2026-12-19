@@ -95,7 +95,7 @@ server HTTP: i moduli ES non funzionano aprendo i file direttamente dal disco.
 
 `Dockerfile` e `nginx.conf` creano un'immagine basata su Nginx
 (`nginxinc/nginx-unprivileged`, utente non root, porta interna 8080) che serve
-**soltanto i file statici** `index.html`, `css/` e `js/`. Nginx non fa da reverse
+**soltanto i file statici**: le pagine `*.html`, `css/` e `js/`. Nginx non fa da reverse
 proxy: le chiamate alle API partono dal browser verso gli indirizzi di `js/config.js`.
 
 ```bash

@@ -19,4 +19,4 @@ Il professore chiede soprattutto una spiegazione **concettuale** di operations e
 
 ## Cosa facciamo adesso e cosa no
 
-**Adesso:** `.gitignore`, permessi minimi della pipeline e nessuna credenziale nel repository. **Da decidere dopo la traccia:** scansione dipendenze, autenticazione, logging più dettagliato e deploy in rete.
+**Adesso:** `.gitignore`, permessi minimi della pipeline e nessuna credenziale nel repository. Nei container: utenti non root, solo l'endpoint di health di Actuator esposto (senza dettagli), CORS limitato all'origine esatta del frontend e Nginx con intestazioni di sicurezza (tra cui `Content-Security-Policy`). **Da decidere dopo la traccia:** scansione dipendenze, autenticazione, logging più dettagliato e deploy in rete.

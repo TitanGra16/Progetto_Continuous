@@ -49,7 +49,10 @@ direttamente le API REST di User, Booking e Race, rispettivamente su
 `http://localhost:8081`, `http://localhost:8082` e `http://localhost:8083`,
 con payload JSON e senza API Gateway. I servizi comunicano tra loro su HTTP
 nella rete Docker; le porte pubblicate sono associate a `localhost`. Ogni API
-consente CORS soltanto dall'origine esatta `http://localhost:8080`. HTTPS è
+consente CORS soltanto dall'origine esatta `http://localhost:8080`, configurata
+tramite `CORS_ALLOWED_ORIGIN` (una sola origine `http(s)://host[:porta]`, validata all'avvio) e limitata ai percorsi `/api/**`. Il frontend è
+servito da un container Nginx che distribuisce soltanto i file statici, senza
+funzioni di reverse proxy. HTTPS è
 previsto per un eventuale ambiente distribuito reale, senza configurare
 certificati tra i container nella prima versione.
 
@@ -161,6 +164,10 @@ le porte esposte solo su `localhost` saranno:
 | Booking Service | `8082` | `8080` |
 | Race Service | `8083` | `8080` |
 | MySQL | `3307` | `3306` |
+
+Ogni servizio espone tramite Spring Boot Actuator soltanto l'endpoint di
+health `/actuator/health` (stato `UP`/`DOWN`, senza dettagli), usato dal
+`HEALTHCHECK` della rispettiva immagine Docker.
 
 Tra container si useranno i nomi DNS `user-service`, `booking-service`,
 `race-service` e `mysql`, con le rispettive porte interne; le chiamate dei

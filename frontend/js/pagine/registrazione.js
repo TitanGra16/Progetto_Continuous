@@ -15,18 +15,22 @@ form.addEventListener("submit", async (evento) => {
     pulisciMessaggi();
 
     const dati = new FormData(form);
+    const nome = dati.get("nome").trim();
+    const cognome = dati.get("cognome").trim();
+    const email = dati.get("email").trim().toLowerCase();
+    const password = dati.get("password");
 
-    if (dati.get("password") !== dati.get("confermaPassword")) {
+    if (!nome || !cognome) {
+        mostraMessaggio("Nome e cognome non possono essere vuoti.", "errore");
+        return;
+    }
+
+    if (password !== dati.get("confermaPassword")) {
         mostraMessaggio("Le due password non coincidono.", "errore");
         return;
     }
 
-    const utente = {
-        nome: dati.get("nome").trim(),
-        cognome: dati.get("cognome").trim(),
-        email: dati.get("email").trim().toLowerCase(),
-        password: dati.get("password")
-    };
+    const utente = { nome, cognome, email, password };
 
     pulsante.disabled = true;
     try {

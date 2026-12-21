@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Accesso — Kart Play</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/accesso.css">
+    <script type="module" src="js/pagine/accesso.js"></script>
+</head>
+<body class="pagina-accesso">
+    <a class="salta-al-contenuto" href="#contenuto">Vai al contenuto</a>
+
+    <header class="intestazione">
+        <div class="contenitore intestazione__riga">
+            <a class="logo" href="index.html">Kart Play</a>
+            <nav id="navigazione" aria-label="Navigazione principale"></nav>
+        </div>
+    </header>
+
+    <main id="contenuto" class="contenitore">
+        <noscript>
+            <p class="messaggio messaggio--errore">Per usare Kart Play è necessario abilitare JavaScript.</p>
+        </noscript>
+        <div id="messaggi" class="messaggi" aria-live="polite"></div>
+
+        <section class="accesso-griglia" aria-labelledby="titolo-accesso">
+            <div class="accesso-editoriale">
+                <p class="etichetta-sezione">Kart Play · Area Riservata</p>
+                <h1 id="titolo-accesso" class="accesso-titolo">Torna in pista</h1>
+                <p class="accesso-sottotitolo">
+                    Accedi con il tuo account per gestire le prenotazioni delle sessioni di guida,
+                    partecipare alle gare ufficiali e consultare classifiche e tempi sul giro.
+                </p>
+
+                <ul class="accesso-punti">
+                    <li class="accesso-punto">
+                        <span class="accesso-punto__numero">01</span>
+                        <span class="accesso-punto__testo">Gestione immediata delle tue prenotazioni per le sessioni future</span>
+                    </li>
+                    <li class="accesso-punto">
+                        <span class="accesso-punto__numero">02</span>
+                        <span class="accesso-punto__testo">Iscrizione alle gare in calendario e verifica dei posti disponibili</span>
+                    </li>
+                    <li class="accesso-punto">
+                        <span class="accesso-punto__numero">03</span>
+                        <span class="accesso-punto__testo">Sessione protetta valida 8 ore con disconnessione immediata al logout</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="accesso-scheda">
+                <div class="accesso-scheda__intestazione">
+                    <h2 class="accesso-scheda__titolo">Accesso account</h2>
+                    <p class="accesso-scheda__nota">Inserisci email e password registrate.</p>
+                </div>
+
+                <form id="modulo-accesso" class="modulo" method="post">
+                    <div class="campo">
+                        <label for="email">Email</label>
+                        <input
+                            id="email"
+                            name="email"
+                            type="email"
+                            required
+                            maxlength="254"
+                            autocomplete="email"
+                            placeholder="nome@esempio.it"
+                            aria-describedby="errore-email"
+                        >
+                        <span id="errore-email" class="campo__errore" hidden></span>
+                    </div>
+
+                    <div class="campo">
+                        <label for="password">Password</label>
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            required
+                            maxlength="72"
+                            autocomplete="current-password"
+                            aria-describedby="errore-password"
+                        >
+                        <span id="errore-password" class="campo__errore" hidden></span>
+                    </div>
+
+                    <div class="modulo-azioni">
+                        <button id="pulsante-accesso" class="pulsante" type="submit">Accedi</button>
+                        <p class="accesso-scheda__link">
+                            Non hai ancora un account? <a href="registrazione.html">Registrati</a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="piede">
+        <div class="contenitore">
+            <p>Kart Play — gruppo MelonMusk, Università degli Studi dell'Aquila</p>
+        </div>
+    </footer>
+</body>
+</html>

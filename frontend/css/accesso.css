@@ -1,0 +1,405 @@
+/* Stile Ferrari chiaroscuro applicato alla pagina di accesso (coerente con registrazione.css).
+   Tela #181818, superfici #202020 / #303030, Rosso Corsa #da291c riservato alla CTA primaria,
+   geometria netta 0px, scala di spaziatura 8px e tipografia maiuscola con tracking ampio.
+   Nessuna libreria o font esterno (conforme alla CSP di nginx.conf). */
+
+:root {
+    --ferrari-canvas: #181818;
+    --ferrari-surface: #202020;
+    --ferrari-surface-elevated: #303030;
+    --ferrari-canvas-light: #ffffff;
+
+    --ferrari-rosso-corsa: #da291c;
+    --ferrari-rosso-corsa-hover: #b81f14;
+    --ferrari-giallo-modena: #fff200;
+
+    --ferrari-ink-primary: #ffffff;
+    --ferrari-ink-secondary: #c8c8c8;
+    --ferrari-ink-muted: #969696;
+    --ferrari-ink-on-light: #181818;
+
+    --ferrari-hairline: #303030;
+    --ferrari-hairline-strong: #4a4a4a;
+
+    --ferrari-errore: #ff5a4e;
+    --ferrari-successo: #2ea043;
+
+    --spazio-1: 8px;
+    --spazio-2: 16px;
+    --spazio-3: 24px;
+    --spazio-4: 32px;
+    --spazio-6: 48px;
+    --spazio-8: 64px;
+
+    --ferrari-font: "FerrariSans", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+
+    --colore-primario: var(--ferrari-rosso-corsa);
+    --colore-primario-scuro: var(--ferrari-rosso-corsa-hover);
+    --colore-testo: var(--ferrari-ink-primary);
+    --colore-testo-secondario: var(--ferrari-ink-muted);
+    --colore-sfondo: var(--ferrari-canvas);
+    --colore-superficie: var(--ferrari-surface);
+    --colore-bordo: var(--ferrari-hairline);
+    --colore-errore: var(--ferrari-errore);
+    --colore-successo: var(--ferrari-successo);
+    --colore-informazione: var(--ferrari-giallo-modena);
+    --raggio: 0px;
+    --carattere: var(--ferrari-font);
+}
+
+/* Tela scura chiaroscuro */
+body.pagina-accesso {
+    background-color: var(--ferrari-canvas);
+    background-image:
+        radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.045), transparent 46%),
+        linear-gradient(180deg, #1b1b1b 0%, var(--ferrari-canvas) 45%, #141414 100%);
+    color: var(--ferrari-ink-primary);
+    font-family: var(--ferrari-font);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+}
+
+.pagina-accesso a {
+    color: var(--ferrari-ink-primary);
+}
+
+.pagina-accesso :focus-visible {
+    outline: 2px solid var(--ferrari-giallo-modena);
+    outline-offset: 2px;
+}
+
+.pagina-accesso .salta-al-contenuto {
+    background: var(--ferrari-canvas-light);
+    color: var(--ferrari-ink-on-light);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+/* Intestazione piatta e scura */
+.pagina-accesso .intestazione {
+    background: rgba(24, 24, 24, 0.94);
+    border-bottom: 1px solid var(--ferrari-hairline);
+    color: var(--ferrari-ink-primary);
+}
+
+.pagina-accesso .intestazione__riga {
+    padding-block: var(--spazio-2);
+}
+
+.pagina-accesso .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ferrari-ink-primary);
+}
+
+.pagina-accesso .logo::before {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 18px;
+    background: var(--ferrari-rosso-corsa);
+}
+
+.pagina-accesso .menu {
+    gap: var(--spazio-1) var(--spazio-3);
+}
+
+.pagina-accesso .menu__voce {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ferrari-ink-secondary);
+    padding-bottom: 4px;
+    border-bottom: 1px solid transparent;
+    transition: color 160ms ease, border-color 160ms ease;
+}
+
+.pagina-accesso .menu__voce:hover,
+.pagina-accesso .menu__voce[aria-current="page"] {
+    color: var(--ferrari-ink-primary);
+    text-decoration: none;
+    border-bottom-color: var(--ferrari-ink-primary);
+}
+
+.pagina-accesso .menu__voce--in-arrivo {
+    color: var(--ferrari-ink-muted);
+    opacity: 0.5;
+}
+
+/* Area principale e messaggi */
+.pagina-accesso main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: var(--spazio-6);
+}
+
+.pagina-accesso .messaggio {
+    margin-bottom: var(--spazio-3);
+    padding: var(--spazio-2) var(--spazio-3);
+    background: var(--ferrari-surface);
+    border: 1px solid var(--ferrari-hairline);
+    border-left: 3px solid var(--ferrari-ink-primary);
+    border-radius: 0;
+    font-size: 0.875rem;
+    color: var(--ferrari-ink-primary);
+}
+
+.pagina-accesso .messaggio--errore {
+    border-left-color: var(--ferrari-errore);
+}
+
+.pagina-accesso .messaggio--successo {
+    border-left-color: var(--ferrari-successo);
+}
+
+/* Griglia editoriale a due colonne */
+.accesso-griglia {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: var(--spazio-8);
+    align-items: start;
+}
+
+/* Colonna editoriale sinistra */
+.accesso-editoriale {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spazio-3);
+    padding-top: var(--spazio-2);
+}
+
+.etichetta-sezione {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ferrari-ink-muted);
+}
+
+.accesso-titolo {
+    margin: 0;
+    font-size: clamp(2rem, 3.8vw, 3.25rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ferrari-ink-primary);
+}
+
+.accesso-sottotitolo {
+    margin: 0;
+    max-width: 38ch;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--ferrari-ink-secondary);
+}
+
+.accesso-punti {
+    margin: var(--spazio-2) 0 0;
+    padding: var(--spazio-3) 0 0;
+    list-style: none;
+    border-top: 1px solid var(--ferrari-hairline);
+    display: grid;
+    gap: var(--spazio-2);
+}
+
+.accesso-punto {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--spazio-2);
+}
+
+.accesso-punto__numero {
+    font-size: 0.875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.12em;
+    color: var(--ferrari-ink-muted);
+}
+
+.accesso-punto__testo {
+    font-size: 0.875rem;
+    color: var(--ferrari-ink-secondary);
+}
+
+/* Scheda modulo: geometria netta 0px, superficie elevata #202020 su tela #181818 */
+.accesso-scheda {
+    background: var(--ferrari-surface);
+    border: 1px solid var(--ferrari-hairline);
+    border-radius: 0;
+    padding: var(--spazio-6);
+}
+
+.accesso-scheda__intestazione {
+    margin-bottom: var(--spazio-4);
+    padding-bottom: var(--spazio-2);
+    border-bottom: 1px solid var(--ferrari-hairline);
+}
+
+.accesso-scheda__titolo {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ferrari-ink-primary);
+}
+
+.accesso-scheda__nota {
+    margin: var(--spazio-1) 0 0;
+    font-size: 0.8125rem;
+    color: var(--ferrari-ink-muted);
+}
+
+/* Modulo e campi */
+.pagina-accesso .modulo {
+    display: grid;
+    gap: var(--spazio-3);
+    max-width: none;
+}
+
+.pagina-accesso .campo {
+    display: grid;
+    gap: var(--spazio-1);
+}
+
+.pagina-accesso .campo label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ferrari-ink-muted);
+}
+
+.pagina-accesso .campo input {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--ferrari-canvas);
+    color: var(--ferrari-ink-primary);
+    border: 1px solid var(--ferrari-hairline-strong);
+    border-radius: 2px;
+    font-family: var(--ferrari-font);
+    font-size: 0.9375rem;
+    transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.pagina-accesso .campo input::placeholder {
+    color: #6b6b6b;
+}
+
+.pagina-accesso .campo input:hover {
+    border-color: var(--ferrari-ink-muted);
+}
+
+.pagina-accesso .campo input:focus {
+    border-color: var(--ferrari-ink-primary);
+    background: #141414;
+    outline: none;
+}
+
+.pagina-accesso .campo input:focus-visible {
+    outline: 2px solid var(--ferrari-giallo-modena);
+    outline-offset: 2px;
+}
+
+.pagina-accesso .campo input[aria-invalid="true"] {
+    border-color: var(--ferrari-errore);
+}
+
+.pagina-accesso .campo__errore {
+    font-size: 0.8125rem;
+    color: var(--ferrari-errore);
+}
+
+/* CTA primaria Rosso Corsa */
+.modulo-azioni {
+    margin-top: var(--spazio-1);
+    display: grid;
+    gap: var(--spazio-2);
+}
+
+.pagina-accesso .pulsante {
+    width: 100%;
+    padding: 16px var(--spazio-3);
+    background: var(--ferrari-rosso-corsa);
+    border: 1px solid var(--ferrari-rosso-corsa);
+    border-radius: 0;
+    color: var(--ferrari-ink-primary);
+    font-family: var(--ferrari-font);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.pagina-accesso .pulsante:hover:not(:disabled) {
+    background: var(--ferrari-rosso-corsa-hover);
+    border-color: var(--ferrari-rosso-corsa-hover);
+}
+
+.pagina-accesso .pulsante:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.accesso-scheda__link {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--ferrari-ink-muted);
+}
+
+.accesso-scheda__link a {
+    color: var(--ferrari-ink-primary);
+    text-underline-offset: 4px;
+}
+
+/* Piè di pagina */
+.pagina-accesso .piede {
+    background: var(--ferrari-surface-elevated);
+    border-top: 1px solid var(--ferrari-hairline);
+    color: var(--ferrari-ink-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+@media (max-width: 56rem) {
+    .accesso-griglia {
+        grid-template-columns: 1fr;
+        gap: var(--spazio-4);
+    }
+
+    .accesso-scheda {
+        padding: var(--spazio-4);
+    }
+}
+
+@media (max-width: 36rem) {
+    .pagina-accesso main {
+        padding-block: var(--spazio-4);
+    }
+
+    .accesso-scheda {
+        padding: var(--spazio-3);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pagina-accesso .menu__voce,
+    .pagina-accesso .campo input,
+    .pagina-accesso .pulsante {
+        transition: none;
+    }
+}

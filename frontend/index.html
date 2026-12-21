@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Kart Play</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/home.css">
     <script type="module" src="js/pagine/home.js"></script>
 </head>
-<body>
+<body class="pagina-home">
     <a class="salta-al-contenuto" href="#contenuto">Vai al contenuto</a>
 
     <header class="intestazione">
@@ -23,16 +24,48 @@
         </noscript>
         <div id="messaggi" class="messaggi" aria-live="polite"></div>
 
-        <section class="riquadro">
-            <h1>Benvenuto in Kart Play</h1>
-            <p>
-                La piattaforma del centro karting per consultare i tracciati, prenotare
-                le sessioni di guida, iscriversi alle gare e consultare risultati e classifiche.
-            </p>
-            <p class="nota">
-                Le funzionalità saranno disponibili man mano che verranno realizzate le user stories:
-                nel menu le voci non ancora disponibili sono indicate come in arrivo.
-            </p>
+        <section class="home-griglia" aria-labelledby="titolo-home">
+            <div class="home-editoriale">
+                <p class="etichetta-sezione">Kart Play · Centro Karting</p>
+                <h1 id="titolo-home" class="home-titolo">Benvenuto in Kart Play</h1>
+                <p class="home-sottotitolo">
+                    La piattaforma del centro karting per consultare i tracciati, prenotare
+                    le sessioni di guida, iscriversi alle gare e consultare risultati e classifiche.
+                </p>
+
+                <ul class="home-punti">
+                    <li class="home-punto">
+                        <span class="home-punto__numero">01</span>
+                        <span class="home-punto__testo">Consulta i tracciati attivi, la lunghezza e la capienza massima</span>
+                    </li>
+                    <li class="home-punto">
+                        <span class="home-punto__numero">02</span>
+                        <span class="home-punto__testo">Prenota le sessioni di guida e iscriviti alle gare in calendario</span>
+                    </li>
+                    <li class="home-punto">
+                        <span class="home-punto__numero">03</span>
+                        <span class="home-punto__testo">Segui risultati ufficiali, classifiche e storico dei tempi sul giro</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="home-scheda">
+                <div class="home-scheda__intestazione">
+                    <h2 class="home-scheda__titolo">Inizia ora</h2>
+                    <p class="home-scheda__sottotitolo">
+                        Crea il tuo account pilota per prenotare sessioni e partecipare alle gare.
+                    </p>
+                </div>
+
+                <div class="home-azioni">
+                    <a class="pulsante" href="registrazione.html">Registrati</a>
+                </div>
+
+                <p class="home-scheda__nota">
+                    Le funzionalità saranno disponibili man mano che verranno realizzate le user stories:
+                    nel menu le voci non ancora disponibili sono indicate come in arrivo.
+                </p>
+            </div>
         </section>
     </main>
 

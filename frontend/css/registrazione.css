@@ -139,14 +139,6 @@ body.pagina-registrazione {
     opacity: 0.5;
 }
 
-.pagina-registrazione .profilo {
-    margin-top: var(--spazio-1);
-    font-size: 0.6875rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ferrari-ink-muted);
-}
-
 /* Area principale e messaggi */
 .pagina-registrazione main {
     display: flex;
@@ -376,13 +368,6 @@ body.pagina-registrazione {
 .pagina-registrazione .pulsante:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-}
-
-.registrazione-scheda__piede {
-    margin: 0;
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    color: var(--ferrari-ink-muted);
 }
 
 /* Piè di pagina */

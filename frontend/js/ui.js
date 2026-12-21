@@ -5,13 +5,7 @@
 // HTML o script (protezione da XSS).
 
 import { vociPerRuolo } from "./navigazione.js";
-import { EVENTO_SESSIONE, RUOLI, ruoloCorrente } from "./sessione.js";
-
-const NOMI_RUOLI = Object.freeze({
-    [RUOLI.VISITATORE]: "Visitatore",
-    [RUOLI.CLIENTE]: "Cliente",
-    [RUOLI.GESTORE]: "Gestore",
-});
+import { EVENTO_SESSIONE, ruoloCorrente } from "./sessione.js";
 
 const formatoDataOra = new Intl.DateTimeFormat("it-IT", { dateStyle: "medium", timeStyle: "short" });
 const formatoNumero = new Intl.NumberFormat("it-IT");
@@ -106,8 +100,7 @@ export function mostraNavigazione() {
         }
         elenco.append(elementoElenco);
     }
-    const profilo = crea("p", { classe: "profilo", testo: `Profilo: ${NOMI_RUOLI[ruolo]}` });
-    contenitore.replaceChildren(elenco, profilo);
+    contenitore.replaceChildren(elenco);
 }
 
 /** Da chiamare all'avvio di ogni pagina: prepara le parti comuni. */

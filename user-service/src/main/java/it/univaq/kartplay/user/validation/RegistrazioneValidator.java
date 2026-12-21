@@ -30,46 +30,47 @@ public class RegistrazioneValidator {
      * @throws IllegalArgumentException se la richiesta è {@code null} o uno dei campi non rispetta i vincoli
      */
     public static RegistrazioneRequest valida(RegistrazioneRequest richiesta) {
-
         if (richiesta == null) {
             throw new IllegalArgumentException("Richiesta mancante");
         }
 
-        if (richiesta.nome() == null || richiesta.nome().isBlank()) {
-            throw new IllegalArgumentException("Nome obbligatorio");
+        String nome = validaTesto(richiesta.nome(), "Nome obbligatorio");
+        String cognome = validaTesto(richiesta.cognome(), "Cognome obbligatorio");
+        String email = validaEmail(richiesta.email());
+        String password = validaPassword(richiesta.password());
+
+        return new RegistrazioneRequest(nome, cognome, email, password);
+    }
+
+    private static String validaTesto(String valore, String messaggioObbligatorio) {
+        if (valore == null || valore.isBlank()) {
+            throw new IllegalArgumentException(messaggioObbligatorio);
         }
-
-        if (richiesta.cognome() == null || richiesta.cognome().isBlank()) {
-            throw new IllegalArgumentException("Cognome obbligatorio");
-        }
-
-        String nome = richiesta.nome().strip();
-        String cognome = richiesta.cognome().strip();
-
-        if (nome.length() > 100 || cognome.length() > 100) {
+        String pulito = valore.strip();
+        if (pulito.length() > 100) {
             throw new IllegalArgumentException("Nome o cognome troppo lungo");
         }
+        return pulito;
+    }
 
-        if (richiesta.email() == null || richiesta.email().isBlank()) {
+    private static String validaEmail(String valore) {
+        if (valore == null || valore.isBlank()) {
             throw new IllegalArgumentException("Email obbligatoria");
         }
-
-        String email = richiesta.email().strip().toLowerCase(Locale.ROOT);
-
+        String email = valore.strip().toLowerCase(Locale.ROOT);
         if (email.length() > 254 || !email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
             throw new IllegalArgumentException("Email non valida");
         }
+        return email;
+    }
 
-        String password = richiesta.password();
-
+    private static String validaPassword(String password) {
         if (password == null || password.isBlank() || password.length() < 8) {
             throw new IllegalArgumentException("Password non valida");
         }
-
         if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new IllegalArgumentException("Password troppo lunga");
         }
-
-        return new RegistrazioneRequest(nome, cognome, email, password);
+        return password;
     }
 }

@@ -7,6 +7,7 @@ import it.univaq.kartplay.user.dto.RegistrazioneResponse;
 import it.univaq.kartplay.user.exception.EmailGiaRegistrataException;
 import it.univaq.kartplay.user.repository.UtenteRepository;
 import it.univaq.kartplay.user.validation.RegistrazioneValidator;
+import java.sql.SQLException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -76,7 +77,12 @@ public class AutenticazioneService {
         try {
             return utenteRepository.saveAndFlush(utente);
         } catch (DataIntegrityViolationException e) {
-            throw new EmailGiaRegistrataException();
+            // 1062 = ER_DUP_ENTRY in MySQL (violazione del vincolo UNIQUE sull'email)
+            if (e.getMostSpecificCause() instanceof SQLException sql
+                    && sql.getErrorCode() == 1062) {
+                throw new EmailGiaRegistrataException();
+            }
+            throw e;
         }
     }
 }

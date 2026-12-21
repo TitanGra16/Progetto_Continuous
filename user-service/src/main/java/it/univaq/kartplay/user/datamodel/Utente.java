@@ -40,6 +40,12 @@ public class Utente {
     @Column(name = "data_creazione", nullable = false)
     private LocalDateTime dataCreazione;
 
+    @Column(name = "hash_credenziale", unique = true, columnDefinition = "BINARY(32)")
+    private byte[] hashCredenziale;
+
+    @Column(name = "data_scadenza_sessione")
+    private LocalDateTime dataScadenzaSessione;
+
     /** Costruttore senza argomenti richiesto da JPA. */
     protected Utente() {
     }
@@ -124,5 +130,50 @@ public class Utente {
      */
     public String getHashPassword() {
         return hashPassword;
+    }
+
+    /**
+     * Restituisce l'hash SHA-256 del token opaco della sessione attiva.
+     *
+     * @return copia dell'array di 32 byte dell'hash SHA-256, oppure {@code null} se non c'è una sessione attiva
+     */
+    public byte[] getHashCredenziale() {
+        return hashCredenziale == null ? null : hashCredenziale.clone();
+    }
+
+    /**
+     * Restituisce data e ora UTC di scadenza della sessione attiva.
+     *
+     * @return timestamp UTC di scadenza della sessione, oppure {@code null} se non c'è una sessione attiva
+     */
+    public LocalDateTime getDataScadenzaSessione() {
+        return dataScadenzaSessione;
+    }
+
+    /**
+     * Imposta o sostituisce la sessione attiva dell'utente valorizzando insieme
+     * hash del token e data di scadenza (nel rispetto del vincolo {@code ck_utente_sessione}).
+     *
+     * @param hashCredenziale hash SHA-256 a 32 byte del token opaco
+     * @param dataScadenzaSessione timestamp UTC di scadenza della sessione
+     * @throws IllegalArgumentException se uno dei parametri è {@code null} o l'hash non è di 32 byte
+     */
+    public void impostaSessione(byte[] hashCredenziale, LocalDateTime dataScadenzaSessione) {
+        if (hashCredenziale == null || hashCredenziale.length != 32) {
+            throw new IllegalArgumentException("Hash credenziale non valido");
+        }
+        if (dataScadenzaSessione == null) {
+            throw new IllegalArgumentException("Data di scadenza sessione obbligatoria");
+        }
+        this.hashCredenziale = hashCredenziale.clone();
+        this.dataScadenzaSessione = dataScadenzaSessione;
+    }
+
+    /**
+     * Rimuove la sessione attiva azzerando entrambi i campi di sessione.
+     */
+    public void rimuoviSessione() {
+        this.hashCredenziale = null;
+        this.dataScadenzaSessione = null;
     }
 }

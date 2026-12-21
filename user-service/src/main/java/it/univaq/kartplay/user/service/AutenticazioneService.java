@@ -9,6 +9,7 @@ import it.univaq.kartplay.user.exception.CredenzialiNonValideException;
 import it.univaq.kartplay.user.exception.EmailGiaRegistrataException;
 import it.univaq.kartplay.user.repository.UtenteRepository;
 import it.univaq.kartplay.user.validation.RegistrazioneValidator;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.Locale;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -99,6 +100,9 @@ public class AutenticazioneService {
         }
         if (richiesta.password() == null || richiesta.password().isBlank()) {
             throw new IllegalArgumentException("Password obbligatoria");
+        }
+        if (richiesta.password().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalArgumentException("Password troppo lunga");
         }
 
         String email = richiesta.email().strip().toLowerCase(Locale.ROOT);

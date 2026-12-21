@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Registrazione — Kart Play</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/registrazione.css">
+    <script type="module" src="js/pagine/registrazione.js"></script>
+</head>
+<body class="pagina-registrazione">
+    <a class="salta-al-contenuto" href="#contenuto">Vai al contenuto</a>
+
+    <header class="intestazione">
+        <div class="contenitore intestazione__riga">
+            <a class="logo" href="index.html">Kart Play</a>
+            <nav id="navigazione" aria-label="Navigazione principale"></nav>
+        </div>
+    </header>
+
+    <main id="contenuto" class="contenitore">
+        <noscript>
+            <p class="messaggio messaggio--errore">Per usare Kart Play è necessario abilitare JavaScript.</p>
+        </noscript>
+        <div id="messaggi" class="messaggi" aria-live="polite"></div>
+
+        <section class="registrazione-griglia" aria-labelledby="titolo-registrazione">
+            <div class="registrazione-editoriale">
+                <p class="etichetta-sezione">Kart Play · Account Pilota</p>
+                <h1 id="titolo-registrazione" class="registrazione-titolo">Scendi in pista</h1>
+                <p class="registrazione-sottotitolo">
+                    Registra il tuo account cliente per prenotare sessioni di guida, iscriverti alle gare
+                    ufficiali e seguire classifiche e tempi sul giro su ogni tracciato.
+                </p>
+
+                <ul class="registrazione-punti">
+                    <li class="registrazione-punto">
+                        <span class="registrazione-punto__numero">01</span>
+                        <span class="registrazione-punto__testo">Prenotazione immediata delle sessioni disponibili in pista</span>
+                    </li>
+                    <li class="registrazione-punto">
+                        <span class="registrazione-punto__numero">02</span>
+                        <span class="registrazione-punto__testo">Iscrizione diretta alle gare e monitoraggio dei posti liberi</span>
+                    </li>
+                    <li class="registrazione-punto">
+                        <span class="registrazione-punto__numero">03</span>
+                        <span class="registrazione-punto__testo">Classifiche pubblicate e storico dei migliori tempi per tracciato</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="registrazione-scheda">
+                <div class="registrazione-scheda__intestazione">
+                    <h2 class="registrazione-scheda__titolo">Registrazione account</h2>
+                    <p class="registrazione-scheda__nota">Tutti i campi sono obbligatori.</p>
+                </div>
+
+                <form id="modulo-registrazione" class="modulo" method="post" >
+                    <div class="campo-riga">
+                        <div class="campo">
+                            <label for="nome">Nome</label>
+                            <input
+                                id="nome"
+                                name="nome"
+                                type="text"
+                                required
+                                maxlength="100"
+                                autocomplete="given-name"
+                                placeholder="Mario"
+                                aria-describedby="errore-nome"
+                            >
+                            <span id="errore-nome" class="campo__errore" hidden></span>
+                        </div>
+
+                        <div class="campo">
+                            <label for="cognome">Cognome</label>
+                            <input
+                                id="cognome"
+                                name="cognome"
+                                type="text"
+                                required
+                                maxlength="100"
+                                autocomplete="family-name"
+                                placeholder="Rossi"
+                                aria-describedby="errore-cognome"
+                            >
+                            <span id="errore-cognome" class="campo__errore" hidden></span>
+                        </div>
+                    </div>
+
+                    <div class="campo">
+                        <label for="email">Email</label>
+                        <input
+                            id="email"
+                            name="email"
+                            type="email"
+                            required
+                            maxlength="254"
+                            autocomplete="email"
+                            placeholder="nome@esempio.it"
+                            aria-describedby="errore-email"
+                        >
+                        <span id="errore-email" class="campo__errore" hidden></span>
+                    </div>
+
+                    <div class="campo">
+                        <label for="password">Password</label>
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            required
+                            minlength="8"
+                            maxlength="72"
+                            autocomplete="new-password"
+                            aria-describedby="aiuto-password errore-password"
+                        >
+                        <span id="aiuto-password" class="campo__aiuto">Almeno 8 caratteri.</span>
+                        <span id="errore-password" class="campo__errore" hidden></span>
+                    </div>
+
+                    <div class="campo">
+                        <label for="conferma-password">Conferma password</label>
+                        <input
+                            id="conferma-password"
+                            name="confermaPassword"
+                            type="password"
+                            required
+                            minlength="8"
+                            maxlength="72"
+                            autocomplete="new-password"
+                            aria-describedby="errore-conferma-password"
+                        >
+                        <span id="errore-conferma-password" class="campo__errore" hidden></span>
+                    </div>
+
+                    <div class="modulo-azioni">
+                        <button id="pulsante-registrazione" class="pulsante" type="submit">Registrati</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="piede">
+        <div class="contenitore">
+            <p>Kart Play — gruppo MelonMusk, Università degli Studi dell'Aquila</p>
+        </div>
+    </footer>
+</body>
+</html>

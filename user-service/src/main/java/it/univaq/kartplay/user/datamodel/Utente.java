@@ -116,4 +116,13 @@ public class Utente {
     public LocalDateTime getDataCreazione() {
         return dataCreazione;
     }
+
+    /**
+     * Restituisce l'hash BCrypt della password dell'utente.
+     *
+     * @return hash BCrypt della password dell'utente
+     */
+    public String getHashPassword() {
+        return hashPassword;
+    }
 }

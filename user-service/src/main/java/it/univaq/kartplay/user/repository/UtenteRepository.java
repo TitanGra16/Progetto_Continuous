@@ -1,6 +1,7 @@
 package it.univaq.kartplay.user.repository;
 
 import it.univaq.kartplay.user.datamodel.Utente;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
@@ -15,4 +16,12 @@ public interface UtenteRepository extends JpaRepository<Utente, Long> {
      * @return {@code true} se esiste già un utente con quella email, {@code false} altrimenti
      */
     boolean existsByEmail(String email);
+
+    /**
+     * Cerca un utente a partire dal suo indirizzo email normalizzato.
+     *
+     * @param email indirizzo email da cercare (normalizzato in minuscolo)
+     * @return {@link Optional} contenente l'utente trovato, oppure vuoto se inesistente
+     */
+    Optional<Utente> findByEmail(String email);
 }

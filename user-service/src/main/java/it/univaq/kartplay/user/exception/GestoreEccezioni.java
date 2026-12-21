@@ -50,6 +50,22 @@ public class GestoreEccezioni {
     }
 
     /**
+     * Gestisce il tentativo di accesso con credenziali errate restituendo {@code 401 Unauthorized}.
+     *
+     * @param e eccezione di credenziali non valide
+     * @return risposta di errore con codice {@code NON_AUTENTICATO}
+     */
+    @ExceptionHandler(CredenzialiNonValideException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ErroreResponse credenzialiNonValide(CredenzialiNonValideException e) {
+        return new ErroreResponse(
+                "NON_AUTENTICATO",
+                e.getMessage(),
+                List.of()
+        );
+    }
+
+    /**
      * Gestisce un corpo JSON mancante o malformato restituendo {@code 400 Bad Request}.
      *
      * @return risposta di errore generica con codice {@code RICHIESTA_NON_VALIDA}

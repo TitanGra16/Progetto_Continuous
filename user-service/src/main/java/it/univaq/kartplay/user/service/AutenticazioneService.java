@@ -2,12 +2,15 @@ package it.univaq.kartplay.user.service;
 
 import it.univaq.kartplay.user.datamodel.Ruolo;
 import it.univaq.kartplay.user.datamodel.Utente;
+import it.univaq.kartplay.user.dto.AccessoRequest;
 import it.univaq.kartplay.user.dto.RegistrazioneRequest;
 import it.univaq.kartplay.user.dto.RegistrazioneResponse;
+import it.univaq.kartplay.user.exception.CredenzialiNonValideException;
 import it.univaq.kartplay.user.exception.EmailGiaRegistrataException;
 import it.univaq.kartplay.user.repository.UtenteRepository;
 import it.univaq.kartplay.user.validation.RegistrazioneValidator;
 import java.sql.SQLException;
+import java.util.Locale;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -71,6 +74,43 @@ public class AutenticazioneService {
                 salvato.getEmail(),
                 salvato.getRuolo().name()
         );
+    }
+
+    /**
+     * Verifica le credenziali fornite per l'accesso normalizzando l'email e confrontando
+     * la password in chiaro con l'hash BCrypt memorizzato.
+     *
+     * <p>Per non rivelare se un indirizzo email è registrato o meno, sia un'email
+     * inesistente sia una password errata sollevano la stessa
+     * {@link CredenzialiNonValideException}.
+     *
+     * @param richiesta credenziali di accesso inviate dal client
+     * @return entità {@link Utente} autenticata
+     * @throws IllegalArgumentException se richiesta, email o password sono mancanti o vuote
+     * @throws CredenzialiNonValideException se l'email non esiste o la password non corrisponde
+     */
+    @Transactional(readOnly = true)
+    public Utente verificaCredenziali(AccessoRequest richiesta) {
+        if (richiesta == null) {
+            throw new IllegalArgumentException("Richiesta mancante");
+        }
+        if (richiesta.email() == null || richiesta.email().isBlank()) {
+            throw new IllegalArgumentException("Email obbligatoria");
+        }
+        if (richiesta.password() == null || richiesta.password().isBlank()) {
+            throw new IllegalArgumentException("Password obbligatoria");
+        }
+
+        String email = richiesta.email().strip().toLowerCase(Locale.ROOT);
+
+        Utente utente = utenteRepository.findByEmail(email)
+                .orElseThrow(CredenzialiNonValideException::new);
+
+        if (!passwordEncoder.matches(richiesta.password(), utente.getHashPassword())) {
+            throw new CredenzialiNonValideException();
+        }
+
+        return utente;
     }
 
     private Utente salvaUtente(Utente utente) {

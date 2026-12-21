@@ -83,7 +83,11 @@ export function mostraNavigazione() {
             const voceInArrivo = crea("span", {
                 classe: "menu__voce menu__voce--in-arrivo",
                 testo: voce.etichetta,
-                attributi: { "data-user-story": voce.userStory },
+                attributi: {
+                    "data-user-story": voce.userStory,
+                    "aria-disabled": "true",
+                    title: "Funzionalità in arrivo",
+                },
             });
             voceInArrivo.append(crea("span", { classe: "solo-lettori-schermo", testo: " (in arrivo)" }));
             elementoElenco.append(voceInArrivo);

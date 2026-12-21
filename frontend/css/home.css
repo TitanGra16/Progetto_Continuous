@@ -77,9 +77,13 @@ body.pagina-home {
     text-transform: uppercase;
 }
 
-/* Intestazione piatta e scura */
+/* Intestazione piatta e scura, fissa in alto per navigare sempre comodamente */
 .pagina-home .intestazione {
-    background: rgba(24, 24, 24, 0.94);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(24, 24, 24, 0.92);
+    backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--ferrari-hairline);
     color: var(--ferrari-ink-primary);
 }
@@ -108,30 +112,54 @@ body.pagina-home {
 }
 
 .pagina-home .menu {
+    align-items: center;
     gap: var(--spazio-1) var(--spazio-3);
 }
 
 .pagina-home .menu__voce {
+    display: inline-flex;
+    align-items: center;
     font-size: 0.75rem;
     font-weight: 500;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--ferrari-ink-secondary);
-    padding-bottom: 4px;
-    border-bottom: 1px solid transparent;
+    padding-block: 6px;
+    border-bottom: 2px solid transparent;
     transition: color 160ms ease, border-color 160ms ease;
 }
 
-.pagina-home .menu__voce:hover,
+.pagina-home .menu__voce:hover {
+    color: var(--ferrari-ink-primary);
+    text-decoration: none;
+    border-bottom-color: var(--ferrari-ink-secondary);
+}
+
 .pagina-home .menu__voce[aria-current="page"] {
     color: var(--ferrari-ink-primary);
     text-decoration: none;
-    border-bottom-color: var(--ferrari-ink-primary);
+    border-bottom-color: var(--ferrari-rosso-corsa);
 }
 
 .pagina-home .menu__voce--in-arrivo {
     color: var(--ferrari-ink-muted);
-    opacity: 0.5;
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.pagina-home .menu__voce--in-arrivo:hover {
+    color: var(--ferrari-ink-muted);
+    border-bottom-color: transparent;
+}
+
+.pagina-home .menu__voce--in-arrivo::after {
+    content: "Presto";
+    margin-left: 6px;
+    padding: 1px 5px;
+    border: 1px solid var(--ferrari-hairline-strong);
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    color: var(--ferrari-ink-muted);
 }
 
 /* Area principale e messaggi */
@@ -289,6 +317,17 @@ body.pagina-home {
 .pagina-home .pulsante:hover {
     background: var(--ferrari-rosso-corsa-hover);
     border-color: var(--ferrari-rosso-corsa-hover);
+}
+
+.pagina-home .pulsante--secondario {
+    background: transparent;
+    border-color: var(--ferrari-hairline-strong);
+    color: var(--ferrari-ink-primary);
+}
+
+.pagina-home .pulsante--secondario:hover {
+    background: var(--ferrari-surface-elevated);
+    border-color: var(--ferrari-ink-primary);
 }
 
 .home-scheda__nota {

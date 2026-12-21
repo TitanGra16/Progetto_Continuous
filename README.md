@@ -39,6 +39,8 @@ user-service/       Microservizio Spring Boot User Service (scheletro iniziale, 
 booking-service/    Microservizio Spring Boot Booking Service (scheletro iniziale, con Dockerfile)
 race-service/       Microservizio Spring Boot Race Service (scheletro iniziale, con Dockerfile)
 frontend/           Struttura comune del frontend web (HTML, CSS e JavaScript)
+mysql/init/         Script di inizializzazione di MySQL (database e account dei servizi)
+.env.example        Esempio delle variabili locali (copiare in .env, escluso da Git)
 
 pom.xml             POM principale del progetto Maven multi-modulo
 mvnw, mvnw.cmd      Maven Wrapper per Linux/macOS e Windows (configurazione in .mvn/wrapper/)
@@ -47,7 +49,7 @@ Dockerfile          Immagine Docker dell'esempio
 compose.yaml        Avvio locale con Docker Compose
 ```
 
-I tre microservizi descritti in [docs/architecture.md](docs/architecture.md) sono per ora soltanto scheletri Spring Boot, senza funzionalità di dominio. Il frontend contiene per ora soltanto la struttura comune (vedere [frontend/README.md](frontend/README.md)); il database non è ancora presente. La demo resta temporaneamente come modulo separato, finché i nuovi servizi e la nuova pipeline non saranno funzionanti e verificati.
+I tre microservizi descritti in [docs/architecture.md](docs/architecture.md) sono per ora soltanto scheletri Spring Boot, senza funzionalità di dominio. Il frontend contiene per ora soltanto la struttura comune (vedere [frontend/README.md](frontend/README.md)); lo schema del database MySQL è gestito con Flyway (vedere [Database MySQL](#database-mysql)). La demo resta temporaneamente come modulo separato, finché i nuovi servizi e la nuova pipeline non saranno funzionanti e verificati.
 
 ## Provare l'esempio
 
@@ -147,7 +149,25 @@ curl http://localhost:8081/actuator/health     # {"groups":["liveness","readines
 docker ps --format "{{.Names}}: {{.Status}}"   # ... (healthy) dopo l'avvio
 ```
 
-L'endpoint di health indica che l'applicazione è avviata e risponde; non verifica ancora il database, che non è presente. Il `HEALTHCHECK` considera sano il container solo se la risposta contiene lo stato `UP` (Actuator risponde con codice 200 anche per stati come `UNKNOWN`). Le API accettano richieste dal browser (CORS) soltanto dall'origine `http://localhost:8080`, modificabile con la variabile `CORS_ALLOWED_ORIGIN`: deve essere **una sola** origine nella forma `http(s)://host[:porta]`, senza liste, caratteri jolly o percorsi, altrimenti il servizio non si avvia. Le immagini non sono ancora costruite dalla CI e non sono incluse in `compose.yaml`, che per ora avvia soltanto la demo.
+L'endpoint di health indica che l'applicazione è avviata e risponde; include anche la connessione al database: se MySQL non è raggiungibile lo stato diventa `DOWN` (HTTP 503) e il container risulta `unhealthy`. Il `HEALTHCHECK` considera sano il container solo se la risposta contiene lo stato `UP` (Actuator risponde con codice 200 anche per stati come `UNKNOWN`). Le API accettano richieste dal browser (CORS) soltanto dall'origine `http://localhost:8080`, modificabile con la variabile `CORS_ALLOWED_ORIGIN`: deve essere **una sola** origine nella forma `http(s)://host[:porta]`, senza liste, caratteri jolly o percorsi, altrimenti il servizio non si avvia. Le immagini non sono ancora costruite dalla CI e non sono incluse in `compose.yaml`, che per ora avvia soltanto la demo.
+
+### Database MySQL
+
+I tre servizi usano un'unica istanza **MySQL 8.4.13** con tre database separati, `user_db`, `booking_db` e `race_db`; ogni servizio accede soltanto al proprio, con un proprio account (vedere [docs/architecture.md](docs/architecture.md) e il modello dati in [docs/api.md](docs/api.md)).
+
+- **Schema:** lo creano solo le migrazioni **Flyway** di ciascun modulo, in `src/main/resources/db/migration`, applicate all'avvio del servizio. Hibernate non modifica le tabelle (`ddl-auto=validate`). Una nuova modifica dello schema si aggiunge con un **nuovo file** (`V2__descrizione.sql`, `V3__...`) e non modificando quelli già integrati; la numerazione è indipendente per servizio e va controllata su `Main` prima del merge.
+- **Database e account:** li crea `mysql/init/01-crea-database.sh`, da montare in `/docker-entrypoint-initdb.d` del container MySQL. Lo script legge nomi e password dal file `.env` e viene eseguito **solo al primo avvio del volume**: dopo aver cambiato le credenziali serve `docker compose down -v` (cancella anche i dati).
+- **Configurazione locale:** copiare `.env.example` in `.env` e sostituire i valori segnaposto. Il file `.env` è escluso da Git e non va mai condiviso.
+- **Dati dimostrativi:** alcuni tracciati di esempio (uno disattivato) sono in `booking-service/src/main/resources/db/demo` e vengono caricati solo con il profilo Spring `demo` (`SPRING_PROFILES_ACTIVE=demo`).
+- **Fuso orario:** date e orari sono salvati sempre in UTC.
+
+Per avviare un servizio dall'IDE senza Docker Compose, i valori predefiniti puntano a MySQL su `localhost:3307`; basta impostare la password del suo account, per esempio:
+
+```bash
+SPRING_DATASOURCE_PASSWORD=<password di BOOKING_DB_PASSWORD nel .env> ./mvnw -pl booking-service spring-boot:run
+```
+
+**Test:** `./mvnw clean verify` avvia automaticamente, tramite **Testcontainers**, un MySQL 8.4.13 temporaneo su cui applica le migrazioni: per eseguire i test **Docker deve essere attivo**. Per questo i test non vengono eseguiti durante `docker build` (vedere sopra).
 
 ### Immagine Docker del frontend
 

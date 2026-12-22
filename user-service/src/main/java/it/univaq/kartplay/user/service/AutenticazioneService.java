@@ -154,6 +154,26 @@ public class AutenticazioneService {
     }
 
     /**
+     * Revoca la sessione associata al token opaco presentato eseguendo un aggiornamento
+     * atomico condizionato all'hash SHA-256.
+     *
+     * <p>L'operazione è idempotente: se il token è già stato revocato o sostituito da un
+     * accesso più recente, non modifica altre sessioni e termina senza errori.
+     *
+     * @param credenziale token opaco in chiaro da revocare
+     * @throws CredenzialiNonValideException se la credenziale è {@code null} o vuota
+     */
+    @Transactional
+    public void esci(String credenziale) {
+        if (credenziale == null || credenziale.isBlank()) {
+            throw new CredenzialiNonValideException();
+        }
+
+        byte[] hash = tokenService.calcolaHash(credenziale);
+        utenteRepository.invalidaSessione(hash);
+    }
+
+    /**
      * Verifica le credenziali fornite per l'accesso normalizzando l'email e confrontando
      * la password in chiaro con l'hash BCrypt memorizzato.
      *

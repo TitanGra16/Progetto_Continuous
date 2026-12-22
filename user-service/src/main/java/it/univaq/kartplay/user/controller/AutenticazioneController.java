@@ -1,5 +1,7 @@
 package it.univaq.kartplay.user.controller;
 
+import it.univaq.kartplay.user.dto.AccessoRequest;
+import it.univaq.kartplay.user.dto.AccessoResponse;
 import it.univaq.kartplay.user.dto.RegistrazioneRequest;
 import it.univaq.kartplay.user.dto.RegistrazioneResponse;
 import it.univaq.kartplay.user.service.AutenticazioneService;
@@ -39,5 +41,16 @@ public class AutenticazioneController {
     @ResponseStatus(HttpStatus.CREATED)
     public RegistrazioneResponse registra(@RequestBody RegistrazioneRequest richiesta) {
         return autenticazioneService.registra(richiesta);
+    }
+
+    /**
+     * Autentica un utente e apre una nuova sessione restituendo il token opaco e la scadenza.
+     *
+     * @param richiesta credenziali di accesso ricevute nel corpo JSON
+     * @return dati della sessione aperta (HTTP {@code 200 OK})
+     */
+    @PostMapping("/accesso")
+    public AccessoResponse accedi(@RequestBody AccessoRequest richiesta) {
+        return autenticazioneService.accedi(richiesta);
     }
 }

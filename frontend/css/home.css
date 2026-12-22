@@ -215,6 +215,10 @@ body.pagina-home {
     align-items: start;
 }
 
+.home-griglia:has(.home-scheda[hidden]) {
+    grid-template-columns: 1fr;
+}
+
 /* Colonna editoriale sinistra */
 .home-editoriale {
     display: flex;
@@ -287,6 +291,10 @@ body.pagina-home {
     padding: var(--spazio-6);
     display: grid;
     gap: var(--spazio-3);
+}
+
+.home-scheda[hidden] {
+    display: none;
 }
 
 .home-scheda__intestazione {

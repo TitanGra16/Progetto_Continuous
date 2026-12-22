@@ -1,5 +1,6 @@
 package it.univaq.kartplay.user.controller;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -193,6 +194,13 @@ class AutenticazioneControllerTests {
                         .content(corpoVerifica))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.codice").value("NON_AUTENTICATO"));
+    }
+
+    /** Verifica che gli endpoint applicativi non configurati siano negati da Spring Security ({@code 403}). */
+    @Test
+    void endpointNonConfiguratoVieneNegato() throws Exception {
+        mockMvc.perform(get("/api/v1/non-configurato"))
+                .andExpect(status().isForbidden());
     }
 
     private AccessoResponse registraEAccedi() {

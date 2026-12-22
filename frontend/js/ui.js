@@ -9,7 +9,8 @@ import { vociPerRuolo } from "./navigazione.js";
 import { EVENTO_SESSIONE, chiudiSessione, ruoloCorrente } from "./sessione.js";
 
 const formatoDataOra = new Intl.DateTimeFormat("it-IT", { dateStyle: "medium", timeStyle: "short" });
-const formatoNumero = new Intl.NumberFormat("it-IT");
+// "always" mostra il punto anche nei numeri di quattro cifre (1.200).
+const formatoNumero = new Intl.NumberFormat("it-IT", { useGrouping: "always" });
 
 /**
  * Crea un elemento con classe, testo e attributi facoltativi.

@@ -24,4 +24,12 @@ public interface UtenteRepository extends JpaRepository<Utente, Long> {
      * @return {@link Optional} contenente l'utente trovato, oppure vuoto se inesistente
      */
     Optional<Utente> findByEmail(String email);
+
+    /**
+     * Cerca l'utente titolare della sessione attiva associata all'hash SHA-256 del token.
+     *
+     * @param hashCredenziale hash SHA-256 a 32 byte del token opaco di sessione
+     * @return {@link Optional} contenente l'utente trovato, oppure vuoto se inesistente
+     */
+    Optional<Utente> findByHashCredenziale(byte[] hashCredenziale);
 }

@@ -6,6 +6,7 @@ import it.univaq.kartplay.user.dto.AccessoRequest;
 import it.univaq.kartplay.user.dto.AccessoResponse;
 import it.univaq.kartplay.user.dto.RegistrazioneRequest;
 import it.univaq.kartplay.user.dto.RegistrazioneResponse;
+import it.univaq.kartplay.user.dto.VerificaSessioneResponse;
 import it.univaq.kartplay.user.exception.CredenzialiNonValideException;
 import it.univaq.kartplay.user.exception.EmailGiaRegistrataException;
 import it.univaq.kartplay.user.repository.UtenteRepository;
@@ -117,6 +118,38 @@ public class AutenticazioneService {
                 utente.getRuolo().name(),
                 token,
                 scadenza
+        );
+    }
+
+    /**
+     * Verifica la validità di una credenziale di sessione calcolandone l'hash SHA-256,
+     * cercando l'utente corrispondente su database e controllando la scadenza in UTC.
+     *
+     * @param credenziale token opaco presentato dall'utente
+     * @return identificativo utente, ruolo e scadenza UTC se la sessione è attiva e valida
+     * @throws CredenzialiNonValideException se la credenziale è vuota, inesistente, revocata o scaduta
+     */
+    @Transactional(readOnly = true)
+    public VerificaSessioneResponse verificaSessione(String credenziale) {
+        if (credenziale == null || credenziale.isBlank()) {
+            throw new CredenzialiNonValideException();
+        }
+
+        byte[] hash = tokenService.calcolaHash(credenziale);
+
+        Utente utente = utenteRepository.findByHashCredenziale(hash)
+                .orElseThrow(CredenzialiNonValideException::new);
+
+        LocalDateTime scadenza = utente.getDataScadenzaSessione();
+
+        if (scadenza == null || !scadenza.isAfter(LocalDateTime.now(ZoneOffset.UTC))) {
+            throw new CredenzialiNonValideException();
+        }
+
+        return new VerificaSessioneResponse(
+                utente.getId(),
+                utente.getRuolo().name(),
+                scadenza.toInstant(ZoneOffset.UTC)
         );
     }
 

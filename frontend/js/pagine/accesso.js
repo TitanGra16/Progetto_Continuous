@@ -33,8 +33,7 @@ form.addEventListener("submit", async (evento) => {
         });
 
         apriSessione(risposta);
-        mostraMessaggio("Accesso effettuato con successo!", "successo");
-        form.reset();
+        window.location.href = "index.html";
     } catch (errore) {
         mostraMessaggio(errore.message, "errore");
     } finally {

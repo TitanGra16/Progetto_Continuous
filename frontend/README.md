@@ -76,7 +76,7 @@ Il ruolo serve esclusivamente a mostrare le voci di menu pertinenti (RNF-10):
 
 Serve una JDK 21, che include il piccolo server di file statici `jwebserver`
 (adatto a prove e sviluppo, non alla produzione). Dalla radice della repository,
-con la porta 8080 libera (fermare prima la demo, se avviata):
+con la porta 8080 libera:
 
 ```bash
 jwebserver -d "$(pwd)/frontend" -b 127.0.0.1 -p 8080
@@ -118,5 +118,4 @@ La configurazione di Nginx:
 - I microservizi consentono CORS dall'origine `http://localhost:8080`, ma non
   espongono ancora endpoint applicativi `/api/v1`: per ora rispondono con errori
   `404` (gestiti da `richiesta`).
-- Il frontend non è ancora incluso in `compose.yaml`.
 - Non sono presenti test automatici del codice JavaScript.

@@ -64,10 +64,10 @@ frontend/
 `utenteCorrente` e `credenzialeCorrente`. Quando il backend risponde `401` a una
 richiesta autenticata, `js/api.js` chiude la sessione solo se usa ancora la
 credenziale rifiutata (`chiudiSessioneSeCredenziale`): una sessione aperta nel
-frattempo non viene cancellata. **Dove conservare la credenziale non è
-ancora deciso**: va concordato dal gruppo con la UE-05, considerando le
-raccomandazioni OWASP sulla gestione delle sessioni. Per ora la sessione resta solo
-in memoria e si perde ricaricando o cambiando pagina.
+frattempo non viene cancellata. La sessione viene conservata tramite
+`sessionStorage`, così da mantenerla durante la navigazione e il ricaricamento
+delle pagine. Viene rimossa al logout, alla scadenza o quando il backend rifiuta
+il token. Questa soluzione è adottata per il contesto dimostrativo del progetto.
 
 Il ruolo serve esclusivamente a mostrare le voci di menu pertinenti (RNF-10):
 **le autorizzazioni effettive sono sempre verificate dal backend**.

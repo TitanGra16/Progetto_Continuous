@@ -82,9 +82,13 @@ body.pagina-registrazione {
     text-transform: uppercase;
 }
 
-/* Intestazione piatta e scura: Rosso Corsa riservato alla CTA primaria */
+/* Intestazione piatta e scura, fissa in alto: Rosso Corsa riservato alla CTA primaria */
 .pagina-registrazione .intestazione {
-    background: rgba(24, 24, 24, 0.94);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(24, 24, 24, 0.92);
+    backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--ferrari-hairline);
     color: var(--ferrari-ink-primary);
 }
@@ -113,30 +117,72 @@ body.pagina-registrazione {
 }
 
 .pagina-registrazione .menu {
+    align-items: center;
     gap: var(--spazio-1) var(--spazio-3);
 }
 
 .pagina-registrazione .menu__voce {
+    display: inline-flex;
+    align-items: center;
     font-size: 0.75rem;
     font-weight: 500;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--ferrari-ink-secondary);
-    padding-bottom: 4px;
-    border-bottom: 1px solid transparent;
+    padding-block: 6px;
+    border-bottom: 2px solid transparent;
     transition: color 160ms ease, border-color 160ms ease;
 }
 
-.pagina-registrazione .menu__voce:hover,
+.pagina-registrazione .menu__voce:hover {
+    color: var(--ferrari-ink-primary);
+    text-decoration: none;
+    border-bottom-color: var(--ferrari-ink-secondary);
+}
+
 .pagina-registrazione .menu__voce[aria-current="page"] {
     color: var(--ferrari-ink-primary);
     text-decoration: none;
-    border-bottom-color: var(--ferrari-ink-primary);
+    border-bottom-color: var(--ferrari-rosso-corsa);
 }
 
 .pagina-registrazione .menu__voce--in-arrivo {
     color: var(--ferrari-ink-muted);
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.pagina-registrazione .menu__voce--in-arrivo:hover {
+    color: var(--ferrari-ink-muted);
+    border-bottom-color: transparent;
+}
+
+.pagina-registrazione .menu__voce--in-arrivo::after {
+    content: "Presto";
+    margin-left: 6px;
+    padding: 1px 5px;
+    border: 1px solid var(--ferrari-hairline-strong);
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    color: var(--ferrari-ink-muted);
+}
+
+.pagina-registrazione .menu__azione {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding-inline: 0;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.pagina-registrazione .menu__azione:hover:not(:disabled) {
+    border-bottom-color: var(--ferrari-rosso-corsa);
+}
+
+.pagina-registrazione .menu__azione:disabled {
     opacity: 0.5;
+    cursor: not-allowed;
 }
 
 /* Area principale e messaggi */
@@ -368,6 +414,17 @@ body.pagina-registrazione {
 .pagina-registrazione .pulsante:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+.registrazione-scheda__link {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--ferrari-ink-muted);
+}
+
+.registrazione-scheda__link a {
+    color: var(--ferrari-ink-primary);
+    text-underline-offset: 4px;
 }
 
 /* Piè di pagina */

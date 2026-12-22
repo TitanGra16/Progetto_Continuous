@@ -3,6 +3,7 @@ package it.univaq.kartplay.user.service;
 import it.univaq.kartplay.user.datamodel.Ruolo;
 import it.univaq.kartplay.user.datamodel.Utente;
 import it.univaq.kartplay.user.dto.AccessoRequest;
+import it.univaq.kartplay.user.dto.AccessoResponse;
 import it.univaq.kartplay.user.dto.RegistrazioneRequest;
 import it.univaq.kartplay.user.dto.RegistrazioneResponse;
 import it.univaq.kartplay.user.exception.CredenzialiNonValideException;
@@ -11,6 +12,11 @@ import it.univaq.kartplay.user.repository.UtenteRepository;
 import it.univaq.kartplay.user.validation.RegistrazioneValidator;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,19 +30,25 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AutenticazioneService {
 
+    private static final Duration DURATA_SESSIONE = Duration.ofHours(8);
+
     private final UtenteRepository utenteRepository;
     private final PasswordEncoder passwordEncoder;
+    private final TokenService tokenService;
 
     /**
      * Crea il servizio di autenticazione con le dipendenze necessarie.
      *
      * @param utenteRepository repository per l'accesso agli utenti persistenti
      * @param passwordEncoder codificatore BCrypt per l'hashing delle password
+     * @param tokenService servizio per la generazione e l'hashing SHA-256 dei token di sessione
      */
     public AutenticazioneService(UtenteRepository utenteRepository,
-                                 PasswordEncoder passwordEncoder) {
+                                 PasswordEncoder passwordEncoder,
+                                 TokenService tokenService) {
         this.utenteRepository = utenteRepository;
         this.passwordEncoder = passwordEncoder;
+        this.tokenService = tokenService;
     }
 
     /**
@@ -74,6 +86,37 @@ public class AutenticazioneService {
                 salvato.getCognome(),
                 salvato.getEmail(),
                 salvato.getRuolo().name()
+        );
+    }
+
+    /**
+     * Autentica un utente e apre una nuova sessione della durata di otto ore.
+     *
+     * <p>L'eventuale sessione precedente dello stesso account viene sostituita
+     * memorizzando l'hash SHA-256 del nuovo token opaco e la nuova data di scadenza
+     * in UTC; il token in chiaro viene restituito una sola volta al client.
+     *
+     * @param richiesta credenziali di accesso inviate dal client
+     * @return dati della sessione aperta comprensivi di token opaco e scadenza UTC
+     * @throws IllegalArgumentException se richiesta, email o password non sono validi
+     * @throws CredenzialiNonValideException se l'email non esiste o la password è errata
+     */
+    @Transactional
+    public AccessoResponse accedi(AccessoRequest richiesta) {
+        Utente utente = verificaCredenziali(richiesta);
+
+        String token = tokenService.generaToken();
+        byte[] hashToken = tokenService.calcolaHash(token);
+        Instant scadenza = Instant.now().truncatedTo(ChronoUnit.MICROS).plus(DURATA_SESSIONE);
+
+        utente.impostaSessione(hashToken, LocalDateTime.ofInstant(scadenza, ZoneOffset.UTC));
+        utenteRepository.save(utente);
+
+        return new AccessoResponse(
+                utente.getId(),
+                utente.getRuolo().name(),
+                token,
+                scadenza
         );
     }
 

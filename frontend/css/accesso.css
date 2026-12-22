@@ -162,6 +162,24 @@ body.pagina-accesso {
     color: var(--ferrari-ink-muted);
 }
 
+.pagina-accesso .menu__azione {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding-inline: 0;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.pagina-accesso .menu__azione:hover:not(:disabled) {
+    border-bottom-color: var(--ferrari-rosso-corsa);
+}
+
+.pagina-accesso .menu__azione:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 /* Area principale e messaggi */
 .pagina-accesso main {
     display: flex;

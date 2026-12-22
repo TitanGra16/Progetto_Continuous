@@ -4,8 +4,9 @@
 // con textContent, mai con innerHTML, così non può essere interpretato come
 // HTML o script (protezione da XSS).
 
+import { richiesta } from "./api.js";
 import { vociPerRuolo } from "./navigazione.js";
-import { EVENTO_SESSIONE, ruoloCorrente } from "./sessione.js";
+import { EVENTO_SESSIONE, chiudiSessione, ruoloCorrente } from "./sessione.js";
 
 const formatoDataOra = new Intl.DateTimeFormat("it-IT", { dateStyle: "medium", timeStyle: "short" });
 const formatoNumero = new Intl.NumberFormat("it-IT");
@@ -68,6 +69,22 @@ function paginaAttuale() {
     return nome === "" ? "index.html" : nome;
 }
 
+async function eseguiUscita(pulsante) {
+    pulisciMessaggi();
+    pulsante.disabled = true;
+    try {
+        await richiesta("user", "/autenticazione/uscita", {
+            metodo: "POST",
+            autenticata: true,
+        });
+        chiudiSessione();
+        window.location.href = "index.html";
+    } catch (errore) {
+        mostraMessaggio(errore.message, "errore");
+        pulsante.disabled = false;
+    }
+}
+
 /** Disegna il menu principale in base al ruolo corrente. */
 export function mostraNavigazione() {
     const contenitore = document.getElementById("navigazione");
@@ -78,7 +95,15 @@ export function mostraNavigazione() {
     const elenco = crea("ul", { classe: "menu" });
     for (const voce of vociPerRuolo(ruolo)) {
         const elementoElenco = crea("li");
-        if (voce.pagina === null) {
+        if (voce.azione === "uscita") {
+            const pulsante = crea("button", {
+                classe: "menu__voce menu__azione",
+                testo: voce.etichetta,
+                attributi: { type: "button" },
+            });
+            pulsante.addEventListener("click", () => eseguiUscita(pulsante));
+            elementoElenco.append(pulsante);
+        } else if (voce.pagina === null) {
             // La voce non è un collegamento; "in arrivo" è letto anche dai lettori di schermo.
             const voceInArrivo = crea("span", {
                 classe: "menu__voce menu__voce--in-arrivo",

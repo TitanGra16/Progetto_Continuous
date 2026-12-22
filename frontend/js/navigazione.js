@@ -23,6 +23,7 @@ export const VOCI_NAVIGAZIONE = Object.freeze([
     { etichetta: "Gestione tracciati", pagina: null, ruoli: [RUOLI.GESTORE], userStory: "UE-03" },
     { etichetta: "Registrati", pagina: "registrazione.html", ruoli: [RUOLI.VISITATORE], userStory: "UE-04" },
     { etichetta: "Accedi", pagina: "accesso.html", ruoli: [RUOLI.VISITATORE], userStory: "UE-05" },
+    { etichetta: "Esci", azione: "uscita", ruoli: AUTENTICATI, userStory: "UE-05" },
 ]);
 
 /** Voci da mostrare al ruolo indicato. */

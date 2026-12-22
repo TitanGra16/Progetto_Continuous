@@ -34,15 +34,10 @@
 
     <!--
         Moduli del reactor.
-        "demo" è il progetto dimostrativo temporaneo: è soltanto aggregato e NON eredita
-        da questo POM, quindi mantiene invariati coordinate (it.univaq:continuous-demo:0.1.0),
-        JUnit 5.11.4 e plugin Shade. Sarà rimosso quando i nuovi servizi e la nuova
-        pipeline saranno funzionanti e verificati.
         user-service, booking-service e race-service sono i microservizi Spring Boot
         descritti in docs/architecture.md e ereditano da questo POM.
     -->
     <modules>
-        <module>demo</module>
         <module>user-service</module>
         <module>booking-service</module>
         <module>race-service</module>

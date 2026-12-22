@@ -17,6 +17,8 @@ import it.univaq.kartplay.user.exception.CredenzialiNonValideException;
 import it.univaq.kartplay.user.exception.EmailGiaRegistrataException;
 import it.univaq.kartplay.user.repository.UtenteRepository;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -140,6 +142,45 @@ class AutenticazioneServiceTests {
                 new AccessoRequest("mario.rossi@example.com", "PasswordSbagliata!")));
         assertThrows(CredenzialiNonValideException.class, () -> autenticazioneService.accedi(
                 new AccessoRequest("inesistente@example.com", "Password123!")));
+    }
+
+    /**
+     * Verifica che un token con data di scadenza già trascorsa venga rifiutato
+     * da {@code verificaSessione} con {@link CredenzialiNonValideException}.
+     */
+    @Test
+    void verificaTokenScadutoNegata() {
+        registraMario();
+        AccessoResponse accesso = autenticazioneService.accedi(
+                new AccessoRequest("mario.rossi@example.com", "Password123!"));
+
+        // Simula una sessione scaduta un minuto fa salvando la scadenza tramite repository.
+        Utente utente = utenteRepository.findById(accesso.utenteId()).orElseThrow();
+        utente.impostaSessione(utente.getHashCredenziale(), LocalDateTime.now(ZoneOffset.UTC).minusMinutes(1));
+        utenteRepository.save(utente);
+
+        assertThrows(CredenzialiNonValideException.class,
+                () -> autenticazioneService.verificaSessione(accesso.credenzialeAccesso()));
+    }
+
+    /**
+     * Verifica che un secondo accesso sullo stesso account invalidi il token precedente
+     * mantenendo valido soltanto quello nuovo.
+     */
+    @Test
+    void secondoLoginInvalidaVecchioToken() {
+        registraMario();
+        AccessoResponse primoAccesso = autenticazioneService.accedi(
+                new AccessoRequest("mario.rossi@example.com", "Password123!"));
+        AccessoResponse secondoAccesso = autenticazioneService.accedi(
+                new AccessoRequest("mario.rossi@example.com", "Password123!"));
+
+        assertThrows(CredenzialiNonValideException.class,
+                () -> autenticazioneService.verificaSessione(primoAccesso.credenzialeAccesso()));
+
+        VerificaSessioneResponse verifica = autenticazioneService.verificaSessione(
+                secondoAccesso.credenzialeAccesso());
+        assertEquals(secondoAccesso.utenteId(), verifica.utenteId());
     }
 
     /**

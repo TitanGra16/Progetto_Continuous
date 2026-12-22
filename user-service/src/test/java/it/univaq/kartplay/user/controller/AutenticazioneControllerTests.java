@@ -89,6 +89,25 @@ class AutenticazioneControllerTests {
                 .andExpect(jsonPath("$.codice").value("EMAIL_GIA_REGISTRATA"));
     }
 
+    /** Verifica che una registrazione con dati non validi restituisca {@code 400 RICHIESTA_NON_VALIDA}. */
+    @Test
+    void registrazioneNonValidaRestituisce400() throws Exception {
+        String corpo = """
+                {
+                    "nome": "Mario",
+                    "cognome": "Rossi",
+                    "email": "email-non-valida",
+                    "password": "123"
+                }
+                """;
+
+        mockMvc.perform(post("/api/v1/autenticazione/registrazione")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(corpo))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codice").value("RICHIESTA_NON_VALIDA"));
+    }
+
     /**
      * Verifica che {@code POST /api/v1/autenticazione/accesso} restituisca {@code 200} con token
      * per credenziali corrette e {@code 401 NON_AUTENTICATO} per credenziali errate.

@@ -76,7 +76,7 @@ Il ruolo serve esclusivamente a mostrare le voci di menu pertinenti (RNF-10):
 
 Serve una JDK 21, che include il piccolo server di file statici `jwebserver`
 (adatto a prove e sviluppo, non alla produzione). Dalla radice della repository,
-con la porta 8080 libera (fermare prima la demo, se avviata):
+con la porta 8080 libera:
 
 ```bash
 jwebserver -d "$(pwd)/frontend" -b 127.0.0.1 -p 8080
@@ -122,5 +122,4 @@ La configurazione di Nginx:
   tracciato disattivato. Quando il Booking Service riconoscerà il gestore (UE-03),
   `js/pagine/tracciato.js` dovrà passare `autenticata: true` a `richiesta`, ma solo se
   c'è una sessione aperta: il visitatore deve poter consultare la pagina senza login.
-- Il frontend non è ancora incluso in `compose.yaml`.
 - Non sono presenti test automatici del codice JavaScript.

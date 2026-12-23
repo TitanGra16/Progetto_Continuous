@@ -8,6 +8,10 @@
 # Lo script legge nomi e credenziali dalle variabili d'ambiente.
 # ATTENZIONE: viene eseguito solo alla prima creazione del volume MySQL.
 # Per reinizializzare il database: docker compose down -v
+#
+# Il corpo è tra parentesi (subshell): se il file non è eseguibile, MySQL lo
+# carica nel proprio script di avvio e "set -u" lo farebbe fallire.
+(
 set -euo pipefail
 
 for variabile in MYSQL_ROOT_PASSWORD \
@@ -44,3 +48,4 @@ crea_database race_db    "${RACE_DB_USERNAME}"    "${RACE_DB_PASSWORD}"
 
 mysql --protocol=socket -uroot -p"${MYSQL_ROOT_PASSWORD}" -e "FLUSH PRIVILEGES;"
 echo "Database e utenti di Kart Play pronti."
+)

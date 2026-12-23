@@ -13,6 +13,9 @@ permissions:
 jobs:
   build-test:
     runs-on: ubuntu-latest
+    env:
+      # Tag delle immagini costruite da Docker Compose.
+      IMAGE_TAG: ${{ github.sha }}
     steps:
       - name: Scarica il codice
         uses: actions/checkout@v4
@@ -24,22 +27,32 @@ jobs:
           java-version: '21'
           cache: maven
 
+      # Valori fittizi: servono solo a questa esecuzione.
+      - name: Prepara il file .env
+        run: cp .env.example .env
+
       - name: Compila ed esegui i test
-        run: mvn --batch-mode --no-transfer-progress clean verify
+        run: ./mvnw --batch-mode --no-transfer-progress clean verify
 
-      - name: Costruisci immagine Docker
-        run: docker build -t continuous-demo:ci .
+      - name: Salva i report dei test
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-test
+          path: '**/target/surefire-reports/'
 
-      - name: Prova avvio e endpoint health
-        shell: bash
+      # I test sono già passati: i Dockerfile compilano con -DskipTests.
+      - name: Costruisci le immagini Docker
+        run: docker compose build
+
+      - name: Avvia l'applicazione
+        run: docker compose up -d --wait --wait-timeout 180
+
+      - name: Smoke test
+        run: bash scripts/smoke-test.sh
+
+      - name: Mostra i log in caso di errore
+        if: failure()
         run: |
-          docker run -d --name continuous-ci -p 8080:8080 continuous-demo:ci
-          for i in {1..15}; do
-            if curl --fail --silent http://localhost:8080/health | grep -qx 'OK'; then
-              echo 'Smoke test superato'
-              exit 0
-            fi
-            sleep 2
-          done
-          docker logs continuous-ci
-          exit 1
+          docker compose ps --all
+          docker compose logs --no-color

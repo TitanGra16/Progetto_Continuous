@@ -2,7 +2,7 @@
 
 Repository per il corso **Continuous Integration and Development** dell'Università degli Studi dell'Aquila (prof. Tiziano Lombardi).
 
-Siamo ancora nella fase iniziale: **la traccia del progetto finale e il backlog non sono ancora formalizzati**. La base attuale serve a provare GitHub, Maven, i test, Docker e una pipeline CI. Il piccolo programma Java è solo un esempio e non definisce l'architettura o i requisiti del progetto finale.
+Il progetto è **Kart Play**, un'applicazione a microservizi per gestire tracciati, sessioni, prenotazioni e gare di kart. Descrizione e requisiti sono in [docs/progetto.md](docs/progetto.md).
 
 ## Il gruppo
 
@@ -30,14 +30,9 @@ I limiti organizzativi della board sono 4 elementi in In Progress e 4 in In Revi
   ISSUE_TEMPLATE/   Modelli per aprire le Issues
   workflows/        Pipeline GitHub Actions
 docs/               Appunti di progetto, scelte e criteri del professore
-demo/               Modulo Maven temporaneo con il piccolo esempio Java
-  pom.xml           Build Maven della demo
-  src/main/java/    Piccolo esempio Java
-  src/test/java/    Unit test JUnit (struttura standard Maven)
-  src/scripts/      Script utili per le prove
-user-service/       Microservizio Spring Boot User Service (scheletro iniziale, con Dockerfile)
-booking-service/    Microservizio Spring Boot Booking Service (scheletro iniziale, con Dockerfile)
-race-service/       Microservizio Spring Boot Race Service (scheletro iniziale, con Dockerfile)
+user-service/       Microservizio Spring Boot User Service (con Dockerfile)
+booking-service/    Microservizio Spring Boot Booking Service (con Dockerfile)
+race-service/       Microservizio Spring Boot Race Service (con Dockerfile)
 frontend/           Struttura comune del frontend web (HTML, CSS e JavaScript)
 mysql/init/         Script di inizializzazione di MySQL (database e account dei servizi)
 .env.example        Esempio delle variabili locali (copiare in .env, escluso da Git)
@@ -45,67 +40,49 @@ mysql/init/         Script di inizializzazione di MySQL (database e account dei 
 pom.xml             POM principale del progetto Maven multi-modulo
 mvnw, mvnw.cmd      Maven Wrapper per Linux/macOS e Windows (configurazione in .mvn/wrapper/)
 .gitattributes      Fine riga coerenti tra Windows e Linux per gli script
-Dockerfile          Immagine Docker dell'esempio
-compose.yaml        Avvio locale con Docker Compose
+scripts/            Smoke test usato in locale e nella CI
+compose.yaml        Avvio di tutta l'applicazione con Docker Compose
 ```
 
-I tre microservizi descritti in [docs/architecture.md](docs/architecture.md) sono per ora soltanto scheletri Spring Boot, senza funzionalità di dominio. Il frontend contiene per ora soltanto la struttura comune (vedere [frontend/README.md](frontend/README.md)); lo schema del database MySQL è gestito con Flyway (vedere [Database MySQL](#database-mysql)). La demo resta temporaneamente come modulo separato, finché i nuovi servizi e la nuova pipeline non saranno funzionanti e verificati.
+L'architettura è descritta in [docs/architecture.md](docs/architecture.md), il frontend in [frontend/README.md](frontend/README.md).
 
-## Provare l'esempio
+## Avviare Kart Play
 
-Per compilare ed eseguire i test serve una **JDK 21** (con `JAVA_HOME` impostato sulla JDK 21). Non è necessario installare Maven: il **Maven Wrapper** nella radice del progetto scarica e usa automaticamente Maven 3.9.11.
-
-Su Linux o macOS:
+Serve solo **Docker** acceso. La prima volta copiate `.env.example` in `.env` e cambiate i valori segnaposto, poi:
 
 ```bash
-./mvnw clean verify
-java -jar demo/target/continuous-demo-0.1.0.jar
+docker compose up -d --build --wait
+bash scripts/smoke-test.sh
 ```
 
-Su Windows (PowerShell o Prompt dei comandi):
+Compose avvia MySQL, aspetta che sia pronto e poi fa partire i tre servizi; il frontend non dipende dal database. `--wait` termina quando tutti i container sono `healthy`. La prima build richiede alcuni minuti. Su Windows lo smoke test si lancia da Git Bash.
 
-```bat
-mvnw.cmd clean verify
-java -jar demo/target/continuous-demo-0.1.0.jar
-```
+| Componente | Indirizzo |
+| --- | --- |
+| Frontend | <http://localhost:8080> |
+| User Service | <http://localhost:8081> |
+| Booking Service | <http://localhost:8082> |
+| Race Service | <http://localhost:8083> |
+| MySQL | `localhost:3307` |
 
-In PowerShell il comando va scritto `.\mvnw.cmd clean verify`. Chi ha già Maven installato può usare anche `mvn clean verify`, ma il Wrapper garantisce a tutti la stessa versione.
-
-Aprendo <http://localhost:8080/> compare un messaggio di prova. All'indirizzo <http://localhost:8080/health> compare `OK`. Per fermare il programma, premere `Ctrl+C`.
-
-La stessa build produce anche i JAR dei tre microservizi, che si possono avviare singolarmente:
+Lo smoke test controlla lo stato dei servizi e il frontend, poi registra un cliente di prova: a ogni esecuzione resta un utente `smoke-...@example.com` nel database locale.
 
 ```bash
-java -jar user-service/target/user-service-0.1.0-SNAPSHOT.jar        # porta 8081
-java -jar booking-service/target/booking-service-0.1.0-SNAPSHOT.jar  # porta 8082
-java -jar race-service/target/race-service-0.1.0-SNAPSHOT.jar        # porta 8083
+docker compose logs user-service   # log di un servizio
+docker compose down                # ferma tutto, i dati restano
+docker compose down -v             # ferma tutto e cancella anche i dati
 ```
 
-La porta si può cambiare con la variabile d'ambiente `SERVER_PORT`. Per ora i servizi non espongono ancora endpoint applicativi.
+Le porte si cambiano nel `.env`; se cambiate quelle dei servizi vanno aggiornati anche `frontend/js/config.js` e `frontend/nginx.conf`.
 
-In alternativa, con **Docker** installato e avviato (prima fermare l'eventuale applicazione Java locale):
+## Compilare ed eseguire i test
+
+Servono una **JDK 21** (con `JAVA_HOME` impostato) e Docker acceso. Maven non va installato, ci pensa il **Maven Wrapper**:
 
 ```bash
-docker build -t continuous-demo:local .
-docker run --rm -d --name continuous-demo -p 127.0.0.1:8080:8080 continuous-demo:local
+./mvnw clean verify        # Linux e macOS
+.\mvnw.cmd clean verify    # Windows
 ```
-
-Poi aprire <http://localhost:8080/health>: la risposta attesa è `OK`. Per verificare l'avvio e arrestare il container:
-
-```bash
-bash demo/src/scripts/smoke-test.sh
-docker stop continuous-demo
-```
-
-In alternativa, con **Docker Compose** installato, il file `compose.yaml` permette di avviare la stessa demo (prima fermare eventuali altre istanze sulla porta 8080):
-
-```bash
-docker compose up --build -d
-bash demo/src/scripts/smoke-test.sh
-docker compose down
-```
-
-Su Linux, se Docker richiede privilegi amministrativi, anteporre `sudo` ai comandi `docker`. Docker Compose è facoltativo.
 
 ### Immagini Docker dei microservizi
 
@@ -117,7 +94,7 @@ Ogni microservizio ha un proprio `Dockerfile` nella sua cartella (`user-service/
 2. `docker build` delle immagini, senza ripetere i test;
 3. avvio dei container e controllo del loro stato di salute.
 
-La CI dovrà seguire lo stesso ordine (Issue #12).
+La CI segue lo stesso ordine. Di solito basta Docker Compose; per costruire e provare una singola immagine:
 
 ```bash
 docker build -f user-service/Dockerfile -t kartplay/user-service:0.1.0-SNAPSHOT .
@@ -149,16 +126,16 @@ curl http://localhost:8081/actuator/health     # {"groups":["liveness","readines
 docker ps --format "{{.Names}}: {{.Status}}"   # ... (healthy) dopo l'avvio
 ```
 
-L'endpoint di health indica che l'applicazione è avviata e risponde; include anche la connessione al database: se MySQL non è raggiungibile lo stato diventa `DOWN` (HTTP 503) e il container risulta `unhealthy`. Il `HEALTHCHECK` considera sano il container solo se la risposta contiene lo stato `UP` (Actuator risponde con codice 200 anche per stati come `UNKNOWN`). Le API accettano richieste dal browser (CORS) soltanto dall'origine `http://localhost:8080`, modificabile con la variabile `CORS_ALLOWED_ORIGIN`: deve essere **una sola** origine nella forma `http(s)://host[:porta]`, senza liste, caratteri jolly o percorsi, altrimenti il servizio non si avvia. Le immagini non sono ancora costruite dalla CI e non sono incluse in `compose.yaml`, che per ora avvia soltanto la demo.
+L'endpoint di health indica che l'applicazione è avviata e risponde; include anche la connessione al database: se MySQL non è raggiungibile lo stato diventa `DOWN` (HTTP 503) e il container risulta `unhealthy`. Il `HEALTHCHECK` considera sano il container solo se la risposta contiene lo stato `UP` (Actuator risponde con codice 200 anche per stati come `UNKNOWN`). Le API accettano richieste dal browser (CORS) soltanto dall'origine `http://localhost:8080`, modificabile con la variabile `CORS_ALLOWED_ORIGIN`: deve essere **una sola** origine nella forma `http(s)://host[:porta]`, senza liste, caratteri jolly o percorsi, altrimenti il servizio non si avvia.
 
 ### Database MySQL
 
 I tre servizi usano un'unica istanza **MySQL 8.4.13** con tre database separati, `user_db`, `booking_db` e `race_db`; ogni servizio accede soltanto al proprio, con un proprio account (vedere [docs/architecture.md](docs/architecture.md) e il modello dati in [docs/api.md](docs/api.md)).
 
 - **Schema:** lo creano solo le migrazioni **Flyway** di ciascun modulo, in `src/main/resources/db/migration`, applicate all'avvio del servizio. Hibernate non modifica le tabelle (`ddl-auto=validate`). Una nuova modifica dello schema si aggiunge con un **nuovo file** (`V2__descrizione.sql`, `V3__...`) e non modificando quelli già integrati; la numerazione è indipendente per servizio e va controllata su `Main` prima del merge.
-- **Database e account:** li crea `mysql/init/01-crea-database.sh`, da montare in `/docker-entrypoint-initdb.d` del container MySQL. Lo script legge nomi e password dal file `.env` e viene eseguito **solo al primo avvio del volume**: dopo aver cambiato le credenziali serve `docker compose down -v` (cancella anche i dati).
+- **Database e account:** li crea `mysql/init/01-crea-database.sh`, montato da Compose nel container MySQL. Lo script legge nomi e password dal file `.env` e viene eseguito **solo al primo avvio del volume**: dopo aver cambiato le credenziali serve `docker compose down -v` (cancella anche i dati).
 - **Configurazione locale:** copiare `.env.example` in `.env` e sostituire i valori segnaposto. Il file `.env` è escluso da Git e non va mai condiviso.
-- **Dati dimostrativi:** alcuni tracciati di esempio (uno disattivato) sono in `booking-service/src/main/resources/db/demo` e vengono caricati solo con il profilo Spring `demo` (`SPRING_PROFILES_ACTIVE=demo`).
+- **Dati dimostrativi:** alcuni tracciati di esempio (uno disattivato) sono in `booking-service/src/main/resources/db/demo` e vengono caricati solo con il profilo Spring `demo`, attivo in `compose.yaml`.
 - **Fuso orario:** date e orari sono salvati sempre in UTC.
 
 Per avviare un servizio dall'IDE senza Docker Compose, i valori predefiniti puntano a MySQL su `localhost:3307`; basta impostare la password del suo account, per esempio:
@@ -171,7 +148,7 @@ SPRING_DATASOURCE_PASSWORD=<password di BOOKING_DB_PASSWORD nel .env> ./mvnw -pl
 
 ### Immagine Docker del frontend
 
-Il frontend ha un proprio `frontend/Dockerfile` basato su **Nginx** (immagine `nginx-unprivileged`, utente non root), usato **soltanto per servire i file statici**: non fa da reverse proxy e il browser chiama direttamente le API dei servizi. Il contesto di build è la cartella `frontend/`. La porta 8080 deve essere libera (fermare prima la demo, se avviata):
+Il frontend ha un proprio `frontend/Dockerfile` basato su **Nginx** (immagine `nginx-unprivileged`, utente non root), usato **soltanto per servire i file statici**: non fa da reverse proxy e il browser chiama direttamente le API dei servizi. Il contesto di build è la cartella `frontend/`. La porta 8080 deve essere libera:
 
 ```bash
 docker build -t kartplay/frontend:0.1.0-SNAPSHOT frontend
@@ -185,10 +162,10 @@ Questi comandi **non pubblicano nulla online**: l'applicazione resta sul proprio
 
 ## Continuous Integration
 
-In `.github/workflows/ci.yml` c'è una pipeline che si avvia quando apriamo o aggiorniamo una Pull Request verso `Main` e dopo i push su `Main` (per esempio dopo un merge). Fa tre prove:
+In `.github/workflows/ci.yml` c'è una pipeline che si avvia quando apriamo o aggiorniamo una Pull Request verso `Main` e dopo i push su `Main` (per esempio dopo un merge). Fa queste prove:
 
-- esegue build e test Java con Maven per tutti i moduli (demo e tre microservizi);
-- costruisce l'immagine Docker della demo;
-- avvia il container della demo e controlla `/health`.
+- esegue build e test Java con il Maven Wrapper per tutti i moduli e salva i report dei test;
+- costruisce con Docker Compose le immagini dei tre microservizi e del frontend, con lo SHA del commit come tag;
+- avvia tutta l'applicazione e lancia lo smoke test `scripts/smoke-test.sh`.
 
-Per ora non facciamo deploy automatici e non pubblichiamo immagini Docker. Quando arriverà la traccia decideremo se servono altri controlli.
+Per ora non facciamo deploy automatici e non pubblichiamo immagini Docker.

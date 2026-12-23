@@ -1,0 +1,120 @@
+/* Stile della pagina di dettaglio di un tracciato (UE-02).
+   Colori, intestazione e piè di pagina arrivano dal tema scuro di home.css:
+   qui ci sono soltanto le parti proprie della scheda. */
+
+/* La scheda parte dall'alto, invece di essere centrata in verticale come la home. */
+.pagina-tracciato main {
+    justify-content: flex-start;
+}
+
+.tracciato-nome {
+    margin: var(--spazio-2) 0 var(--spazio-3);
+    font-size: clamp(2.25rem, 7vw, 5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    text-transform: uppercase;
+    /* Un nome molto lungo va a capo invece di uscire dallo schermo. */
+    overflow-wrap: anywhere;
+}
+
+/* Striscia rossa e bianca che richiama i cordoli delle piste. */
+.tracciato-cordolo {
+    height: 12px;
+    background: repeating-linear-gradient(
+        115deg,
+        var(--ferrari-rosso-corsa) 0 40px,
+        var(--ferrari-ink-primary) 40px 80px
+    );
+}
+
+.tracciato-griglia {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spazio-6);
+    align-items: start;
+    margin-top: var(--spazio-6);
+}
+
+.tracciato-sottotitolo {
+    margin: 0 0 var(--spazio-2);
+    font-size: 1.125rem;
+}
+
+.tracciato-descrizione {
+    margin: 0;
+    max-width: 60ch;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--ferrari-ink-secondary);
+    /* Conserva gli eventuali a capo scritti nella descrizione. */
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* I due riquadri: lunghezza e capienza massima. */
+.tracciato-dati {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spazio-2);
+    margin: 0;
+}
+
+.tracciato-dato {
+    padding: var(--spazio-3);
+    background: var(--ferrari-surface);
+    border: 1px solid var(--ferrari-hairline);
+    border-top: 3px solid var(--ferrari-rosso-corsa);
+}
+
+.tracciato-dato dt {
+    font-size: 0.875rem;
+    color: var(--ferrari-ink-secondary);
+}
+
+.tracciato-dato dd {
+    margin: var(--spazio-2) 0 0;
+    color: var(--ferrari-ink-secondary);
+}
+
+.tracciato-dato__valore {
+    display: block;
+    font-size: 2.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--ferrari-ink-primary);
+}
+
+.tracciato-errore {
+    padding: var(--spazio-4);
+    background: var(--ferrari-surface);
+    border-left: 3px solid var(--ferrari-errore);
+}
+
+.tracciato-errore__titolo {
+    margin: 0 0 var(--spazio-2);
+    font-size: 1.75rem;
+}
+
+.tracciato-errore__testo {
+    margin: 0;
+    color: var(--ferrari-ink-secondary);
+}
+
+.tracciato-catalogo {
+    margin: var(--spazio-6) 0 0;
+    color: var(--ferrari-ink-muted);
+}
+
+@media (max-width: 56rem) {
+    .tracciato-griglia {
+        grid-template-columns: 1fr;
+        gap: var(--spazio-4);
+        margin-top: var(--spazio-4);
+    }
+}
+
+@media (max-width: 26rem) {
+    .tracciato-dati {
+        grid-template-columns: 1fr;
+    }
+}

@@ -115,7 +115,11 @@ La configurazione di Nginx:
 
 ## Limiti attuali
 
-- I microservizi consentono CORS dall'origine `http://localhost:8080`, ma non
-  espongono ancora endpoint applicativi `/api/v1`: per ora rispondono con errori
-  `404` (gestiti da `richiesta`).
+- Sono disponibili soltanto le API di autenticazione (User Service) e il dettaglio
+  di un tracciato (Booking Service), usato da `tracciato.html?id=1`. Le altre API
+  verranno aggiunte con le relative user stories.
+- `tracciato.html` non invia la credenziale, quindi anche il gestore riceve `404` per un
+  tracciato disattivato. Quando il Booking Service riconoscerà il gestore (UE-03),
+  `js/pagine/tracciato.js` dovrà passare `autenticata: true` a `richiesta`, ma solo se
+  c'è una sessione aperta: il visitatore deve poter consultare la pagina senza login.
 - Non sono presenti test automatici del codice JavaScript.

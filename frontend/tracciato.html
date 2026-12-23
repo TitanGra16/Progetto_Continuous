@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dettagli tracciato — Kart Play</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- home.css contiene il tema scuro (classe pagina-home), riutilizzato anche qui. -->
+    <link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="css/tracciato.css">
+    <script type="module" src="js/pagine/tracciato.js"></script>
+</head>
+<body class="pagina-home pagina-tracciato">
+    <a class="salta-al-contenuto" href="#contenuto">Vai al contenuto</a>
+
+    <header class="intestazione">
+        <div class="contenitore intestazione__riga">
+            <a class="logo" href="index.html">Kart Play</a>
+            <nav id="navigazione" aria-label="Navigazione principale"></nav>
+        </div>
+    </header>
+
+    <main id="contenuto" class="contenitore">
+        <noscript>
+            <p class="messaggio messaggio--errore">Per usare Kart Play è necessario abilitare JavaScript.</p>
+        </noscript>
+        <div id="messaggi" class="messaggi" aria-live="polite"></div>
+
+        <!-- Lo script mostra una sola di queste tre sezioni alla volta. -->
+        <section id="sezione-caricamento" role="status">
+            <p class="stato-caricamento">Caricamento del tracciato…</p>
+        </section>
+
+        <section id="sezione-errore" class="tracciato-errore" role="alert" hidden>
+            <h1 id="titolo-errore" class="tracciato-errore__titolo"></h1>
+            <p id="testo-errore" class="tracciato-errore__testo"></p>
+        </section>
+
+        <article id="sezione-dettaglio" aria-labelledby="nome-tracciato" hidden>
+            <p class="etichetta-sezione">Scheda del tracciato</p>
+            <h1 id="nome-tracciato" class="tracciato-nome"></h1>
+            <div class="tracciato-cordolo" aria-hidden="true"></div>
+
+            <div class="tracciato-griglia">
+                <div>
+                    <h2 class="tracciato-sottotitolo">Descrizione del circuito</h2>
+                    <p id="descrizione-tracciato" class="tracciato-descrizione"></p>
+                </div>
+
+                <dl class="tracciato-dati">
+                    <div class="tracciato-dato">
+                        <dt>Lunghezza</dt>
+                        <dd><span id="lunghezza-tracciato" class="tracciato-dato__valore"></span> metri</dd>
+                    </div>
+                    <div class="tracciato-dato">
+                        <dt>Capienza massima</dt>
+                        <dd><span id="capienza-tracciato" class="tracciato-dato__valore"></span> piloti</dd>
+                    </div>
+                </dl>
+            </div>
+        </article>
+
+        <!-- Lo script inserisce il collegamento quando la pagina del catalogo (UE-01) è disponibile. -->
+        <p id="collegamento-catalogo" class="tracciato-catalogo">Catalogo dei tracciati in arrivo</p>
+    </main>
+
+    <footer class="piede">
+        <div class="contenitore">
+            <p>Kart Play — gruppo MelonMusk, Università degli Studi dell'Aquila</p>
+        </div>
+    </footer>
+</body>
+</html>

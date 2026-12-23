@@ -1,5 +1,93 @@
+# Avvia tutta Kart Play in locale: MySQL, i tre servizi e il frontend.
+# Prima del primo avvio copiate .env.example in .env.
+name: kartplay
+
 services:
-  app:
-    build: .
+  mysql:
+    image: mysql:8.4.13
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?copiate .env.example in .env}
+      USER_DB_USERNAME: ${USER_DB_USERNAME}
+      USER_DB_PASSWORD: ${USER_DB_PASSWORD}
+      BOOKING_DB_USERNAME: ${BOOKING_DB_USERNAME}
+      BOOKING_DB_PASSWORD: ${BOOKING_DB_PASSWORD}
+      RACE_DB_USERNAME: ${RACE_DB_USERNAME}
+      RACE_DB_PASSWORD: ${RACE_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:${MYSQL_HOST_PORT:-3307}:3306"
+    volumes:
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+      - mysql-dati:/var/lib/mysql
+    healthcheck:
+      # Con 127.0.0.1 risponde solo dopo la creazione di database e utenti.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 60s
+
+  # Gli health check dei servizi e del frontend sono nei rispettivi Dockerfile.
+  user-service:
+    image: kartplay/user-service:${IMAGE_TAG:-locale}
+    build:
+      context: .
+      dockerfile: user-service/Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/user_db
+      SPRING_DATASOURCE_USERNAME: ${USER_DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${USER_DB_PASSWORD}
+      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-http://localhost:8080}
+      BOOKING_SERVICE_INTERNAL_KEY: ${BOOKING_SERVICE_INTERNAL_KEY}
+      RACE_SERVICE_INTERNAL_KEY: ${RACE_SERVICE_INTERNAL_KEY}
+      GESTORE_EMAIL: ${GESTORE_EMAIL}
+      GESTORE_PASSWORD: ${GESTORE_PASSWORD}
+      GESTORE_NOME: ${GESTORE_NOME}
+      GESTORE_COGNOME: ${GESTORE_COGNOME}
+    ports:
+      - "127.0.0.1:${USER_SERVICE_HOST_PORT:-8081}:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  booking-service:
+    image: kartplay/booking-service:${IMAGE_TAG:-locale}
+    build:
+      context: .
+      dockerfile: booking-service/Dockerfile
+    environment:
+      # Carica anche i tracciati di esempio.
+      SPRING_PROFILES_ACTIVE: demo
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/booking_db
+      SPRING_DATASOURCE_USERNAME: ${BOOKING_DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${BOOKING_DB_PASSWORD}
+      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-http://localhost:8080}
+    ports:
+      - "127.0.0.1:${BOOKING_SERVICE_HOST_PORT:-8082}:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  race-service:
+    image: kartplay/race-service:${IMAGE_TAG:-locale}
+    build:
+      context: .
+      dockerfile: race-service/Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/race_db
+      SPRING_DATASOURCE_USERNAME: ${RACE_DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${RACE_DB_PASSWORD}
+      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-http://localhost:8080}
+    ports:
+      - "127.0.0.1:${RACE_SERVICE_HOST_PORT:-8083}:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  frontend:
+    image: kartplay/frontend:${IMAGE_TAG:-locale}
+    build: frontend
     ports:
       - "127.0.0.1:8080:8080"
+
+volumes:
+  mysql-dati:

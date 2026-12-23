@@ -173,12 +173,6 @@ Tra container si useranno i nomi DNS `user-service`, `booking-service`,
 `race-service` e `mysql`, con le rispettive porte interne; le chiamate dei
 servizi non useranno `localhost`.
 
-La demo attuale usa già la porta `8080`; la CI costruisce la relativa
-immagine e verifica l'endpoint `/health` su quella porta. La sostituzione
-della demo con il frontend va coordinata con l'aggiornamento di questi
-passaggi della pipeline nella stessa modifica, mantenendo i controlli su
-`Main`.
-
 Flyway gestirà lo schema con migrazioni SQL versionate, conservate
 separatamente in ciascun modulo in `src/main/resources/db/migration`. Ogni
 servizio applicherà le migrazioni soltanto al proprio database all'avvio.

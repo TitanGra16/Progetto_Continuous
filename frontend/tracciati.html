@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tracciati — Kart Play</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="css/tracciati.css">
+    <script type="module" src="js/pagine/tracciati.js"></script>
+</head>
+<body class="pagina-home pagina-catalogo">
+    <a class="salta-al-contenuto" href="#contenuto">Vai al contenuto</a>
+
+    <header class="intestazione">
+        <div class="contenitore intestazione__riga">
+            <a class="logo" href="index.html">Kart Play</a>
+            <nav id="navigazione" aria-label="Navigazione principale"></nav>
+        </div>
+    </header>
+
+    <main id="contenuto" class="contenitore">
+        <noscript>
+            <p class="messaggio messaggio--errore">Per usare Kart Play è necessario abilitare JavaScript.</p>
+        </noscript>
+        <div id="messaggi" class="messaggi" aria-live="polite"></div>
+
+        <section id="sezione-caricamento" role="status">
+            <p class="stato-caricamento">Caricamento dei tracciati…</p>
+        </section>
+
+        <section id="sezione-errore" class="catalogo-errore" role="alert" hidden>
+            <h1 id="titolo-errore" class="catalogo-titolo"></h1>
+            <p id="testo-errore" class="catalogo-testo-errore"></p>
+        </section>
+
+        <section id="sezione-catalogo" aria-labelledby="titolo-catalogo" hidden>
+            <p class="etichetta-sezione">Kart Play · Piste disponibili</p>
+            <h1 id="titolo-catalogo" class="catalogo-titolo">I nostri tracciati</h1>
+            <p class="catalogo-introduzione">Esplora i tracciati attivi e scegli quello più adatto a te.</p>
+            <p id="catalogo-vuoto" class="catalogo-vuoto" role="status" hidden>
+                Al momento non sono disponibili tracciati attivi.
+            </p>
+            <div id="elenco-tracciati" class="catalogo-griglia"></div>
+        </section>
+    </main>
+
+    <footer class="piede">
+        <div class="contenitore">
+            <p>Kart Play — gruppo MelonMusk, Università degli Studi dell'Aquila</p>
+        </div>
+    </footer>
+</body>
+</html>

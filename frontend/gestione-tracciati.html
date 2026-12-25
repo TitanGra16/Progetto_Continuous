@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestione tracciati — Kart Play</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- home.css contiene il tema scuro (classe pagina-home), riutilizzato anche qui. -->
+    <link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="css/gestione-tracciati.css">
+    <script type="module" src="js/pagine/gestione-tracciati.js"></script>
+</head>
+<body class="pagina-home pagina-gestione">
+    <a class="salta-al-contenuto" href="#contenuto">Vai al contenuto</a>
+
+    <header class="intestazione">
+        <div class="contenitore intestazione__riga">
+            <a class="logo" href="index.html">Kart Play</a>
+            <nav id="navigazione" aria-label="Navigazione principale"></nav>
+        </div>
+    </header>
+
+    <main id="contenuto" class="contenitore">
+        <noscript>
+            <p class="messaggio messaggio--errore">Per usare Kart Play è necessario abilitare JavaScript.</p>
+        </noscript>
+
+        <p class="etichetta-sezione">Area gestore</p>
+        <h1 class="home-titolo gestione-titolo">Gestione tracciati</h1>
+
+        <!-- tabindex="-1": lo script può portare qui il focus dopo ogni operazione. -->
+        <div id="messaggi" class="messaggi" aria-live="polite" tabindex="-1"></div>
+
+        <!-- Lo script mostra una sola di queste due sezioni, in base al ruolo. -->
+        <section id="sezione-accesso" class="gestione-accesso" hidden>
+            <h2 class="gestione-sottotitolo">Pagina riservata al gestore</h2>
+            <p>Per gestire i tracciati devi accedere con un account gestore.</p>
+            <a href="accesso.html">Vai alla pagina di accesso</a>
+        </section>
+
+        <div id="sezione-gestione" class="gestione-griglia" hidden>
+            <section aria-labelledby="titolo-elenco">
+                <h2 id="titolo-elenco" tabindex="-1" class="gestione-sottotitolo">Tracciati attivi</h2>
+                <p id="stato-elenco" class="gestione-stato" role="status"></p>
+                <button id="pulsante-riprova" class="pulsante pulsante--secondario" type="button" hidden>Riprova</button>
+                <ul id="elenco-tracciati" class="gestione-elenco"></ul>
+            </section>
+
+            <section class="gestione-scheda" aria-labelledby="titolo-modulo">
+                <h2 id="titolo-modulo" class="gestione-sottotitolo">Nuovo tracciato</h2>
+                <p class="gestione-nota">Tutti i campi sono obbligatori.</p>
+
+                <!-- novalidate: i controlli e i messaggi in italiano sono nello script. -->
+                <form id="modulo-tracciato" class="modulo" method="post" novalidate>
+                    <div class="campo">
+                        <label for="nome">Nome</label>
+                        <input id="nome" name="nome" type="text" required maxlength="150"
+                            autocomplete="off" aria-describedby="errore-nome">
+                        <span id="errore-nome" class="campo__errore" hidden></span>
+                    </div>
+
+                    <div class="campo">
+                        <label for="descrizione">Descrizione</label>
+                        <textarea id="descrizione" name="descrizione" required maxlength="1000" rows="5"
+                            aria-describedby="errore-descrizione"></textarea>
+                        <span id="errore-descrizione" class="campo__errore" hidden></span>
+                    </div>
+
+                    <div class="campo">
+                        <label for="lunghezza">Lunghezza (metri)</label>
+                        <input id="lunghezza" name="lunghezza" type="number" required min="1" step="1"
+                            inputmode="numeric" aria-describedby="errore-lunghezza">
+                        <span id="errore-lunghezza" class="campo__errore" hidden></span>
+                    </div>
+
+                    <div class="campo">
+                        <label for="capienza">Capienza massima (piloti)</label>
+                        <input id="capienza" name="capienza" type="number" required min="1" step="1"
+                            inputmode="numeric" aria-describedby="errore-capienza">
+                        <span id="errore-capienza" class="campo__errore" hidden></span>
+                    </div>
+
+                    <button id="pulsante-salva" class="pulsante" type="submit">Crea tracciato</button>
+                    <button id="pulsante-annulla" class="pulsante pulsante--secondario" type="button" hidden>Annulla modifica</button>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <footer class="piede">
+        <div class="contenitore">
+            <p>Kart Play — gruppo MelonMusk, Università degli Studi dell'Aquila</p>
+        </div>
+    </footer>
+</body>
+</html>

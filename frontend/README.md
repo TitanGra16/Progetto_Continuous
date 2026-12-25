@@ -122,4 +122,8 @@ La configurazione di Nginx:
   tracciato disattivato. Quando il Booking Service riconoscerà il gestore (UE-03),
   `js/pagine/tracciato.js` dovrà passare `autenticata: true` a `richiesta`, ma solo se
   c'è una sessione aperta: il visitatore deve poter consultare la pagina senza login.
+- `gestione-tracciati.html` (Issue #14) consente al gestore di creare, modificare e
+  disattivare i tracciati. L’elenco mostra solo i tracciati attivi. La disattivazione
+  conserva i dati e lo storico. La descrizione è obbligatoria (massimo 1000 caratteri).
+  La pagina richiede le API di gestione (#17) e di elenco (#15) del Booking Service.
 - Non sono presenti test automatici del codice JavaScript.

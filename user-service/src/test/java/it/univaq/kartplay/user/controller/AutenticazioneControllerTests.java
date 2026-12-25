@@ -25,7 +25,9 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 @TestPropertySource(properties = {
     "kartplay.internal.booking-key=chiave-booking-test",
-    "kartplay.internal.race-key=chiave-race-test"
+    "kartplay.internal.race-key=chiave-race-test",
+    "kartplay.gestore.email=",
+    "kartplay.gestore.password="
 })
 class AutenticazioneControllerTests {
 

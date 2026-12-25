@@ -1,15 +1,12 @@
 package it.univaq.kartplay.user.dto;
 
-import java.util.*;
+import java.util.List;
+
 /**
- * 
- * UtentiIdRequest
- * @param utentiId
- * @param nome
- * @param cognome
+ * Payload della richiesta interna per recuperare i nomi pubblici degli utenti.
+ *
+ * @param utentiId identificativi degli utenti da cercare
  */
 public record UtentiIdRequest(
-    List<Long> utentiId,
-    String nome,
-    String cognome
+    List<Long> utentiId
 ) {}

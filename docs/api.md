@@ -359,7 +359,7 @@ Sessioni, prenotazioni, gare e risultati passati restano consultabili.
 
 | Metodo e percorso | Permesso | Richiesta | Risposta e condizioni |
 | --- | --- | --- | --- |
-| `GET /api/v1/tracciati` | Visitatore, cliente, gestore | — | `200 OK`; elenco ordinato per nome con `tracciatoId`, nome, descrizione, `lunghezzaM`, `capienzaMassima` e `attivo`. Sono restituiti soltanto tracciati attivi; se non ce ne sono, restituisce `[]`. |
+| `GET /api/v1/tracciati` | Visitatore, cliente, gestore | Facoltativo: `includiDisattivi=true` (solo gestore)  | `200 OK`; elenco ordinato per nome con `tracciatoId`, nome, descrizione, `lunghezzaM`, `capienzaMassima` e `attivo`. Sono restituiti soltanto tracciati attivi; se non ce ne sono, restituisce `[]`. |
 | `GET /api/v1/tracciati/{tracciatoId}` | Visitatore, cliente, gestore | — | `200 OK`; dettaglio del tracciato. Ai visitatori e clienti non sono mostrati tracciati disattivati; risorsa assente o non visibile: `404`. |
 | `POST /api/v1/tracciati` | Gestore | `nome`, `descrizione`, `lunghezzaM`, `capienzaMassima` | `201 Created`; restituisce il tracciato creato. Dati non validi: `400`. |
 | `PATCH /api/v1/tracciati/{tracciatoId}` | Gestore | Uno o più campi modificabili: `nome`, `descrizione`, `lunghezzaM`, `capienzaMassima` | `200 OK`; restituisce il tracciato aggiornato. Capienza incompatibile con attività future: `409`. |

@@ -2,6 +2,7 @@ package it.univaq.kartplay.booking.controller;
 
 import it.univaq.kartplay.booking.dto.TracciatoResponse;
 import it.univaq.kartplay.booking.service.TracciatoService;
+import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,6 +17,12 @@ public class TracciatoController {
 
     public TracciatoController(TracciatoService tracciatoService) {
         this.tracciatoService = tracciatoService;
+    }
+
+    /** Elenco dei tracciati attivi, consultabile anche senza login (UE-01). */
+    @GetMapping
+    public List<TracciatoResponse> elenco() {
+        return tracciatoService.elencoAttivi();
     }
 
     /** Dettaglio di un tracciato, consultabile anche senza login (UE-02). */

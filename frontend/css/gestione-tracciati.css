@@ -1,0 +1,146 @@
+/* Stile della pagina di gestione dei tracciati (UE-03, Issue #14).
+   Colori, intestazione, messaggi e pulsanti arrivano dal tema scuro di home.css:
+   qui ci sono soltanto le parti proprie dell'elenco e del modulo. */
+
+/* Il contenuto parte dall'alto, invece di essere centrato in verticale come la home. */
+.pagina-gestione main {
+    justify-content: flex-start;
+}
+
+.gestione-titolo {
+    margin: var(--spazio-1) 0 var(--spazio-4);
+}
+
+/* Lascia spazio al menu fisso quando la pagina scorre fino ai messaggi o a un campo. */
+.pagina-gestione .messaggi,
+.pagina-gestione .campo input,
+.pagina-gestione .campo textarea {
+    scroll-margin-top: 20rem;
+}
+
+/* L'area dei messaggi riceve il focus solo dallo script: non serve il bordo di selezione. */
+.pagina-gestione .messaggi:focus {
+    outline: none;
+}
+
+.pagina-gestione .messaggio {
+    overflow-wrap: anywhere;
+}
+
+.gestione-griglia {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--spazio-6);
+    align-items: start;
+}
+
+/* Senza questa regola il "display" della griglia e dei pulsanti annullerebbe l'attributo hidden. */
+.gestione-griglia[hidden],
+.pagina-gestione .pulsante[hidden] {
+    display: none;
+}
+
+.gestione-sottotitolo {
+    margin: 0 0 var(--spazio-2);
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.gestione-stato,
+.gestione-nota {
+    margin: 0 0 var(--spazio-2);
+    color: var(--ferrari-ink-secondary);
+}
+
+.gestione-stato:empty {
+    display: none;
+}
+
+.gestione-accesso,
+.gestione-scheda {
+    padding: var(--spazio-3);
+    background: var(--ferrari-surface);
+    border: 1px solid var(--ferrari-hairline);
+    border-top: 3px solid var(--ferrari-rosso-corsa);
+}
+
+/* Elenco: una riga per ogni tracciato, con i dati a sinistra e le azioni a destra. */
+.gestione-elenco {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gestione-riga {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spazio-3);
+    padding: var(--spazio-3) 0;
+    border-top: 1px solid var(--ferrari-hairline-strong);
+}
+
+.gestione-riga__dati {
+    min-width: 0;
+}
+
+.gestione-riga__nome {
+    margin: 0;
+    font-size: 1.125rem;
+    /* Un nome molto lungo va a capo invece di uscire dallo schermo. */
+    overflow-wrap: anywhere;
+}
+
+.gestione-riga__misure {
+    margin: var(--spazio-1) 0;
+    color: var(--ferrari-ink-secondary);
+}
+
+.gestione-riga__azioni {
+    display: grid;
+    flex-shrink: 0;
+    gap: var(--spazio-1);
+}
+
+.gestione-riga__azioni .pulsante {
+    padding: 10px var(--spazio-2);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+}
+
+/* Campi del modulo sul tema scuro. */
+.pagina-gestione .campo input,
+.pagina-gestione .campo textarea {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--ferrari-canvas);
+    border-color: var(--ferrari-ink-muted);
+    color: var(--ferrari-ink-primary);
+    color-scheme: dark;
+}
+
+.pagina-gestione .campo textarea {
+    resize: vertical;
+}
+
+.pagina-gestione .campo [aria-invalid="true"] {
+    border-color: var(--ferrari-errore);
+}
+
+@media (max-width: 56rem) {
+    .gestione-griglia {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 36rem) {
+    .gestione-riga {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--spazio-2);
+    }
+
+    .gestione-riga__azioni {
+        grid-template-columns: 1fr 1fr;
+    }
+}

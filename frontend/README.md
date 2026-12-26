@@ -118,10 +118,11 @@ La configurazione di Nginx:
 
 ## Limiti attuali
 
-- Il catalogo in `tracciati.html` e il dettaglio in `tracciato.html?id=1` sono
-  consultabili senza autenticazione; il catalogo mostra soltanto i tracciati attivi.
-- `tracciato.html` non invia la credenziale, quindi anche il gestore riceve `404` per un
-  tracciato disattivato. Quando il Booking Service riconoscerà il gestore (UE-03),
-  `js/pagine/tracciato.js` dovrà passare `autenticata: true` a `richiesta`, ma solo se
-  c'è una sessione aperta: il visitatore deve poter consultare la pagina senza login.
+- Sono disponibili le API di autenticazione, il catalogo, il dettaglio
+  e la gestione dei tracciati.
+- Il catalogo in `tracciati.html` mostra soltanto i tracciati attivi.
+- Il dettaglio in `tracciato.html?id=1` è consultabile senza login.
+  Il gestore può visualizzare anche i tracciati disattivati.
+- L'interfaccia amministrativa dei tracciati (TA-01.10) verrà
+  integrata con la relativa attività.
 - Non sono presenti test automatici del codice JavaScript.

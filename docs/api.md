@@ -361,9 +361,14 @@ Sessioni, prenotazioni, gare e risultati passati restano consultabili.
 | --- | --- | --- | --- |
 | `GET /api/v1/tracciati` | Visitatore, cliente, gestore | — | `200 OK`; elenco ordinato per nome con `tracciatoId`, nome, descrizione, `lunghezzaM`, `capienzaMassima` e `attivo`. Sono restituiti soltanto tracciati attivi; se non ce ne sono, restituisce `[]`. |
 | `GET /api/v1/tracciati/{tracciatoId}` | Visitatore, cliente, gestore | — | `200 OK`; dettaglio del tracciato. Ai visitatori e clienti non sono mostrati tracciati disattivati; risorsa assente o non visibile: `404`. |
-| `POST /api/v1/tracciati` | Gestore | `nome`, `descrizione`, `lunghezzaM`, `capienzaMassima` | `201 Created`; restituisce il tracciato creato. Dati non validi: `400`. |
-| `PATCH /api/v1/tracciati/{tracciatoId}` | Gestore | Uno o più campi modificabili: `nome`, `descrizione`, `lunghezzaM`, `capienzaMassima` | `200 OK`; restituisce il tracciato aggiornato. Capienza incompatibile con attività future: `409`. |
-| `DELETE /api/v1/tracciati/{tracciatoId}` | Gestore | — | Disattivazione logica, senza cancellare lo storico; `204 No Content`. Sessioni o gare future: `409 TRACCIATO_CON_ATTIVITA_FUTURE`. |
+| `POST /api/v1/tracciati` | Gestore | `nome`, `descrizione`, `lunghezzaM`, `capienzaMassima` | `201 Created`; restituisce il tracciato creato. Tutti i campi sono obbligatori: nome fino a 150 caratteri, descrizione fino a 1000, lunghezza e capienza intere e maggiori di zero. Dati non validi: `400`. |
+| `PATCH /api/v1/tracciati/{tracciatoId}` | Gestore | Uno o più campi modificabili: `nome`, `descrizione`, `lunghezzaM`, `capienzaMassima` | `200 OK`; restituisce il tracciato aggiornato. Valgono gli stessi limiti della creazione. Capienza incompatibile con attività future: `409 TRACCIATO_CON_ATTIVITA_FUTURE`; tracciato disattivato: `409 TRACCIATO_NON_ATTIVO`. |
+| `DELETE /api/v1/tracciati/{tracciatoId}` | Gestore | — | Disattivazione logica, senza cancellare lo storico; `204 No Content`. Sessioni o gare future: `409 TRACCIATO_CON_ATTIVITA_FUTURE`. Ripetere la richiesta restituisce ancora `204`. |
+
+Per modifica e disattivazione un'attività in corso conta come futura finché non
+è terminata. La riattivazione di un tracciato non è prevista. Le letture
+pubbliche non richiedono una credenziale, ma se ne ricevono una scaduta o non
+valida rispondono `401`.
 
 ### Sessioni e prenotazioni (Booking Service)
 

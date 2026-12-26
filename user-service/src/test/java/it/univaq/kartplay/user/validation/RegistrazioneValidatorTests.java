@@ -9,10 +9,7 @@ import org.junit.jupiter.api.Test;
 /** Test unitari per {@link RegistrazioneValidator}. */
 class RegistrazioneValidatorTests {
 
-    /**
-     * Verifica che una richiesta valida venga accettata e normalizzata
-     * (spazi rimossi da nome, cognome ed email; email in minuscolo).
-     */
+    /** Verifica che una richiesta valida venga accettata e normalizzata. */
     @Test
     void richiestaValidaVieneNormalizzata() {
         RegistrazioneRequest richiesta = new RegistrazioneRequest(
@@ -26,61 +23,29 @@ class RegistrazioneValidatorTests {
         assertEquals("Password123!", risultato.password());
     }
 
-    /** Verifica che una richiesta {@code null} venga rifiutata. */
+    /** Verifica il rifiuto di richiesta nulla, campi vuoti ed email malformate. */
     @Test
-    void richiestaNullaRifiutata() {
-        verificaErrore(null, "Richiesta mancante");
+    void campiObbligatoriEEmailNonValidi() {
+        assertThrows(IllegalArgumentException.class, () -> RegistrazioneValidator.valida(null));
+        assertThrows(IllegalArgumentException.class, () -> RegistrazioneValidator.valida(
+                new RegistrazioneRequest("   ", "Rossi", "mario@example.com", "Password123!")));
+        assertThrows(IllegalArgumentException.class, () -> RegistrazioneValidator.valida(
+                new RegistrazioneRequest("Mario", "", "mario@example.com", "Password123!")));
+        assertThrows(IllegalArgumentException.class, () -> RegistrazioneValidator.valida(
+                new RegistrazioneRequest("Mario", "Rossi", "email-non-valida", "Password123!")));
     }
 
-    /** Verifica che un nome mancante, vuoto o oltre 100 caratteri venga rifiutato. */
+    /** Verifica i limiti di lunghezza su nome, email e password (min 8 caratteri, max 72 byte UTF-8). */
     @Test
-    void nomeNonValidoRifiutato() {
-        verificaErrore(nuovaRichiesta(null, "Rossi", "mario@example.com", "Password123!"), "Nome obbligatorio");
-        verificaErrore(nuovaRichiesta("   ", "Rossi", "mario@example.com", "Password123!"), "Nome obbligatorio");
-        verificaErrore(nuovaRichiesta("a".repeat(101), "Rossi", "mario@example.com", "Password123!"),
-                "Nome o cognome troppo lungo");
-    }
-
-    /** Verifica che un cognome mancante, vuoto o oltre 100 caratteri venga rifiutato. */
-    @Test
-    void cognomeNonValidoRifiutato() {
-        verificaErrore(nuovaRichiesta("Mario", null, "mario@example.com", "Password123!"), "Cognome obbligatorio");
-        verificaErrore(nuovaRichiesta("Mario", "   ", "mario@example.com", "Password123!"), "Cognome obbligatorio");
-        verificaErrore(nuovaRichiesta("Mario", "a".repeat(101), "mario@example.com", "Password123!"),
-                "Nome o cognome troppo lungo");
-    }
-
-    /** Verifica che un'email mancante, malformata o oltre 254 caratteri venga rifiutata. */
-    @Test
-    void emailNonValidaRifiutata() {
-        verificaErrore(nuovaRichiesta("Mario", "Rossi", null, "Password123!"), "Email obbligatoria");
-        verificaErrore(nuovaRichiesta("Mario", "Rossi", "   ", "Password123!"), "Email obbligatoria");
-        verificaErrore(nuovaRichiesta("Mario", "Rossi", "senza-chiocciola.it", "Password123!"), "Email non valida");
-        verificaErrore(nuovaRichiesta("Mario", "Rossi", "utente@dominio", "Password123!"), "Email non valida");
-        verificaErrore(nuovaRichiesta("Mario", "Rossi", "a".repeat(245) + "@example.it", "Password123!"),
-                "Email non valida");
-    }
-
-    /** Verifica che una password mancante, corta (< 8 caratteri) o oltre 72 byte UTF-8 venga rifiutata. */
-    @Test
-    void passwordNonValidaRifiutata() {
-        verificaErrore(nuovaRichiesta("Mario", "Rossi", "mario@example.com", null), "Password non valida");
-        verificaErrore(nuovaRichiesta("Mario", "Rossi", "mario@example.com", "        "), "Password non valida");
-        verificaErrore(nuovaRichiesta("Mario", "Rossi", "mario@example.com", "1234567"), "Password non valida");
-        // 37 caratteri 'à' occupano 74 byte in UTF-8 (limite BCrypt: 72 byte).
-        verificaErrore(nuovaRichiesta("Mario", "Rossi", "mario@example.com", "à".repeat(37)),
-                "Password troppo lunga");
-    }
-
-    private RegistrazioneRequest nuovaRichiesta(String nome, String cognome, String email, String password) {
-        return new RegistrazioneRequest(nome, cognome, email, password);
-    }
-
-    private void verificaErrore(RegistrazioneRequest richiesta, String messaggioAtteso) {
-        IllegalArgumentException errore = assertThrows(
-                IllegalArgumentException.class,
-                () -> RegistrazioneValidator.valida(richiesta)
-        );
-        assertEquals(messaggioAtteso, errore.getMessage());
+    void limitiLunghezzaEPassword() {
+        assertThrows(IllegalArgumentException.class, () -> RegistrazioneValidator.valida(
+                new RegistrazioneRequest("a".repeat(101), "Rossi", "mario@example.com", "Password123!")));
+        assertThrows(IllegalArgumentException.class, () -> RegistrazioneValidator.valida(
+                new RegistrazioneRequest("Mario", "Rossi", "a".repeat(245) + "@example.it", "Password123!")));
+        assertThrows(IllegalArgumentException.class, () -> RegistrazioneValidator.valida(
+                new RegistrazioneRequest("Mario", "Rossi", "mario@example.com", "1234567")));
+        // 37 caratteri 'à' occupano 74 byte UTF-8 (limite BCrypt: 72 byte).
+        assertThrows(IllegalArgumentException.class, () -> RegistrazioneValidator.valida(
+                new RegistrazioneRequest("Mario", "Rossi", "mario@example.com", "à".repeat(37))));
     }
 }

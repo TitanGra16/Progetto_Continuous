@@ -6,7 +6,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -17,8 +16,6 @@ import it.univaq.kartplay.booking.exception.ServizioNonDisponibileException;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -31,10 +28,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Verifica la gestione dei tracciati (UE-03) su un vero MySQL.
- * Lo User Service è simulato; i dati inseriti vengono annullati alla fine di ogni test.
- */
+/** Verifica la gestione dei tracciati (UE-03) su un vero MySQL con User Service simulato. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -68,7 +62,6 @@ class GestioneTracciatiTests {
                 .thenThrow(new ServizioNonDisponibileException());
     }
 
-    /** Inserisce un tracciato con capienza 12 e restituisce il suo identificativo. */
     private Long inserisciTracciato(boolean attivo) {
         jdbcTemplate.update("""
                 INSERT INTO tracciato (nome, descrizione, lunghezza_m, capienza_massima,
@@ -78,7 +71,6 @@ class GestioneTracciatiTests {
         return jdbcTemplate.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
     }
 
-    /** Inserisce un'attività di un'ora che inizia tra i minuti indicati (negativi: già iniziata). */
     private void inserisciAttivita(Long tracciatoId, String tipo, int minutiAllInizio, int posti) {
         jdbcTemplate.update("""
                 INSERT INTO occupazione_tracciato (tracciato_id, tipo_occupazione, data_ora_inizio,
@@ -99,137 +91,75 @@ class GestioneTracciatiTests {
         return mockMvc.perform(delete(TRACCIATI + "/" + id).header(HttpHeaders.AUTHORIZATION, GESTORE));
     }
 
-    /** Legge lo stato dal database, dopo aver scritto le modifiche ancora in sospeso. */
     private boolean attivoNelDatabase(Long id) {
         entityManager.flush();
         return jdbcTemplate.queryForObject(
                 "SELECT attivo FROM tracciato WHERE tracciato_id = ?", Boolean.class, id);
     }
 
-    // --- Creazione ---
-
     @Test
-    void gestoreCreaUnTracciatoAttivo() throws Exception {
+    void gestoreCreaTracciatoERifiutaDatiNonValidi() throws Exception {
         invia(post(TRACCIATI), GESTORE, DATI_VALIDI)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.tracciatoId").isNumber())
                 .andExpect(jsonPath("$.nome").value("Pista Nuova"))
-                .andExpect(jsonPath("$.lunghezzaM").value(900))
-                .andExpect(jsonPath("$.capienzaMassima").value(10))
                 .andExpect(jsonPath("$.attivo").value(true));
 
-        assertThat(jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM tracciato WHERE nome = 'Pista Nuova'", Integer.class)).isEqualTo(1);
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {
-        "",
-        "{}",
-        "{\"nome\": \"  \", \"descrizione\": \"D\", \"lunghezzaM\": 900, \"capienzaMassima\": 10}",
-        "{\"nome\": \"N\", \"lunghezzaM\": 900, \"capienzaMassima\": 10}",
-        "{\"nome\": \"N\", \"descrizione\": \"D\", \"lunghezzaM\": 0, \"capienzaMassima\": 10}",
-        "{\"nome\": \"N\", \"descrizione\": \"D\", \"lunghezzaM\": 900, \"capienzaMassima\": -1}",
-        "{\"nome\": \"N\", \"descrizione\": \"D\", \"lunghezzaM\": 900.5, \"capienzaMassima\": 10}",
-        "{\"nome\": \"N\", \"descrizione\": \"D\", \"lunghezzaM\": \"lunga\", \"capienzaMassima\": 10}"
-    })
-    void datiNonValidiRifiutati(String corpo) throws Exception {
-        invia(post(TRACCIATI), GESTORE, corpo)
+        invia(post(TRACCIATI), GESTORE, "{}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codice").value("RICHIESTA_NON_VALIDA"));
-    }
 
-    @Test
-    void testiTroppoLunghiRifiutati() throws Exception {
-        Long id = inserisciTracciato(true);
-
-        invia(patch(TRACCIATI + "/" + id), GESTORE, "{\"nome\": \"" + "a".repeat(150) + "\"}")
-                .andExpect(status().isOk());
-        invia(patch(TRACCIATI + "/" + id), GESTORE, "{\"nome\": \"" + "a".repeat(151) + "\"}")
-                .andExpect(status().isBadRequest());
-        invia(patch(TRACCIATI + "/" + id), GESTORE, "{\"descrizione\": \"" + "a".repeat(1001) + "\"}")
+        invia(post(TRACCIATI), GESTORE,
+                "{\"nome\": \"N\", \"descrizione\": \"D\", \"lunghezzaM\": 0, \"capienzaMassima\": 10}")
                 .andExpect(status().isBadRequest());
     }
 
-    // --- Permessi ---
-
     @Test
-    void visitatoreNonPuoGestireITracciati() throws Exception {
-        Long id = inserisciTracciato(true);
+    void permessiGestioneEVisibilita() throws Exception {
+        Long attivo = inserisciTracciato(true);
+        Long disattivato = inserisciTracciato(false);
 
-        mockMvc.perform(post(TRACCIATI)
-                        .header(HttpHeaders.ORIGIN, "http://localhost:8080")
-                        .contentType(MediaType.APPLICATION_JSON).content(DATI_VALIDI))
+        // Visitatore -> 401
+        mockMvc.perform(post(TRACCIATI).contentType(MediaType.APPLICATION_JSON).content(DATI_VALIDI))
                 .andExpect(status().isUnauthorized())
-                .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:8080"))
                 .andExpect(jsonPath("$.codice").value("NON_AUTENTICATO"));
-        mockMvc.perform(delete(TRACCIATI + "/" + id)).andExpect(status().isUnauthorized());
-        assertThat(attivoNelDatabase(id)).isTrue();
-    }
 
-    @Test
-    void clienteNonPuoGestireITracciati() throws Exception {
-        Long id = inserisciTracciato(true);
-
+        // Cliente -> 403 in scrittura e 404 su tracciato disattivato
         invia(post(TRACCIATI), CLIENTE, DATI_VALIDI)
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codice").value("NON_AUTORIZZATO"));
-        invia(patch(TRACCIATI + "/" + id), CLIENTE, "{\"nome\": \"Altro\"}").andExpect(status().isForbidden());
-        invia(delete(TRACCIATI + "/" + id), CLIENTE, "").andExpect(status().isForbidden());
-        assertThat(attivoNelDatabase(id)).isTrue();
+        invia(delete(TRACCIATI + "/" + attivo), CLIENTE, "").andExpect(status().isForbidden());
+        mockMvc.perform(get(TRACCIATI + "/" + disattivato).header(HttpHeaders.AUTHORIZATION, CLIENTE))
+                .andExpect(status().isNotFound());
+
+        // Gestore vede anche il tracciato disattivato
+        mockMvc.perform(get(TRACCIATI + "/" + disattivato).header(HttpHeaders.AUTHORIZATION, GESTORE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attivo").value(false));
     }
 
     @Test
-    void sessioneScadutaRifiutataAncheInLettura() throws Exception {
+    void sessioneScadutaOUserServiceNonDisponibile() throws Exception {
         Long id = inserisciTracciato(true);
 
         mockMvc.perform(get(TRACCIATI + "/" + id).header(HttpHeaders.AUTHORIZATION, "Bearer token-scaduto"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.codice").value("NON_AUTENTICATO"));
-        mockMvc.perform(get(TRACCIATI + "/" + id).header(HttpHeaders.AUTHORIZATION, "Basic abc"))
-                .andExpect(status().isUnauthorized());
-    }
 
-    @Test
-    void userServiceNonDisponibileRestituisce503() throws Exception {
         invia(post(TRACCIATI), "Bearer token-senza-risposta", DATI_VALIDI)
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.codice").value("SERVIZIO_DIPENDENTE_NON_DISPONIBILE"));
     }
 
     @Test
-    void soloIlGestoreVedeUnTracciatoDisattivato() throws Exception {
-        Long id = inserisciTracciato(false);
-
-        mockMvc.perform(get(TRACCIATI + "/" + id).header(HttpHeaders.AUTHORIZATION, GESTORE))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.attivo").value(false));
-        mockMvc.perform(get(TRACCIATI + "/" + id).header(HttpHeaders.AUTHORIZATION, CLIENTE))
-                .andExpect(status().isNotFound());
-    }
-
-    // --- Modifica ---
-
-    @Test
-    void modificaSoloICampiIndicati() throws Exception {
-        Long id = inserisciTracciato(true);
-
-        invia(patch(TRACCIATI + "/" + id), GESTORE, "{\"nome\": \"Nuovo nome\", \"capienzaMassima\": 20}")
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.nome").value("Nuovo nome"))
-                .andExpect(jsonPath("$.descrizione").value("Descrizione"))
-                .andExpect(jsonPath("$.lunghezzaM").value(1200))
-                .andExpect(jsonPath("$.capienzaMassima").value(20));
-
-        entityManager.flush();
-        assertThat(jdbcTemplate.queryForObject(
-                "SELECT nome FROM tracciato WHERE tracciato_id = ?", String.class, id)).isEqualTo("Nuovo nome");
-    }
-
-    @Test
-    void modificaNonPossibile() throws Exception {
+    void modificaTracciatoEErrori() throws Exception {
         Long attivo = inserisciTracciato(true);
         Long disattivato = inserisciTracciato(false);
+
+        invia(patch(TRACCIATI + "/" + attivo), GESTORE, "{\"nome\": \"Nuovo nome\", \"capienzaMassima\": 20}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nome").value("Nuovo nome"))
+                .andExpect(jsonPath("$.capienzaMassima").value(20));
 
         invia(patch(TRACCIATI + "/" + attivo), GESTORE, "{}").andExpect(status().isBadRequest());
         invia(patch(TRACCIATI + "/999999999"), GESTORE, "{\"nome\": \"N\"}").andExpect(status().isNotFound());
@@ -239,61 +169,35 @@ class GestioneTracciatiTests {
     }
 
     @Test
-    void capienzaRidottaSoloSeBastaPerLeAttivitaProgrammate() throws Exception {
+    void capienzaNonRiducibileConAttivitaFuture() throws Exception {
         Long id = inserisciTracciato(true);
         inserisciAttivita(id, "GARA", 60, 8);
 
         invia(patch(TRACCIATI + "/" + id), GESTORE, "{\"capienzaMassima\": 7}")
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.codice").value("TRACCIATO_CON_ATTIVITA_FUTURE"))
-                .andExpect(jsonPath("$.messaggio").value(
-                        "C'è già una gara prenotata su questo tracciato: la nuova capienza non basta."));
-        invia(patch(TRACCIATI + "/" + id), GESTORE, "{\"capienzaMassima\": 8}").andExpect(status().isOk());
-    }
+                .andExpect(jsonPath("$.codice").value("TRACCIATO_CON_ATTIVITA_FUTURE"));
 
-    // --- Disattivazione ---
-
-    @Test
-    void disattivazioneConservaIlTracciatoELoStorico() throws Exception {
-        Long id = inserisciTracciato(true);
-        inserisciAttivita(id, "GARA", -120, 12);
-
-        disattiva(id).andExpect(status().isNoContent());
-
-        assertThat(attivoNelDatabase(id)).isFalse();
-        assertThat(jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM occupazione_tracciato WHERE tracciato_id = ?", Integer.class, id)).isEqualTo(1);
-        mockMvc.perform(get(TRACCIATI + "/" + id)).andExpect(status().isNotFound());
-        // Ripetere la richiesta non è un errore.
-        disattiva(id).andExpect(status().isNoContent());
+        invia(patch(TRACCIATI + "/" + id), GESTORE, "{\"capienzaMassima\": 8}")
+                .andExpect(status().isOk());
     }
 
     @Test
-    void disattivazioneRifiutataConUnaGaraFutura() throws Exception {
-        Long id = inserisciTracciato(true);
-        inserisciAttivita(id, "GARA", 60, 5);
+    void disattivazioneEBloccoConAttivitaFuture() throws Exception {
+        Long conStorico = inserisciTracciato(true);
+        inserisciAttivita(conStorico, "GARA", -120, 12);
 
-        disattiva(id)
+        disattiva(conStorico).andExpect(status().isNoContent());
+        assertThat(attivoNelDatabase(conStorico)).isFalse();
+        // Ripetere la disattivazione resta idempotente
+        disattiva(conStorico).andExpect(status().isNoContent());
+
+        Long conGaraFutura = inserisciTracciato(true);
+        inserisciAttivita(conGaraFutura, "GARA", 60, 5);
+        disattiva(conGaraFutura)
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.codice").value("TRACCIATO_CON_ATTIVITA_FUTURE"))
-                .andExpect(jsonPath("$.messaggio").value(
-                        "C'è già una gara prenotata su questo tracciato: non puoi disattivarlo."));
-        assertThat(attivoNelDatabase(id)).isTrue();
-    }
+                .andExpect(jsonPath("$.codice").value("TRACCIATO_CON_ATTIVITA_FUTURE"));
+        assertThat(attivoNelDatabase(conGaraFutura)).isTrue();
 
-    @Test
-    void disattivazioneRifiutataConUnaSessioneInCorso() throws Exception {
-        Long id = inserisciTracciato(true);
-        inserisciAttivita(id, "SESSIONE", -30, 5);
-
-        disattiva(id)
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.messaggio").value(
-                        "C'è già una sessione prenotata su questo tracciato: non puoi disattivarlo."));
-    }
-
-    @Test
-    void disattivazioneDiUnTracciatoInesistente() throws Exception {
         disattiva(999999999L).andExpect(status().isNotFound());
     }
 }

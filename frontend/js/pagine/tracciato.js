@@ -1,6 +1,7 @@
 // Script della pagina di dettaglio di un tracciato (tracciato.html?id=1), UE-02.
 import { richiesta } from "../api.js";
 import { VOCI_NAVIGAZIONE } from "../navigazione.js";
+import { credenzialeCorrente } from "../sessione.js";
 import { crea, formattaNumero, inizializzaPagina } from "../ui.js";
 
 const sezioneCaricamento = document.getElementById("sezione-caricamento");
@@ -69,7 +70,9 @@ async function caricaTracciato() {
     }
 
     try {
-        const tracciato = await richiesta("booking", `/tracciati/${id}`);
+        // Il gestore vede anche i tracciati disattivati, il visitatore non ha credenziale.
+        const autenticata = credenzialeCorrente() !== null;
+        const tracciato = await richiesta("booking", `/tracciati/${id}`, { autenticata });
         if (tracciatoValido(tracciato)) {
             mostraTracciato(tracciato);
         } else {

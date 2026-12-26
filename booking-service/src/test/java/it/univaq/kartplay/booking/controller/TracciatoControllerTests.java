@@ -41,6 +41,32 @@ class TracciatoControllerTests {
     }
 
     @Test
+    void catalogoSenzaAutenticazioneRestituisceSoloTracciatiAttiviOrdinati() throws Exception {
+        inserisciTracciato("Pista disattivata", false);
+        Long secondoId = inserisciTracciato("Pista Z", true);
+        Long primoId = inserisciTracciato("Pista A", true);
+
+        mockMvc.perform(get("/api/v1/tracciati"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].tracciatoId").value(primoId))
+                .andExpect(jsonPath("$[0].nome").value("Pista A"))
+                .andExpect(jsonPath("$[0].attivo").value(true))
+                .andExpect(jsonPath("$[1].tracciatoId").value(secondoId))
+                .andExpect(jsonPath("$[1].nome").value("Pista Z"))
+                .andExpect(jsonPath("$[1].attivo").value(true));
+    }
+
+    @Test
+    void catalogoSenzaTracciatiAttiviRestituisceListaVuota() throws Exception {
+        inserisciTracciato("Pista disattivata", false);
+
+        mockMvc.perform(get("/api/v1/tracciati"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
     void tracciatoAttivoRestituisce200ConIDati() throws Exception {
         Long id = inserisciTracciato("Circuito Gran Sasso", true);
 

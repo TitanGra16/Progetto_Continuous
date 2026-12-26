@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 /**
  * Entità JPA che rappresenta un tracciato (tabella {@code tracciato} di {@code booking_db}).
@@ -46,6 +47,40 @@ public class Tracciato {
 
     /** Costruttore senza argomenti richiesto da JPA. */
     protected Tracciato() {
+    }
+
+    /** Crea un nuovo tracciato, subito attivo. */
+    public Tracciato(String nome, String descrizione, int lunghezzaM, int capienzaMassima) {
+        this.nome = nome;
+        this.descrizione = descrizione;
+        this.lunghezzaM = lunghezzaM;
+        this.capienzaMassima = capienzaMassima;
+        this.attivo = true;
+        this.dataCreazione = LocalDateTime.now(ZoneOffset.UTC);
+        this.dataModifica = this.dataCreazione;
+    }
+
+    /** Aggiorna i dati del tracciato; i valori {@code null} lasciano il campo com'è. */
+    public void modifica(String nome, String descrizione, Integer lunghezzaM, Integer capienzaMassima) {
+        if (nome != null) {
+            this.nome = nome;
+        }
+        if (descrizione != null) {
+            this.descrizione = descrizione;
+        }
+        if (lunghezzaM != null) {
+            this.lunghezzaM = lunghezzaM;
+        }
+        if (capienzaMassima != null) {
+            this.capienzaMassima = capienzaMassima;
+        }
+        this.dataModifica = LocalDateTime.now(ZoneOffset.UTC);
+    }
+
+    /** Toglie il tracciato dal catalogo senza cancellarlo. */
+    public void disattiva() {
+        this.attivo = false;
+        this.dataModifica = LocalDateTime.now(ZoneOffset.UTC);
     }
 
     public Long getId() {

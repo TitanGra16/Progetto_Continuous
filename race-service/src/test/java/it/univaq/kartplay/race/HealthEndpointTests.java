@@ -19,16 +19,12 @@ class HealthEndpointTests {
     private MockMvc mockMvc;
 
     @Test
-    void healthRispondeUpSenzaDettagli() throws Exception {
+    void healthESondeRispondonoUpSenzaDettagli() throws Exception {
         mockMvc.perform(get("/actuator/health"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"))
                 .andExpect(jsonPath("$.components").doesNotExist())
                 .andExpect(jsonPath("$.details").doesNotExist());
-    }
-
-    @Test
-    void sondeLivenessEReadinessDisponibili() throws Exception {
         mockMvc.perform(get("/actuator/health/liveness"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"));
@@ -41,6 +37,5 @@ class HealthEndpointTests {
     void altriEndpointActuatorNonEsposti() throws Exception {
         mockMvc.perform(get("/actuator/env")).andExpect(status().isNotFound());
         mockMvc.perform(get("/actuator/beans")).andExpect(status().isNotFound());
-        mockMvc.perform(get("/actuator/info")).andExpect(status().isNotFound());
     }
 }

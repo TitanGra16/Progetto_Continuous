@@ -13,13 +13,16 @@ dei tre microservizi, senza API Gateway né reverse proxy.
 ```text
 frontend/
   index.html          Home: menu e presentazione, nessuna funzionalità di dominio
+  tracciati.html      Catalogo pubblico dei tracciati attivi
+  tracciato.html      Dettaglio pubblico di un tracciato
   css/style.css       Stile comune (colori, layout, menu, messaggi, pulsanti, moduli, tabelle)
+  css/tracciati.css   Stile del catalogo dei tracciati
   js/config.js        UNICO punto con gli indirizzi delle API dei microservizi
   js/api.js           Funzione comune `richiesta` per chiamare le API
   js/sessione.js      Interfaccia comune della sessione (ruolo e credenziale)
   js/navigazione.js   Voci del menu e ruoli a cui vengono mostrate
   js/ui.js            Funzioni comuni di interfaccia (elementi, messaggi, formati, menu)
-  js/pagine/          Un modulo JavaScript per ogni pagina (home.js per index.html)
+  js/pagine/          Moduli pagina (home.js, tracciati.js, tracciato.js, ...)
 ```
 
 ## Convenzioni per le nuove pagine
@@ -115,9 +118,8 @@ La configurazione di Nginx:
 
 ## Limiti attuali
 
-- Sono disponibili soltanto le API di autenticazione (User Service) e il dettaglio
-  di un tracciato (Booking Service), usato da `tracciato.html?id=1`. Le altre API
-  verranno aggiunte con le relative user stories.
+- Il catalogo in `tracciati.html` e il dettaglio in `tracciato.html?id=1` sono
+  consultabili senza autenticazione; il catalogo mostra soltanto i tracciati attivi.
 - `tracciato.html` non invia la credenziale, quindi anche il gestore riceve `404` per un
   tracciato disattivato. Quando il Booking Service riconoscerà il gestore (UE-03),
   `js/pagine/tracciato.js` dovrà passare `autenticata: true` a `richiesta`, ma solo se

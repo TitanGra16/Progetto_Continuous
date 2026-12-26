@@ -359,7 +359,7 @@ Sessioni, prenotazioni, gare e risultati passati restano consultabili.
 
 | Metodo e percorso | Permesso | Richiesta | Risposta e condizioni |
 | --- | --- | --- | --- |
-| `GET /api/v1/tracciati` | Visitatore, cliente, gestore | Facoltativo: `includiDisattivi=true` (solo gestore) | `200 OK`; elenco con `tracciatoId`, nome, descrizione, lunghezza, capienza e stato. A visitatori e clienti sono mostrati solo tracciati attivi. |
+| `GET /api/v1/tracciati` | Visitatore, cliente, gestore | — | `200 OK`; elenco ordinato per nome con `tracciatoId`, nome, descrizione, `lunghezzaM`, `capienzaMassima` e `attivo`. Sono restituiti soltanto tracciati attivi; se non ce ne sono, restituisce `[]`. |
 | `GET /api/v1/tracciati/{tracciatoId}` | Visitatore, cliente, gestore | — | `200 OK`; dettaglio del tracciato. Ai visitatori e clienti non sono mostrati tracciati disattivati; risorsa assente o non visibile: `404`. |
 | `POST /api/v1/tracciati` | Gestore | `nome`, `descrizione`, `lunghezzaM`, `capienzaMassima` | `201 Created`; restituisce il tracciato creato. Tutti i campi sono obbligatori: nome fino a 150 caratteri, descrizione fino a 1000, lunghezza e capienza intere e maggiori di zero. Dati non validi: `400`. |
 | `PATCH /api/v1/tracciati/{tracciatoId}` | Gestore | Uno o più campi modificabili: `nome`, `descrizione`, `lunghezzaM`, `capienzaMassima` | `200 OK`; restituisce il tracciato aggiornato. Valgono gli stessi limiti della creazione. Capienza incompatibile con attività future: `409 TRACCIATO_CON_ATTIVITA_FUTURE`; tracciato disattivato: `409 TRACCIATO_NON_ATTIVO`. |

@@ -2,6 +2,7 @@ package it.univaq.kartplay.booking.repository;
 
 import it.univaq.kartplay.booking.datamodel.Tracciato;
 import jakarta.persistence.LockModeType;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -9,6 +10,9 @@ import org.springframework.data.jpa.repository.Query;
 
 /** Accesso ai tracciati salvati in {@code booking_db}. */
 public interface TracciatoRepository extends JpaRepository<Tracciato, Long> {
+
+    /** Restituisce i soli tracciati attivi, ordinati per nome. */
+    List<Tracciato> findAllByAttivoTrueOrderByNomeAsc();
 
     /**
      * Legge il tracciato e ne blocca la riga fino alla fine della transazione, così

@@ -13,13 +13,16 @@ dei tre microservizi, senza API Gateway né reverse proxy.
 ```text
 frontend/
   index.html          Home: menu e presentazione, nessuna funzionalità di dominio
+  tracciati.html      Catalogo pubblico dei tracciati attivi
+  tracciato.html      Dettaglio pubblico di un tracciato
   css/style.css       Stile comune (colori, layout, menu, messaggi, pulsanti, moduli, tabelle)
+  css/tracciati.css   Stile del catalogo dei tracciati
   js/config.js        UNICO punto con gli indirizzi delle API dei microservizi
   js/api.js           Funzione comune `richiesta` per chiamare le API
   js/sessione.js      Interfaccia comune della sessione (ruolo e credenziale)
   js/navigazione.js   Voci del menu e ruoli a cui vengono mostrate
   js/ui.js            Funzioni comuni di interfaccia (elementi, messaggi, formati, menu)
-  js/pagine/          Un modulo JavaScript per ogni pagina (home.js per index.html)
+  js/pagine/          Moduli pagina (home.js, tracciati.js, tracciato.js, ...)
 ```
 
 ## Convenzioni per le nuove pagine
@@ -115,8 +118,11 @@ La configurazione di Nginx:
 
 ## Limiti attuali
 
-- Sono disponibili le API di autenticazione (User Service) e, nel Booking Service, il
-  dettaglio e la gestione dei tracciati. Il dettaglio è usato da `tracciato.html?id=1`,
-  che invia la credenziale solo se c'è una sessione aperta. Le pagine del gestore
-  (TA-01.10) e le altre API verranno aggiunte con le relative attività.
+- Sono disponibili le API di autenticazione, il catalogo, il dettaglio
+  e la gestione dei tracciati.
+- Il catalogo in `tracciati.html` mostra soltanto i tracciati attivi.
+- Il dettaglio in `tracciato.html?id=1` è consultabile senza login.
+  Il gestore può visualizzare anche i tracciati disattivati.
+- L'interfaccia amministrativa dei tracciati (TA-01.10) verrà
+  integrata con la relativa attività.
 - Non sono presenti test automatici del codice JavaScript.

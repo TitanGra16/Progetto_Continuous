@@ -4,6 +4,7 @@ import it.univaq.kartplay.booking.dto.TracciatoRequest;
 import it.univaq.kartplay.booking.dto.TracciatoResponse;
 import it.univaq.kartplay.booking.service.TracciatoService;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,6 +25,12 @@ public class TracciatoController {
 
     public TracciatoController(TracciatoService tracciatoService) {
         this.tracciatoService = tracciatoService;
+    }
+
+    /** Elenco dei tracciati attivi, consultabile anche senza login (UE-01). */
+    @GetMapping
+    public List<TracciatoResponse> elenco() {
+        return tracciatoService.elencoAttivi();
     }
 
     /** Dettaglio di un tracciato, consultabile anche senza login (UE-02). */

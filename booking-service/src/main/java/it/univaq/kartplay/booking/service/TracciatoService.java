@@ -8,6 +8,7 @@ import it.univaq.kartplay.booking.exception.TracciatoNonAttivoException;
 import it.univaq.kartplay.booking.exception.TracciatoNonTrovatoException;
 import it.univaq.kartplay.booking.repository.TracciatoRepository;
 import it.univaq.kartplay.booking.validation.TracciatoValidator;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,14 @@ public class TracciatoService {
 
     public TracciatoService(TracciatoRepository tracciatoRepository) {
         this.tracciatoRepository = tracciatoRepository;
+    }
+
+    /** Restituisce i tracciati attivi per il catalogo pubblico (UE-01). */
+    public List<TracciatoResponse> elencoAttivi() {
+        return tracciatoRepository.findAllByAttivoTrueOrderByNomeAsc()
+                .stream()
+                .map(TracciatoResponse::da)
+                .toList();
     }
 
     /**

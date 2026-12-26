@@ -1,0 +1,103 @@
+/* Stile del catalogo pubblico dei tracciati (UE-01). */
+
+.pagina-catalogo main {
+    justify-content: flex-start;
+}
+
+.catalogo-titolo {
+    margin: var(--spazio-2) 0;
+    font-size: clamp(2rem, 6vw, 4rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.catalogo-introduzione {
+    margin: 0 0 var(--spazio-4);
+    color: var(--ferrari-ink-secondary);
+}
+
+.catalogo-griglia {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--spazio-3);
+}
+
+.catalogo-scheda {
+    display: grid;
+    align-content: start;
+    gap: var(--spazio-2);
+    padding: var(--spazio-3);
+    background: var(--ferrari-surface);
+    border: 1px solid var(--ferrari-hairline);
+    border-top: 3px solid var(--ferrari-rosso-corsa);
+}
+
+.catalogo-scheda__nome {
+    margin: 0;
+    font-size: 1.25rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.catalogo-scheda__descrizione {
+    margin: 0;
+    color: var(--ferrari-ink-secondary);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.catalogo-scheda__dati {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spazio-2);
+    margin: 0;
+    padding-block: var(--spazio-2);
+    border-block: 1px solid var(--ferrari-hairline);
+}
+
+.catalogo-scheda__dato dt {
+    color: var(--ferrari-ink-muted);
+    font-size: 0.8125rem;
+}
+
+.catalogo-scheda__dato dd {
+    margin: 0.25rem 0 0;
+    font-weight: 500;
+}
+
+.catalogo-scheda__link {
+    justify-self: start;
+    color: var(--ferrari-ink-primary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-decoration-color: var(--ferrari-rosso-corsa);
+    text-transform: uppercase;
+    text-underline-offset: 0.3em;
+}
+
+.catalogo-vuoto {
+    padding: var(--spazio-3);
+    background: var(--ferrari-surface);
+    border-left: 3px solid var(--ferrari-giallo-modena);
+    color: var(--ferrari-ink-primary);
+}
+
+.catalogo-errore {
+    padding: var(--spazio-4);
+    background: var(--ferrari-surface);
+    border-left: 3px solid var(--ferrari-errore);
+}
+
+.catalogo-testo-errore {
+    margin: 0;
+    color: var(--ferrari-ink-secondary);
+}
+
+@media (max-width: 26rem) {
+    .catalogo-scheda__dati {
+        grid-template-columns: 1fr;
+    }
+}

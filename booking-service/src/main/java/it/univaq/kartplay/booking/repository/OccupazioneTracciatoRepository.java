@@ -8,19 +8,16 @@ import org.springframework.data.repository.query.Param;
 
 public interface OccupazioneTracciatoRepository extends JpaRepository<OccupazioneTracciato, Long> {
 
-    /** Verifica se un'attività sullo stesso tracciato interseca l'intervallo richiesto. */
-    @Query(value = """
-            SELECT EXISTS (
-                SELECT 1
-                FROM occupazione_tracciato
-                WHERE tracciato_id = :tracciatoId
-                  AND data_ora_inizio < :dataOraFine
-                  AND data_ora_fine > :dataOraInizio
-            )
-            """, nativeQuery = true)
-
-    boolean esisteSovrapposizione(
-            @Param("tracciatoId") Long tracciatoId,
-            @Param("dataOraInizio") LocalDateTime dataOraInizio,
-            @Param("dataOraFine") LocalDateTime dataOraFine);
+/** Verifica se un'attività sullo stesso tracciato interseca l'intervallo richiesto. */
+@Query("""
+    SELECT CASE WHEN COUNT(o) > 0 THEN true ELSE false END
+    FROM OccupazioneTracciato o
+    WHERE o.tracciatoId = :tracciatoId
+      AND o.dataOraInizio < :dataOraFine
+      AND o.dataOraFine > :dataOraInizio
+    """)
+boolean esisteSovrapposizione(
+        @Param("tracciatoId") Long tracciatoId,
+        @Param("dataOraInizio") LocalDateTime dataOraInizio,
+        @Param("dataOraFine") LocalDateTime dataOraFine);
 }

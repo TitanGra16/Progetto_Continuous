@@ -17,14 +17,14 @@ public class OccupazioneTracciato {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(nullable = false, name = "occupazione_id")
-    private Long occupazione_id;
+    private Long occupazioneId;
 
     @Column(nullable = false, name = "tracciato_id")
-    private Long tracciato_id;
+    private Long tracciatoId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, name = "tipo_occupazione")
-    private TipoOccupazione tipo_occupazione;
+    private TipoOccupazione tipoOccupazione;
 
     public enum TipoOccupazione {
         SESSIONE,
@@ -32,47 +32,52 @@ public class OccupazioneTracciato {
     }
 
     @Column(nullable = false, name = "data_ora_inizio")
-    private LocalDateTime data_ora_inizio;
+    private LocalDateTime dataOraInizio;
 
     @Column(nullable = false, name = "data_ora_fine")
-    private LocalDateTime data_ora_fine;
+    private LocalDateTime dataOraFine;
 
     @Column(nullable = false, name = "capienza_richiesta")
-    private int capienza_richiesta;
+    private int capienzaRichiesta;
 
     protected OccupazioneTracciato() {
 
     }
 
-    public OccupazioneTracciato(Long tracciato_id, TipoOccupazione tipo_occupazione, LocalDateTime dataInizio, LocalDateTime dataFine, int capienza) {
-        this.tracciato_id = tracciato_id;
-        this.tipo_occupazione = tipo_occupazione;
-        this.data_ora_inizio = dataInizio;
-        this.data_ora_fine = dataFine;
-        this.capienza_richiesta = capienza;
+    public OccupazioneTracciato(
+            Long tracciatoId,
+            TipoOccupazione tipoOccupazione,
+            LocalDateTime dataOraInizio,
+            LocalDateTime dataOraFine,
+            int capienzaRichiesta) {
+        this.tracciatoId = tracciatoId;
+        this.tipoOccupazione = tipoOccupazione;
+        this.dataOraInizio = dataOraInizio;
+        this.dataOraFine = dataOraFine;
+        this.capienzaRichiesta = capienzaRichiesta;
     }
 
     public Long getOccupazioneId() {
-        return occupazione_id;
+        return occupazioneId;
     }
 
     public Long getTracciatoId() {
-        return tracciato_id;
+        return tracciatoId;
     }
 
     public TipoOccupazione getTipoOccupazione() {
-        return tipo_occupazione;
+        return tipoOccupazione;
     }
 
     public LocalDateTime getDataOraInizio() {
-        return data_ora_inizio;
+        return dataOraInizio;
     }
 
     public LocalDateTime getDataOraFine() {
-        return data_ora_fine;
+        return dataOraFine;
     }
 
     public int getCapienzaRichiesta() {
-        return capienza_richiesta;
+        return capienzaRichiesta;
     }
 }

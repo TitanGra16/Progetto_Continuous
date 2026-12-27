@@ -17,16 +17,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Test HTTP sugli endpoint pubblici e interni di autenticazione. */
 @SpringBootTest
 @AutoConfigureMockMvc
-@TestPropertySource(properties = {
-    "kartplay.internal.booking-key=chiave-booking-test",
-    "kartplay.internal.race-key=chiave-race-test"
-})
 class AutenticazioneControllerTests {
 
     @Autowired

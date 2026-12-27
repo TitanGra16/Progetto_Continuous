@@ -71,7 +71,7 @@ public class SessioneService {
                        o.data_ora_fine AS data_ora_fine,
                        o.capienza_richiesta AS capienza,
                        COUNT(p.prenotazione_id) AS posti_occupati,
-                       o.capienza_richiesta - COUNT(p.prenotazione_id) AS posti_disponibili,
+                       GREATEST(0, o.capienza_richiesta - COUNT(p.prenotazione_id)) AS posti_disponibili,
                        CASE WHEN COUNT(p.prenotazione_id) < o.capienza_richiesta
                             THEN TRUE ELSE FALSE END AS prenotabile
                 FROM sessione s
@@ -81,6 +81,7 @@ public class SessioneService {
                        ON p.sessione_id = s.sessione_id
                       AND p.stato = 'CONFERMATA'
                 WHERE o.tipo_occupazione = 'SESSIONE'
+                  AND t.attivo = TRUE
                   AND o.data_ora_inizio > ?
                 """);
 

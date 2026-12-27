@@ -198,6 +198,14 @@ class SessioneControllerTests {
                         .header(HttpHeaders.AUTHORIZATION, CLIENTE))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codice").value("RICHIESTA_NON_VALIDA"));
+
+        // Una sessione su un tracciato disattivato non deve comparire in elenco
+        jdbcTemplate.update("UPDATE tracciato SET attivo = FALSE WHERE tracciato_id = ?", tracciato1);
+        mockMvc.perform(get(SESSIONI)
+                        .param("tracciatoId", String.valueOf(tracciato1))
+                        .header(HttpHeaders.AUTHORIZATION, CLIENTE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
     }
 
     @Test

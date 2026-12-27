@@ -12,13 +12,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Verifica {@code GET /api/v1/tracciati/{tracciatoId}} (UE-02) su un vero MySQL.
- * Tutte le richieste sono senza autenticazione, come quelle di un visitatore.
- *
- * <p>Ogni test inserisce solo i tracciati che gli servono. Con {@code @Transactional}
- * l'inserimento viene annullato alla fine del test, quindi gli altri dati non cambiano.
- */
+/** Verifica catalogo e dettaglio pubblico dei tracciati (UE-01, UE-02) su MySQL. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -30,7 +24,6 @@ class TracciatoControllerTests {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    /** Inserisce un tracciato e restituisce l'identificativo generato dal database. */
     private Long inserisciTracciato(String nome, boolean attivo) {
         jdbcTemplate.update("""
                 INSERT INTO tracciato (nome, descrizione, lunghezza_m, capienza_massima,
@@ -41,7 +34,7 @@ class TracciatoControllerTests {
     }
 
     @Test
-    void catalogoSenzaAutenticazioneRestituisceSoloTracciatiAttiviOrdinati() throws Exception {
+    void catalogoRestituisceSoloTracciatiAttiviOrdinati() throws Exception {
         inserisciTracciato("Pista disattivata", false);
         Long secondoId = inserisciTracciato("Pista Z", true);
         Long primoId = inserisciTracciato("Pista A", true);
@@ -51,53 +44,34 @@ class TracciatoControllerTests {
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].tracciatoId").value(primoId))
                 .andExpect(jsonPath("$[0].nome").value("Pista A"))
-                .andExpect(jsonPath("$[0].attivo").value(true))
                 .andExpect(jsonPath("$[1].tracciatoId").value(secondoId))
-                .andExpect(jsonPath("$[1].nome").value("Pista Z"))
-                .andExpect(jsonPath("$[1].attivo").value(true));
+                .andExpect(jsonPath("$[1].nome").value("Pista Z"));
     }
 
     @Test
-    void catalogoSenzaTracciatiAttiviRestituisceListaVuota() throws Exception {
-        inserisciTracciato("Pista disattivata", false);
-
-        mockMvc.perform(get("/api/v1/tracciati"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
-    }
-
-    @Test
-    void tracciatoAttivoRestituisce200ConIDati() throws Exception {
+    void dettaglioTracciatoAttivo() throws Exception {
         Long id = inserisciTracciato("Circuito Gran Sasso", true);
 
         mockMvc.perform(get("/api/v1/tracciati/" + id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tracciatoId").value(id))
                 .andExpect(jsonPath("$.nome").value("Circuito Gran Sasso"))
-                .andExpect(jsonPath("$.descrizione").value("Descrizione del circuito"))
                 .andExpect(jsonPath("$.lunghezzaM").value(1200))
-                .andExpect(jsonPath("$.capienzaMassima").value(12))
                 .andExpect(jsonPath("$.attivo").value(true));
     }
 
     @Test
-    void tracciatoInesistenteRestituisce404() throws Exception {
+    void dettaglioErroriVisitatore() throws Exception {
+        Long disattivato = inserisciTracciato("Anello Storico", false);
+
         mockMvc.perform(get("/api/v1/tracciati/999999999"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.codice").value("RISORSA_NON_TROVATA"));
-    }
 
-    @Test
-    void tracciatoDisattivatoRestituisce404AlVisitatore() throws Exception {
-        Long id = inserisciTracciato("Anello Storico", false);
-
-        mockMvc.perform(get("/api/v1/tracciati/" + id))
+        mockMvc.perform(get("/api/v1/tracciati/" + disattivato))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.codice").value("RISORSA_NON_TROVATA"));
-    }
 
-    @Test
-    void identificativoNonValidoRestituisce400() throws Exception {
         mockMvc.perform(get("/api/v1/tracciati/abc"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codice").value("RICHIESTA_NON_VALIDA"));

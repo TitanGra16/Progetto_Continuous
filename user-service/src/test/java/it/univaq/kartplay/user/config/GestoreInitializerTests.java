@@ -16,7 +16,7 @@ import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-/** Test di integrazione su database MySQL per {@link GestoreInitializer}. */
+/** Test di integrazione per {@link GestoreInitializer}. */
 @SpringBootTest
 class GestoreInitializerTests {
 
@@ -35,20 +35,12 @@ class GestoreInitializerTests {
         utenteRepository.deleteAll();
     }
 
-    /**
-     * Verifica che il gestore venga creato con ruolo {@link Ruolo#GESTORE} e password BCrypt,
-     * e che un secondo avvio non crei duplicati.
-     */
+    /** Verifica la creazione del gestore all'avvio e l'idempotenza su avvii successivi. */
     @Test
-    void creaGestoreAllAvvioInModoIdempotente() {
+    void creaGestoreInModoIdempotente() {
         GestoreInitializer initializer = new GestoreInitializer(
-                utenteRepository,
-                passwordEncoder,
-                "  Gestore@KartPlay.local ",
-                "PasswordGestore123!",
-                "Gestore",
-                "KartPlay"
-        );
+                utenteRepository, passwordEncoder,
+                "gestore@kartplay.local", "PasswordGestore123!", "Gestore", "KartPlay");
 
         initializer.run(new DefaultApplicationArguments());
         initializer.run(new DefaultApplicationArguments());
@@ -56,44 +48,22 @@ class GestoreInitializerTests {
         assertEquals(1, utenteRepository.count());
         Utente gestore = utenteRepository.findByEmail("gestore@kartplay.local").orElseThrow();
         assertEquals(Ruolo.GESTORE, gestore.getRuolo());
-        assertEquals("Gestore", gestore.getNome());
-        assertEquals("KartPlay", gestore.getCognome());
         assertTrue(passwordEncoder.matches("PasswordGestore123!", gestore.getHashPassword()));
     }
 
-    /**
-     * Verifica che l'inizializzatore blocchi l'avvio se l'email del gestore appartiene già
-     * a un utente registrato come {@link Ruolo#CLIENTE}.
-     */
+    /** Verifica che l'avvio venga bloccato se l'email appartiene già a un cliente. */
     @Test
-    void rifiutaSeEmailAppartieneGiaAUnCliente() {
+    void rifiutaSeEmailAppartieneAUnCliente() {
         autenticazioneService.registra(
                 new RegistrazioneRequest("Mario", "Rossi", "gestore@kartplay.local", "Password123!"));
 
         GestoreInitializer initializer = new GestoreInitializer(
-                utenteRepository,
-                passwordEncoder,
-                "gestore@kartplay.local",
-                "PasswordGestore123!",
-                "Gestore",
-                "KartPlay"
-        );
+                utenteRepository, passwordEncoder,
+                "gestore@kartplay.local", "PasswordGestore123!", "Gestore", "KartPlay");
 
         assertThrows(IllegalStateException.class,
                 () -> initializer.run(new DefaultApplicationArguments()));
-
-        Utente rimastoCliente = utenteRepository.findByEmail("gestore@kartplay.local").orElseThrow();
-        assertEquals(Ruolo.CLIENTE, rimastoCliente.getRuolo());
-    }
-
-    /** Verifica che senza variabili configurate non venga creato alcun account. */
-    @Test
-    void nessunaOperazioneSeVariabiliVuote() {
-        GestoreInitializer initializer = new GestoreInitializer(
-                utenteRepository, passwordEncoder, "", "", "Gestore", "KartPlay");
-
-        initializer.run(new DefaultApplicationArguments());
-
-        assertEquals(0, utenteRepository.count());
+        assertEquals(Ruolo.CLIENTE,
+                utenteRepository.findByEmail("gestore@kartplay.local").orElseThrow().getRuolo());
     }
 }

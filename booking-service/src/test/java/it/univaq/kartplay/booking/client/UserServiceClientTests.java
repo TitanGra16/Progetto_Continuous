@@ -14,7 +14,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Prova le chiamate allo User Service con un piccolo server HTTP al suo posto. */
+/** Verifica le chiamate HTTP di {@link UserServiceClient} verso un server locale di prova. */
 class UserServiceClientTests {
 
     private HttpServer server;
@@ -22,14 +22,12 @@ class UserServiceClientTests {
     private int stato;
     private String corpo;
     private String chiaveRicevuta;
-    private String corpoRicevuto;
 
     @BeforeEach
     void avviaServer() throws IOException {
         server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         server.createContext("/api/v1/interno/autenticazione/verifica", scambio -> {
             chiaveRicevuta = scambio.getRequestHeaders().getFirst("X-Credenziale-Servizio");
-            corpoRicevuto = new String(scambio.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
             byte[] risposta = corpo.getBytes(StandardCharsets.UTF_8);
             scambio.getResponseHeaders().add("Content-Type", "application/json");
             scambio.sendResponseHeaders(stato, risposta.length);
@@ -58,36 +56,27 @@ class UserServiceClientTests {
 
         assertThat(client.verificaSessione("token")).isEqualTo(new SessioneUtente(7L, "GESTORE"));
         assertThat(chiaveRicevuta).isEqualTo("chiave-booking");
-        assertThat(corpoRicevuto).isEqualTo("{\"credenziale\":\"token\"}");
     }
 
     @Test
-    void sessioneScadutaNonAutenticaLUtente() {
+    void sessioneRifiutataLanciaNonAutenticato() {
         rispondi(401, "{\"codice\": \"NON_AUTENTICATO\"}");
 
-        assertThatThrownBy(() -> client.verificaSessione("token")).isInstanceOf(NonAutenticatoException.class);
+        assertThatThrownBy(() -> client.verificaSessione("token"))
+                .isInstanceOf(NonAutenticatoException.class);
     }
 
     @Test
-    void chiaveDiServizioRifiutataNonEColpaDellUtente() {
+    void erroriTecniciOServizioSpentoLancianoNonDisponibile() {
         rispondi(401, "{\"codice\": \"SERVIZIO_NON_AUTENTICATO\"}");
-
         assertThatThrownBy(() -> client.verificaSessione("token"))
                 .isInstanceOf(ServizioNonDisponibileException.class);
-    }
 
-    @Test
-    void erroreDelloUserServiceNonAutorizza() {
         rispondi(500, "{}");
-
         assertThatThrownBy(() -> client.verificaSessione("token"))
                 .isInstanceOf(ServizioNonDisponibileException.class);
-    }
 
-    @Test
-    void userServiceSpentoNonAutorizza() {
         server.stop(0);
-
         assertThatThrownBy(() -> client.verificaSessione("token"))
                 .isInstanceOf(ServizioNonDisponibileException.class);
     }

@@ -15,8 +15,10 @@ frontend/
   index.html          Home: menu e presentazione, nessuna funzionalità di dominio
   tracciati.html      Catalogo pubblico dei tracciati attivi
   tracciato.html      Dettaglio pubblico di un tracciato
+  gestione-tracciati.html  Gestione dei tracciati attivi (solo gestore)
   css/style.css       Stile comune (colori, layout, menu, messaggi, pulsanti, moduli, tabelle)
   css/tracciati.css   Stile del catalogo dei tracciati
+  css/gestione-tracciati.css  Stile della pagina del gestore
   js/config.js        UNICO punto con gli indirizzi delle API dei microservizi
   js/api.js           Funzione comune `richiesta` per chiamare le API
   js/sessione.js      Interfaccia comune della sessione (ruolo e credenziale)
@@ -116,13 +118,14 @@ La configurazione di Nginx:
 - disattiva la cache per le pagine HTML e per `config.js`;
 - ha un `HEALTHCHECK` che verifica che `index.html` venga servito.
 
-## Limiti attuali
+## Funzionalità e limiti attuali
 
 - Sono disponibili le API di autenticazione, il catalogo, il dettaglio
   e la gestione dei tracciati.
 - Il catalogo in `tracciati.html` mostra soltanto i tracciati attivi.
 - Il dettaglio in `tracciato.html?id=1` è consultabile senza login.
   Il gestore può visualizzare anche i tracciati disattivati.
-- L'interfaccia amministrativa dei tracciati (TA-01.10) verrà
-  integrata con la relativa attività.
+- In `gestione-tracciati.html` il gestore può creare, modificare e disattivare
+  i tracciati. L'elenco mostra solo quelli attivi. La disattivazione conserva
+  i dati e lo storico. La descrizione è obbligatoria (massimo 1000 caratteri).
 - Non sono presenti test automatici del codice JavaScript.

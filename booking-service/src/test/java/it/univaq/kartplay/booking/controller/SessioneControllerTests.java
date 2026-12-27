@@ -2,6 +2,7 @@ package it.univaq.kartplay.booking.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -109,6 +110,47 @@ class SessioneControllerTests {
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM occupazione_tracciato WHERE tracciato_id = ? AND tipo_occupazione = 'SESSIONE'",
                 Long.class, tracciatoId)).isEqualTo(1L);
+    }
+
+    @Test
+    void gestoreConsultaSessioniFutureConDisponibilita() throws Exception {
+        Long tracciatoId = inserisciTracciato(true);
+        LocalDateTime inizio = LocalDateTime.now(ZoneOffset.UTC).plusHours(2).withNano(0);
+
+        creaSessione(tracciatoId, inizio, 45, 10, GESTORE)
+                .andExpect(status().isCreated());
+
+        Long sessioneId = jdbcTemplate.queryForObject("SELECT sessione_id FROM sessione", Long.class);
+        jdbcTemplate.update("""
+                INSERT INTO prenotazione
+                    (sessione_id, utente_id, stato, data_creazione, data_modifica)
+                VALUES (?, 99, 'CONFERMATA', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
+                       (?, 100, 'ANNULLATA', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+                """, sessioneId, sessioneId);
+
+        assertThat(jdbcTemplate.queryForObject("SELECT @@session.time_zone", String.class))
+                .as("fuso orario della connessione MySQL")
+                .isEqualTo("+00:00");
+        assertThat(jdbcTemplate.queryForObject("""
+                SELECT DATE_FORMAT(o.data_ora_inizio, '%Y-%m-%dT%H:%i:%s')
+                FROM sessione s
+                JOIN occupazione_tracciato o ON o.occupazione_id = s.occupazione_id
+                """, String.class)).isEqualTo(inizio.toString());
+
+        mockMvc.perform(get(SESSIONI).header(HttpHeaders.AUTHORIZATION, GESTORE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].tracciatoId").value(tracciatoId))
+                .andExpect(jsonPath("$[0].nomeTracciato").value("Circuito"))
+                .andExpect(jsonPath("$[0].dataOraInizio").value(inizio.toString()))
+                .andExpect(jsonPath("$[0].capienza").value(10))
+                .andExpect(jsonPath("$[0].postiOccupati").value(1))
+                .andExpect(jsonPath("$[0].postiDisponibili").value(9))
+                .andExpect(jsonPath("$[0].prenotabile").value(true));
+
+        mockMvc.perform(get(SESSIONI).header(HttpHeaders.AUTHORIZATION, CLIENTE))
+                .andExpect(status().isOk());
+        mockMvc.perform(get(SESSIONI))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

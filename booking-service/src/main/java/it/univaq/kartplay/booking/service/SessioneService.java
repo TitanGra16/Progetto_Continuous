@@ -4,6 +4,7 @@ import it.univaq.kartplay.booking.datamodel.OccupazioneTracciato;
 import it.univaq.kartplay.booking.datamodel.OccupazioneTracciato.TipoOccupazione;
 import it.univaq.kartplay.booking.datamodel.Sessione;
 import it.univaq.kartplay.booking.datamodel.Tracciato;
+import it.univaq.kartplay.booking.dto.SessioneElencoResponse;
 import it.univaq.kartplay.booking.dto.SessioneRequest;
 import it.univaq.kartplay.booking.dto.SessioneResponse;
 import it.univaq.kartplay.booking.exception.TracciatoNonAttivoException;
@@ -14,26 +15,70 @@ import it.univaq.kartplay.booking.repository.TracciatoRepository;
 import it.univaq.kartplay.booking.validation.SessioneValidator;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Gestisce le regole applicative e la creazione delle sessioni del Booking Service. */
+/** Gestisce la consultazione e le regole applicative delle sessioni del Booking Service. */
 @Service
 public class SessioneService {
 
     private final SessioneRepository sessioneRepository;
     private final TracciatoRepository tracciatoRepository;
     private final OccupazioneTracciatoRepository occupazioneRepository;
+    private final JdbcTemplate jdbcTemplate;
 
     public SessioneService(
             SessioneRepository sessioneRepository,
             TracciatoRepository tracciatoRepository,
-            OccupazioneTracciatoRepository occupazioneRepository) {
+            OccupazioneTracciatoRepository occupazioneRepository,
+            JdbcTemplate jdbcTemplate) {
         this.sessioneRepository = sessioneRepository;
         this.tracciatoRepository = tracciatoRepository;
         this.occupazioneRepository = occupazioneRepository;
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    /** Restituisce le sessioni future con capienza e disponibilità aggiornate. */
+    @Transactional(readOnly = true)
+    public List<SessioneElencoResponse> elencoFuture() {
+        return jdbcTemplate.query("""
+                SELECT s.sessione_id AS sessione_id,
+                       o.tracciato_id AS tracciato_id,
+                       t.nome AS nome_tracciato,
+                       o.data_ora_inizio AS data_ora_inizio,
+                       o.data_ora_fine AS data_ora_fine,
+                       o.capienza_richiesta AS capienza,
+                       COUNT(p.prenotazione_id) AS posti_occupati,
+                       o.capienza_richiesta - COUNT(p.prenotazione_id) AS posti_disponibili,
+                       CASE WHEN COUNT(p.prenotazione_id) < o.capienza_richiesta
+                            THEN TRUE ELSE FALSE END AS prenotabile
+                FROM sessione s
+                JOIN occupazione_tracciato o ON o.occupazione_id = s.occupazione_id
+                JOIN tracciato t ON t.tracciato_id = o.tracciato_id
+                LEFT JOIN prenotazione p
+                       ON p.sessione_id = s.sessione_id
+                      AND p.stato = 'CONFERMATA'
+                WHERE o.tipo_occupazione = 'SESSIONE'
+                  AND o.data_ora_inizio > ?
+                GROUP BY s.sessione_id, o.tracciato_id, t.nome,
+                         o.data_ora_inizio, o.data_ora_fine, o.capienza_richiesta
+                ORDER BY o.data_ora_inizio ASC
+                """,
+                (risultato, indice) -> new SessioneElencoResponse(
+                        risultato.getLong("sessione_id"),
+                        risultato.getLong("tracciato_id"),
+                        risultato.getString("nome_tracciato"),
+                        LocalDateTime.parse(risultato.getString("data_ora_inizio").replace(' ', 'T')),
+                        LocalDateTime.parse(risultato.getString("data_ora_fine").replace(' ', 'T')),
+                        risultato.getInt("capienza"),
+                        risultato.getLong("posti_occupati"),
+                        risultato.getLong("posti_disponibili"),
+                        risultato.getBoolean("prenotabile")),
+                LocalDateTime.now(ZoneOffset.UTC));
     }
 
     /**

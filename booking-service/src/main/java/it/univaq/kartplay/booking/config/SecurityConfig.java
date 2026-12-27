@@ -48,6 +48,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/tracciati").hasRole("GESTORE")
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/tracciati/*").hasRole("GESTORE")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/tracciati/*").hasRole("GESTORE")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/sessioni").hasAnyRole("CLIENTE", "GESTORE")
                         .requestMatchers(HttpMethod.POST, "/api/v1/sessioni").hasRole("GESTORE")
                         // È esposto solo /actuator/health, gli altri percorsi rispondono 404.
                         .requestMatchers(HttpMethod.GET, "/actuator/**").permitAll()

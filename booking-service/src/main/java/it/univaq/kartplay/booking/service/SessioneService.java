@@ -16,6 +16,7 @@ import it.univaq.kartplay.booking.validation.SessioneValidator;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -43,10 +44,26 @@ public class SessioneService {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    /** Restituisce le sessioni future con capienza e disponibilità aggiornate. */
+    /**
+     * Restituisce le sessioni future con capienza e disponibilità aggiornate,
+     * applicando gli eventuali filtri facoltativi per tracciato e intervallo UTC.
+     *
+     * @param tracciatoId filtro facoltativo sull'identificativo del tracciato
+     * @param da filtro facoltativo: inizio minimo della sessione (inclusivo, UTC)
+     * @param a filtro facoltativo: inizio massimo della sessione (inclusivo, UTC)
+     * @return elenco ordinato cronologicamente delle sessioni future corrispondenti
+     * @throws IllegalArgumentException se {@code tracciatoId} non è positivo o {@code a} precede {@code da}
+     */
     @Transactional(readOnly = true)
-    public List<SessioneElencoResponse> elencoFuture() {
-        return jdbcTemplate.query("""
+    public List<SessioneElencoResponse> elencoFuture(Long tracciatoId, Instant da, Instant a) {
+        if (tracciatoId != null && tracciatoId <= 0) {
+            throw new IllegalArgumentException("L'identificativo del tracciato deve essere un numero positivo.");
+        }
+        if (da != null && a != null && a.isBefore(da)) {
+            throw new IllegalArgumentException("La data di fine intervallo non può precedere la data di inizio.");
+        }
+
+        StringBuilder sql = new StringBuilder("""
                 SELECT s.sessione_id AS sessione_id,
                        o.tracciato_id AS tracciato_id,
                        t.nome AS nome_tracciato,
@@ -65,10 +82,33 @@ public class SessioneService {
                       AND p.stato = 'CONFERMATA'
                 WHERE o.tipo_occupazione = 'SESSIONE'
                   AND o.data_ora_inizio > ?
+                """);
+
+        List<Object> parametri = new ArrayList<>();
+        parametri.add(LocalDateTime.now(ZoneOffset.UTC));
+
+        if (tracciatoId != null) {
+            sql.append(" AND o.tracciato_id = ?");
+            parametri.add(tracciatoId);
+        }
+        if (da != null) {
+            sql.append(" AND o.data_ora_inizio >= ?");
+            parametri.add(LocalDateTime.ofInstant(da, ZoneOffset.UTC));
+        }
+        if (a != null) {
+            sql.append(" AND o.data_ora_inizio <= ?");
+            parametri.add(LocalDateTime.ofInstant(a, ZoneOffset.UTC));
+        }
+
+        sql.append("""
+                
                 GROUP BY s.sessione_id, o.tracciato_id, t.nome,
                          o.data_ora_inizio, o.data_ora_fine, o.capienza_richiesta
                 ORDER BY o.data_ora_inizio ASC
-                """,
+                """);
+
+        return jdbcTemplate.query(
+                sql.toString(),
                 (risultato, indice) -> new SessioneElencoResponse(
                         risultato.getLong("sessione_id"),
                         risultato.getLong("tracciato_id"),
@@ -81,7 +121,7 @@ public class SessioneService {
                         risultato.getLong("posti_occupati"),
                         risultato.getLong("posti_disponibili"),
                         risultato.getBoolean("prenotabile")),
-                LocalDateTime.now(ZoneOffset.UTC));
+                parametri.toArray());
     }
 
     /**

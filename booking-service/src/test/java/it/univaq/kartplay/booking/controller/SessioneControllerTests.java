@@ -159,6 +159,48 @@ class SessioneControllerTests {
     }
 
     @Test
+    void filtraSessioniFuturePerTracciatoEIntervallo() throws Exception {
+        Long tracciato1 = inserisciTracciato(true);
+        Long tracciato2 = inserisciTracciato(true);
+        LocalDateTime tra2Ore = LocalDateTime.now(ZoneOffset.UTC).plusHours(2).withNano(0);
+        LocalDateTime tra6Ore = LocalDateTime.now(ZoneOffset.UTC).plusHours(6).withNano(0);
+
+        creaSessione(tracciato1, tra2Ore, 30, 8, GESTORE).andExpect(status().isCreated());
+        creaSessione(tracciato2, tra6Ore, 30, 8, GESTORE).andExpect(status().isCreated());
+
+        // Filtro per tracciato
+        mockMvc.perform(get(SESSIONI)
+                        .param("tracciatoId", String.valueOf(tracciato1))
+                        .header(HttpHeaders.AUTHORIZATION, CLIENTE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].tracciatoId").value(tracciato1));
+
+        // Filtro per intervallo temporale
+        mockMvc.perform(get(SESSIONI)
+                        .param("da", isoUtc(tra6Ore.minusMinutes(30)))
+                        .param("a", isoUtc(tra6Ore.plusMinutes(30)))
+                        .header(HttpHeaders.AUTHORIZATION, CLIENTE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].tracciatoId").value(tracciato2));
+
+        // Filtri non validi -> 400 RICHIESTA_NON_VALIDA
+        mockMvc.perform(get(SESSIONI)
+                        .param("tracciatoId", "0")
+                        .header(HttpHeaders.AUTHORIZATION, CLIENTE))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codice").value("RICHIESTA_NON_VALIDA"));
+
+        mockMvc.perform(get(SESSIONI)
+                        .param("da", isoUtc(tra6Ore))
+                        .param("a", isoUtc(tra2Ore))
+                        .header(HttpHeaders.AUTHORIZATION, CLIENTE))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codice").value("RICHIESTA_NON_VALIDA"));
+    }
+
+    @Test
     void rifiutaDatiInvalidiECapienzaSuperiore() throws Exception {
         Long tracciatoId = inserisciTracciato(true);
         LocalDateTime inizio = LocalDateTime.now(ZoneOffset.UTC).plusHours(2).withNano(0);

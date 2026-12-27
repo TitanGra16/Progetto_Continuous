@@ -15,7 +15,7 @@ const AUTENTICATI = [RUOLI.CLIENTE, RUOLI.GESTORE];
 export const VOCI_NAVIGAZIONE = Object.freeze([
     { etichetta: "Home", pagina: "index.html", ruoli: TUTTI },
     { etichetta: "Tracciati", pagina: "tracciati.html", ruoli: TUTTI, userStory: "UE-01" },
-    { etichetta: "Sessioni", pagina: null, ruoli: AUTENTICATI, userStory: "UE-07" },
+    { etichetta: "Sessioni", pagina: "sessioni.html", ruoli: AUTENTICATI, userStory: "UE-07" },
     { etichetta: "Le mie prenotazioni", pagina: null, ruoli: [RUOLI.CLIENTE], userStory: "UE-09" },
     { etichetta: "Gare", pagina: null, ruoli: AUTENTICATI, userStory: "UE-13" },
     { etichetta: "Le mie iscrizioni", pagina: null, ruoli: [RUOLI.CLIENTE], userStory: "UE-17" },

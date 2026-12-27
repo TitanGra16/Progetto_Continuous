@@ -76,7 +76,7 @@ class SessioneControllerTests {
             throws Exception {
         String corpo = """
                 {"tracciatoId": %d, "dataOraInizio": "%s", "durataMinuti": %d, "capienza": %d}
-                """.formatted(tracciatoId, inizio, durata, capienza);
+                """.formatted(tracciatoId, inizio.toInstant(ZoneOffset.UTC), durata, capienza);
         MockHttpServletRequestBuilder richiesta = post(SESSIONI)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(corpo);
@@ -84,6 +84,10 @@ class SessioneControllerTests {
             richiesta.header(HttpHeaders.AUTHORIZATION, token);
         }
         return mockMvc.perform(richiesta);
+    }
+
+    private static String isoUtc(LocalDateTime dataOra) {
+        return dataOra.toInstant(ZoneOffset.UTC).toString();
     }
 
     private void inserisciOccupazione(Long tracciatoId, String tipo, LocalDateTime inizio, LocalDateTime fine) {
@@ -100,8 +104,8 @@ class SessioneControllerTests {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.sessioneId").isNumber())
                 .andExpect(jsonPath("$.tracciatoId").value(tracciatoId))
-                .andExpect(jsonPath("$.dataOraInizio").value(inizio.toString()))
-                .andExpect(jsonPath("$.dataOraFine").value(inizio.plusMinutes(45).toString()))
+                .andExpect(jsonPath("$.dataOraInizio").value(isoUtc(inizio)))
+                .andExpect(jsonPath("$.dataOraFine").value(isoUtc(inizio.plusMinutes(45))))
                 .andExpect(jsonPath("$.capienza").value(10));
 
         entityManager.flush();
@@ -141,7 +145,8 @@ class SessioneControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].tracciatoId").value(tracciatoId))
                 .andExpect(jsonPath("$[0].nomeTracciato").value("Circuito"))
-                .andExpect(jsonPath("$[0].dataOraInizio").value(inizio.toString()))
+                .andExpect(jsonPath("$[0].dataOraInizio").value(isoUtc(inizio)))
+                .andExpect(jsonPath("$[0].dataOraFine").value(isoUtc(inizio.plusMinutes(45))))
                 .andExpect(jsonPath("$[0].capienza").value(10))
                 .andExpect(jsonPath("$[0].postiOccupati").value(1))
                 .andExpect(jsonPath("$[0].postiDisponibili").value(9))
@@ -164,6 +169,25 @@ class SessioneControllerTests {
 
         creaSessione(tracciatoId, inizio, 45, 13, GESTORE)
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void rifiutaSessioneConOrarioPassato() throws Exception {
+        Long tracciatoId = inserisciTracciato(true);
+        LocalDateTime inizioPassato = LocalDateTime.now(ZoneOffset.UTC).minusHours(1).withNano(0);
+
+        creaSessione(tracciatoId, inizioPassato, 45, 8, GESTORE)
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void rifiutaSessioneSuTracciatoDisattivato() throws Exception {
+        Long tracciatoId = inserisciTracciato(false);
+        LocalDateTime inizio = LocalDateTime.now(ZoneOffset.UTC).plusHours(2).withNano(0);
+
+        creaSessione(tracciatoId, inizio, 45, 8, GESTORE)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codice").value("TRACCIATO_NON_ATTIVO"));
     }
 
     @Test

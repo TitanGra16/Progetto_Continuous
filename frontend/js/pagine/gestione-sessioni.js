@@ -90,9 +90,9 @@ function sessioneValida(sessione) {
         && typeof sessione.nomeTracciato === "string"
         && sessione.nomeTracciato.length > 0
         && typeof sessione.dataOraInizio === "string"
-        && !Number.isNaN(new Date(`${sessione.dataOraInizio}Z`).getTime())
+        && !Number.isNaN(new Date(sessione.dataOraInizio).getTime())
         && typeof sessione.dataOraFine === "string"
-        && !Number.isNaN(new Date(`${sessione.dataOraFine}Z`).getTime())
+        && !Number.isNaN(new Date(sessione.dataOraFine).getTime())
         && Number.isSafeInteger(sessione.capienza)
         && sessione.capienza > 0
         && Number.isSafeInteger(sessione.postiOccupati)
@@ -103,8 +103,8 @@ function sessioneValida(sessione) {
 }
 
 function creaVoceSessione(sessione) {
-    const inizio = new Date(`${sessione.dataOraInizio}Z`);
-    const fine = new Date(`${sessione.dataOraFine}Z`);
+    const inizio = new Date(sessione.dataOraInizio);
+    const fine = new Date(sessione.dataOraFine);
     const durataMinuti = Math.round((fine.getTime() - inizio.getTime()) / 60000);
     const voce = crea("li", { classe: "gestione-riga" });
     const dati = crea("div", { classe: "gestione-riga__dati" });
@@ -181,7 +181,7 @@ async function inviaSessione(evento) {
     const dati = {
         tracciatoId,
         // datetime-local usa l'ora locale; il backend si aspetta un LocalDateTime UTC.
-        dataOraInizio: dataOra.toISOString().slice(0, 19),
+        dataOraInizio: dataOra.toISOString(),
         durataMinuti,
         capienza,
     };

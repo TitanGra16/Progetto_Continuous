@@ -13,6 +13,7 @@ import it.univaq.kartplay.booking.repository.OccupazioneTracciatoRepository;
 import it.univaq.kartplay.booking.repository.SessioneRepository;
 import it.univaq.kartplay.booking.repository.TracciatoRepository;
 import it.univaq.kartplay.booking.validation.SessioneValidator;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -72,8 +73,10 @@ public class SessioneService {
                         risultato.getLong("sessione_id"),
                         risultato.getLong("tracciato_id"),
                         risultato.getString("nome_tracciato"),
-                        LocalDateTime.parse(risultato.getString("data_ora_inizio").replace(' ', 'T')),
-                        LocalDateTime.parse(risultato.getString("data_ora_fine").replace(' ', 'T')),
+                        LocalDateTime.parse(risultato.getString("data_ora_inizio").replace(' ', 'T'))
+                                .toInstant(ZoneOffset.UTC),
+                        LocalDateTime.parse(risultato.getString("data_ora_fine").replace(' ', 'T'))
+                                .toInstant(ZoneOffset.UTC),
                         risultato.getInt("capienza"),
                         risultato.getLong("posti_occupati"),
                         risultato.getLong("posti_disponibili"),
@@ -103,7 +106,7 @@ public class SessioneService {
         if (!tracciato.isAttivo()) {
             throw new TracciatoNonAttivoException();
         }
-        if (!dati.dataOraInizio().isAfter(LocalDateTime.now(ZoneOffset.UTC))) {
+        if (!dati.dataOraInizio().isAfter(Instant.now())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "L'orario della sessione deve essere futuro.");
         }
         if (dati.capienza() > tracciato.getCapienzaMassima()) {
@@ -111,9 +114,10 @@ public class SessioneService {
                     HttpStatus.CONFLICT, "La capienza della sessione supera quella del tracciato.");
         }
 
-        LocalDateTime dataOraFine = dati.dataOraInizio().plusMinutes(dati.durataMinuti());
+        LocalDateTime dataOraInizio = LocalDateTime.ofInstant(dati.dataOraInizio(), ZoneOffset.UTC);
+        LocalDateTime dataOraFine = dataOraInizio.plusMinutes(dati.durataMinuti());
         if (occupazioneRepository.esisteSovrapposizione(
-                dati.tracciatoId(), dati.dataOraInizio(), dataOraFine)) {
+                dati.tracciatoId(), dataOraInizio, dataOraFine)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "La sessione si sovrappone a un'altra attività sul tracciato.");
         }
@@ -121,7 +125,7 @@ public class SessioneService {
         OccupazioneTracciato occupazione = occupazioneRepository.save(new OccupazioneTracciato(
                 tracciato.getId(),
                 TipoOccupazione.SESSIONE,
-                dati.dataOraInizio(),
+                dataOraInizio,
                 dataOraFine,
                 dati.capienza()));
         Sessione sessione = sessioneRepository.save(new Sessione(occupazione.getOccupazioneId()));

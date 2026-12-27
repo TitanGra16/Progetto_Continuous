@@ -1,10 +1,10 @@
 package it.univaq.kartplay.booking.dto;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public record SessioneRequest(
-    Long tracciatoId,
-    LocalDateTime dataOraInizio,
-    Integer durataMinuti, 
-    Integer capienza
-) {}
+        Long tracciatoId,
+        Instant dataOraInizio,
+        Integer durataMinuti,
+        Integer capienza) {
+}

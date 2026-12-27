@@ -206,6 +206,28 @@ class SessioneControllerTests {
                         .header(HttpHeaders.AUTHORIZATION, CLIENTE))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
+
+        // Una sessione futura piena resta visibile con postiDisponibili = 0 e prenotabile = false
+        Long sessioneTracciato2 = jdbcTemplate.queryForObject("""
+                SELECT s.sessione_id FROM sessione s
+                JOIN occupazione_tracciato o ON o.occupazione_id = s.occupazione_id
+                WHERE o.tracciato_id = ?
+                """, Long.class, tracciato2);
+        for (int u = 1; u <= 8; u++) {
+            jdbcTemplate.update("""
+                    INSERT INTO prenotazione
+                        (sessione_id, utente_id, stato, data_creazione, data_modifica)
+                    VALUES (?, ?, 'CONFERMATA', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+                    """, sessioneTracciato2, 200 + u);
+        }
+        mockMvc.perform(get(SESSIONI)
+                        .param("tracciatoId", String.valueOf(tracciato2))
+                        .header(HttpHeaders.AUTHORIZATION, CLIENTE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].postiOccupati").value(8))
+                .andExpect(jsonPath("$[0].postiDisponibili").value(0))
+                .andExpect(jsonPath("$[0].prenotabile").value(false));
     }
 
     @Test

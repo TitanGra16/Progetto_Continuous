@@ -13,18 +13,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Test HTTP per il recupero interno dei nomi pubblici degli utenti. */
 @SpringBootTest
 @AutoConfigureMockMvc
-@TestPropertySource(properties = {
-    "kartplay.internal.booking-key=chiave-booking-test",
-    "kartplay.internal.race-key=chiave-race-test",
-    "kartplay.gestore.email=",
-    "kartplay.gestore.password="
-})
 class UtentiInternoControllerTests {
 
     @Autowired
@@ -45,8 +38,8 @@ class UtentiInternoControllerTests {
         Utente secondo = utenteRepository.save(
                 new Utente("Luigi", "Verdi", "luigi@example.com", "hash", Ruolo.CLIENTE));
         String corpo = """
-                {"utentiId": [%d, %d]}
-                """.formatted(secondo.getId(), primo.getId());
+                {"utentiId": [%d, %d, %d]}
+                """.formatted(secondo.getId(), primo.getId(), secondo.getId());
 
         for (String chiave : new String[] {"chiave-booking-test", "chiave-race-test"}) {
             mockMvc.perform(post("/api/v1/interno/utenti/nomi-pubblici")
@@ -54,6 +47,7 @@ class UtentiInternoControllerTests {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(corpo))
                     .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(2))
                     .andExpect(jsonPath("$[0].utenteId").value(secondo.getId()))
                     .andExpect(jsonPath("$[0].nome").value("Luigi"))
                     .andExpect(jsonPath("$[0].cognome").value("Verdi"))
@@ -63,7 +57,7 @@ class UtentiInternoControllerTests {
     }
 
     @Test
-    void rifiutaRichiesteConChiaveAssenteONonValida() throws Exception {
+    void rifiutaRichiesteConChiaveAssenteONonValidaEInputErrati() throws Exception {
         String corpo = """
                 {"utentiId": []}
                 """;
@@ -80,5 +74,19 @@ class UtentiInternoControllerTests {
                         .content(corpo))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.codice").value("SERVIZIO_NON_AUTENTICATO"));
+
+        mockMvc.perform(post("/api/v1/interno/utenti/nomi-pubblici")
+                        .header("X-Credenziale-Servizio", "chiave-booking-test")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codice").value("RICHIESTA_NON_VALIDA"));
+
+        mockMvc.perform(post("/api/v1/interno/utenti/nomi-pubblici")
+                        .header("X-Credenziale-Servizio", "chiave-booking-test")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"utentiId\": [1, null]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codice").value("RICHIESTA_NON_VALIDA"));
     }
 }

@@ -69,6 +69,9 @@ public class UtentiInternoController {
         if (richiesta.utentiId().stream().anyMatch(Objects::isNull)) {
             throw new IllegalArgumentException("La lista utentiId non può contenere valori null");
         }
+        if (richiesta.utentiId().isEmpty()) {
+            return List.of();
+        }
 
         Map<Long, UtenteNomeResponse> rispostePerId = new HashMap<>();
         for (Utente utente : utenteRepository.findAllById(richiesta.utentiId())) {
@@ -78,6 +81,7 @@ public class UtentiInternoController {
         }
 
         return richiesta.utentiId().stream()
+                .distinct()
                 .map(rispostePerId::get)
                 .filter(Objects::nonNull)
                 .toList();

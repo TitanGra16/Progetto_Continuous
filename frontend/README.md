@@ -15,9 +15,11 @@ frontend/
   index.html          Home: menu e presentazione, nessuna funzionalità di dominio
   tracciati.html      Catalogo pubblico dei tracciati attivi
   tracciato.html      Dettaglio pubblico di un tracciato
+  sessioni.html       Elenco e disponibilità delle sessioni future (utenti autenticati)
   gestione-tracciati.html  Gestione dei tracciati attivi (solo gestore)
   css/style.css       Stile comune (colori, layout, menu, messaggi, pulsanti, moduli, tabelle)
   css/tracciati.css   Stile del catalogo dei tracciati
+  css/sessioni.css    Stile della pagina delle sessioni future
   css/gestione-tracciati.css  Stile della pagina del gestore
   js/config.js        UNICO punto con gli indirizzi delle API dei microservizi
   js/api.js           Funzione comune `richiesta` per chiamare le API
@@ -128,4 +130,7 @@ La configurazione di Nginx:
 - In `gestione-tracciati.html` il gestore può creare, modificare e disattivare
   i tracciati. L'elenco mostra solo quelli attivi. La disattivazione conserva
   i dati e lo storico. La descrizione è obbligatoria (massimo 1000 caratteri).
+- In `sessioni.html` clienti e gestori possono consultare le sessioni future
+  sui tracciati attivi, filtrare per tracciato e intervallo temporale e vedere
+  posti residui e stato (`Prenotabile` / `Esaurita`).
 - Non sono presenti test automatici del codice JavaScript.

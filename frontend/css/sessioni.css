@@ -1,0 +1,186 @@
+/* Stile della pagina di consultazione delle sessioni future (UE-07). */
+
+.pagina-sessioni main {
+    justify-content: flex-start;
+}
+
+.sessioni-titolo {
+    margin: var(--spazio-2) 0;
+    font-size: clamp(2rem, 5.5vw, 3.5rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.sessioni-introduzione {
+    margin: 0 0 var(--spazio-4);
+    color: var(--ferrari-ink-secondary);
+}
+
+/* Barra filtri */
+.sessioni-filtri {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    gap: var(--spazio-2);
+    align-items: end;
+    margin-bottom: var(--spazio-4);
+    padding: var(--spazio-3);
+    background: var(--ferrari-surface);
+    border: 1px solid var(--ferrari-hairline);
+}
+
+.sessioni-filtri .campo {
+    display: grid;
+    gap: var(--spazio-1);
+}
+
+.sessioni-filtri label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ferrari-ink-muted);
+}
+
+.sessioni-filtri select,
+.sessioni-filtri input {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--ferrari-canvas);
+    color: var(--ferrari-ink-primary);
+    border: 1px solid var(--ferrari-hairline-strong);
+    border-radius: 0;
+    font-family: var(--ferrari-font);
+    font-size: 0.875rem;
+}
+
+.sessioni-filtri__azioni {
+    display: flex;
+    gap: var(--spazio-1);
+}
+
+.sessioni-filtri__azioni .pulsante {
+    width: auto;
+    padding: 11px var(--spazio-2);
+    white-space: nowrap;
+}
+
+/* Griglia sessioni */
+.sessioni-griglia {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--spazio-3);
+}
+
+.sessione-scheda {
+    display: grid;
+    align-content: start;
+    gap: var(--spazio-2);
+    padding: var(--spazio-3);
+    background: var(--ferrari-surface);
+    border: 1px solid var(--ferrari-hairline);
+    border-top: 3px solid var(--ferrari-rosso-corsa);
+}
+
+.sessione-scheda__intestazione {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--spazio-2);
+}
+
+.sessione-scheda__tracciato {
+    margin: 0;
+    font-size: 1.125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.sessione-badge {
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border: 1px solid currentColor;
+}
+
+.sessione-badge--prenotabile {
+    color: var(--ferrari-successo);
+}
+
+.sessione-badge--esaurita {
+    color: var(--ferrari-errore);
+}
+
+.sessione-scheda__dati {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spazio-2);
+    margin: 0;
+    padding-top: var(--spazio-2);
+    border-top: 1px solid var(--ferrari-hairline);
+}
+
+.sessione-scheda__dato dt {
+    color: var(--ferrari-ink-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.sessione-scheda__dato dd {
+    margin: 0.25rem 0 0;
+    font-weight: 500;
+    color: var(--ferrari-ink-primary);
+}
+
+.sessioni-vuoto {
+    padding: var(--spazio-3);
+    background: var(--ferrari-surface);
+    border-left: 3px solid var(--ferrari-giallo-modena);
+    color: var(--ferrari-ink-primary);
+}
+
+.sessioni-errore {
+    display: grid;
+    gap: var(--spazio-2);
+    justify-items: start;
+    padding: var(--spazio-4);
+    background: var(--ferrari-surface);
+    border-left: 3px solid var(--ferrari-errore);
+}
+
+.sessioni-errore[hidden],
+.sessioni-errore__azione[hidden] {
+    display: none;
+}
+
+.sessioni-testo-errore {
+    margin: 0;
+    color: var(--ferrari-ink-secondary);
+}
+
+.sessioni-errore__azione {
+    width: auto;
+    padding: 12px var(--spazio-3);
+}
+
+@media (max-width: 56rem) {
+    .sessioni-filtri {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .sessioni-filtri__azioni {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 32rem) {
+    .sessioni-filtri,
+    .sessione-scheda__dati {
+        grid-template-columns: 1fr;
+    }
+}

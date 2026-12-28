@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sessioni — Kart Play</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="css/sessioni.css">
+    <script type="module" src="js/pagine/sessioni.js"></script>
+</head>
+<body class="pagina-home pagina-sessioni">
+    <a class="salta-al-contenuto" href="#contenuto">Vai al contenuto</a>
+
+    <header class="intestazione">
+        <div class="contenitore intestazione__riga">
+            <a class="logo" href="index.html">Kart Play</a>
+            <nav id="navigazione" aria-label="Navigazione principale"></nav>
+        </div>
+    </header>
+
+    <main id="contenuto" class="contenitore">
+        <noscript>
+            <p class="messaggio messaggio--errore">Per usare Kart Play è necessario abilitare JavaScript.</p>
+        </noscript>
+        <div id="messaggi" class="messaggi" aria-live="polite"></div>
+
+        <section id="sezione-caricamento" role="status">
+            <p class="stato-caricamento">Caricamento delle sessioni…</p>
+        </section>
+
+        <section id="sezione-errore" class="sessioni-errore" role="alert" hidden>
+            <h1 id="titolo-errore" class="sessioni-titolo"></h1>
+            <p id="testo-errore" class="sessioni-testo-errore"></p>
+            <a id="link-accesso" class="pulsante sessioni-errore__azione" href="accesso.html" hidden>Vai all'accesso</a>
+        </section>
+
+        <section id="sezione-sessioni" aria-labelledby="titolo-sessioni" hidden>
+            <p class="etichetta-sezione">Kart Play · Disponibilità in pista</p>
+            <h1 id="titolo-sessioni" class="sessioni-titolo">Sessioni future</h1>
+            <p class="sessioni-introduzione">
+                Consulta le sessioni programmate, filtra per tracciato o intervallo e verifica i posti disponibili.
+            </p>
+
+            <form id="modulo-filtri" class="sessioni-filtri">
+                <div class="campo">
+                    <label for="filtro-tracciato">Tracciato</label>
+                    <select id="filtro-tracciato" name="tracciatoId">
+                        <option value="">Tutti i tracciati</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="filtro-da">Dal</label>
+                    <input id="filtro-da" name="da" type="datetime-local">
+                </div>
+
+                <div class="campo">
+                    <label for="filtro-a">Al</label>
+                    <input id="filtro-a" name="a" type="datetime-local">
+                </div>
+
+                <div class="sessioni-filtri__azioni">
+                    <button id="pulsante-filtra" class="pulsante" type="submit">Filtra</button>
+                    <button id="pulsante-azzera" class="pulsante pulsante--secondario" type="button">Azzera</button>
+                </div>
+            </form>
+
+            <p id="sessioni-vuoto" class="sessioni-vuoto" role="status" hidden>
+                Nessuna sessione futura disponibile con i filtri selezionati.
+            </p>
+            <div id="elenco-sessioni" class="sessioni-griglia"></div>
+        </section>
+    </main>
+
+    <footer class="piede">
+        <div class="contenitore">
+            <p>Kart Play — gruppo MelonMusk, Università degli Studi dell'Aquila</p>
+        </div>
+    </footer>
+</body>
+</html>

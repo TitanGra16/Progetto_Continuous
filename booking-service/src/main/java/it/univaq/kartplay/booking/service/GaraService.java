@@ -6,7 +6,6 @@ import it.univaq.kartplay.booking.datamodel.OccupazioneTracciato.TipoOccupazione
 import it.univaq.kartplay.booking.datamodel.Tracciato;
 import it.univaq.kartplay.booking.dto.GaraRequest;
 import it.univaq.kartplay.booking.dto.GaraResponse;
-import it.univaq.kartplay.booking.dto.SessioneElencoResponse;
 import it.univaq.kartplay.booking.dto.GaraElencoResponse;
 import it.univaq.kartplay.booking.exception.TracciatoNonAttivoException;
 import it.univaq.kartplay.booking.exception.TracciatoNonTrovatoException;

@@ -132,5 +132,6 @@ La configurazione di Nginx:
   i dati e lo storico. La descrizione è obbligatoria (massimo 1000 caratteri).
 - In `sessioni.html` clienti e gestori possono consultare le sessioni future
   sui tracciati attivi, filtrare per tracciato e intervallo temporale e vedere
-  posti residui e stato (`Prenotabile` / `Esaurita`).
+  posti residui e stato (`Prenotabile` / `Esaurita`). I clienti possono prenotare
+  un posto con il pulsante "Prenota" e vedono l'esito nella pagina.
 - Non sono presenti test automatici del codice JavaScript.

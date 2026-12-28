@@ -1,0 +1,28 @@
+#elenco-gare {
+    margin-top: var(--spazio-3);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+}
+
+#elenco-gare .sessione-scheda {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#elenco-gare .sessione-scheda__intestazione {
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+#elenco-gare .sessione-scheda__dati {
+    grid-template-columns: 2fr 1.4fr 1fr;
+}
+
+@media (max-width: 32rem) {
+    #elenco-gare .sessione-scheda__dati {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    #elenco-gare .sessione-scheda__dato:first-child {
+        grid-column: 1 / -1;
+    }
+}

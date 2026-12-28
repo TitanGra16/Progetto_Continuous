@@ -44,6 +44,8 @@ public class SecurityConfig {
                 .addFilterBefore(new AutenticazioneFilter(userServiceClient, gestoreErrori),
                         AnonymousAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
+                        // Il controller interno verifica la credenziale di Race, non la sessione utente.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/interno/gare").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/tracciati", "/api/v1/tracciati/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/tracciati").hasRole("GESTORE")
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/tracciati/*").hasRole("GESTORE")

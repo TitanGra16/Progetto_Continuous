@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gare — Kart Play</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="css/sessioni.css">
+    <link rel="stylesheet" href="css/gare.css">
+    <script type="module" src="js/pagine/gare.js"></script>
+</head>
+<body class="pagina-home pagina-sessioni">
+    <a class="salta-al-contenuto" href="#contenuto">Vai al contenuto</a>
+
+    <header class="intestazione">
+        <div class="contenitore intestazione__riga">
+            <a class="logo" href="index.html">Kart Play</a>
+            <nav id="navigazione" aria-label="Navigazione principale"></nav>
+        </div>
+    </header>
+
+    <main id="contenuto" class="contenitore">
+        <noscript>
+            <p class="messaggio messaggio--errore">Per usare Kart Play è necessario abilitare JavaScript.</p>
+        </noscript>
+        <div id="messaggi" class="messaggi" aria-live="polite"></div>
+
+        <p class="etichetta-sezione">Kart Play · Competizioni</p>
+        <h1 id="titolo" tabindex="-1" class="sessioni-titolo">Gare in programma</h1>
+        <p id="stato" role="status">Caricamento delle gare…</p>
+        <a id="accesso" class="pulsante sessioni-errore__azione" href="accesso.html" hidden>Vai all'accesso</a>
+        <button id="riprova" type="button" class="pulsante sessioni-errore__azione" hidden>Riprova</button>
+        <div id="elenco-gare" class="sessioni-griglia"></div>
+    </main>
+
+    <footer class="piede">
+        <div class="contenitore">
+            <p>Kart Play — gruppo MelonMusk, Università degli Studi dell'Aquila</p>
+        </div>
+    </footer>
+</body>
+</html>

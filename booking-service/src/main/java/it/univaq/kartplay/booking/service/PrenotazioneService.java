@@ -1,0 +1,92 @@
+package it.univaq.kartplay.booking.service;
+
+import it.univaq.kartplay.booking.datamodel.OccupazioneTracciato;
+import it.univaq.kartplay.booking.datamodel.Prenotazione;
+import it.univaq.kartplay.booking.datamodel.Prenotazione.Stato;
+import it.univaq.kartplay.booking.dto.PrenotazioneResponse;
+import it.univaq.kartplay.booking.exception.PrenotazioneRifiutataException;
+import it.univaq.kartplay.booking.exception.SessioneNonTrovataException;
+import it.univaq.kartplay.booking.repository.OccupazioneTracciatoRepository;
+import it.univaq.kartplay.booking.repository.PrenotazioneRepository;
+import it.univaq.kartplay.booking.repository.SessioneRepository;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Regole di prenotazione delle sessioni (UE-08). */
+@Service
+public class PrenotazioneService {
+
+    /** Prenotazione confermata e indicazione se è nuova oppure riattivata. */
+    public record Esito(PrenotazioneResponse prenotazione, boolean nuova) {
+    }
+
+    private final PrenotazioneRepository prenotazioneRepository;
+    private final SessioneRepository sessioneRepository;
+    private final OccupazioneTracciatoRepository occupazioneRepository;
+
+    public PrenotazioneService(
+            PrenotazioneRepository prenotazioneRepository,
+            SessioneRepository sessioneRepository,
+            OccupazioneTracciatoRepository occupazioneRepository) {
+        this.prenotazioneRepository = prenotazioneRepository;
+        this.sessioneRepository = sessioneRepository;
+        this.occupazioneRepository = occupazioneRepository;
+    }
+
+    /**
+     * Prenota un posto per il cliente, riattivando la sua eventuale prenotazione annullata.
+     *
+     * <p>Blocca la sessione, per non superare la capienza, e quelle che si svolgono nello
+     * stesso orario, per non dare allo stesso cliente due sessioni sovrapposte.
+     * Con READ_COMMITTED i controlli successivi al blocco vedono anche le prenotazioni
+     * confermate mentre la richiesta era in attesa.
+     *
+     * @throws IllegalArgumentException se l'identificativo non è positivo
+     * @throws SessioneNonTrovataException se la sessione non esiste
+     * @throws PrenotazioneRifiutataException se la sessione è iniziata, già prenotata,
+     *         sovrapposta a un'altra prenotazione del cliente oppure piena
+     */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Esito prenota(Long sessioneId, Long utenteId) {
+        if (sessioneId <= 0) {
+            throw new IllegalArgumentException("L'identificativo della sessione deve essere un numero positivo.");
+        }
+        OccupazioneTracciato occupazione = sessioneRepository.findById(sessioneId)
+                .flatMap(sessione -> occupazioneRepository.findById(sessione.getOccupazioneId()))
+                .orElseThrow(SessioneNonTrovataException::new);
+        LocalDateTime inizio = occupazione.getDataOraInizio();
+        LocalDateTime fine = occupazione.getDataOraFine();
+
+        // L'elenco comprende anche la sessione richiesta.
+        sessioneRepository.bloccaInOrdine(sessioneRepository.trovaIdNellIntervallo(inizio, fine));
+
+        if (!inizio.isAfter(LocalDateTime.now(ZoneOffset.UTC))) {
+            throw new PrenotazioneRifiutataException(
+                    "ATTIVITA_GIA_INIZIATA", "La sessione è già iniziata e non può più essere prenotata.");
+        }
+        Prenotazione esistente = prenotazioneRepository
+                .findBySessioneIdAndUtenteId(sessioneId, utenteId).orElse(null);
+        if (esistente != null && esistente.getStato() == Stato.CONFERMATA) {
+            throw new PrenotazioneRifiutataException(
+                    "PRENOTAZIONE_ATTIVA_ESISTENTE", "Hai già prenotato questa sessione.");
+        }
+        if (prenotazioneRepository.esisteConfermataNellIntervallo(utenteId, inizio, fine)) {
+            throw new PrenotazioneRifiutataException(
+                    "SOVRAPPOSIZIONE", "Hai già prenotato un'altra sessione in questo orario.");
+        }
+        if (prenotazioneRepository.countBySessioneIdAndStato(sessioneId, Stato.CONFERMATA)
+                >= occupazione.getCapienzaRichiesta()) {
+            throw new PrenotazioneRifiutataException("POSTI_ESAURITI", "Non ci sono posti disponibili.");
+        }
+
+        if (esistente != null) {
+            esistente.riattiva();
+            return new Esito(PrenotazioneResponse.da(esistente), false);
+        }
+        Prenotazione nuova = prenotazioneRepository.save(new Prenotazione(sessioneId, utenteId));
+        return new Esito(PrenotazioneResponse.da(nuova), true);
+    }
+}

@@ -175,7 +175,7 @@ async function inviaGara(evento) {
         || capienza <= 0
         || capienza > tracciato.capienzaMassima
     ) {
-        mostraMessaggio("Controlla i dati: scegli un tracciato e inserisci un nome valido, unorario futuro, una durata e una capienza valide.", "errore");
+        mostraMessaggio("Controlla i dati: scegli un tracciato e inserisci un nome valido, un orario futuro, una durata e una capienza valide.", "errore");
         return;
     }
 

@@ -84,7 +84,7 @@ public class GaraService {
         }
         if (!dati.dataOraInizio().isAfter(Instant.now())) {
             throw new ResponseStatusException(
-                HttpStatus.CONFLICT, "L'orario della sessione deve essere futuro."
+                HttpStatus.CONFLICT, "L'orario della gara deve essere futuro."
             );
         }
         if (dati.capienza() > tracciato.getCapienzaMassima()) {

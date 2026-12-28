@@ -385,7 +385,8 @@ valida rispondono `401`.
 
 | Metodo e percorso | Permesso | Richiesta | Risposta e condizioni |
 | --- | --- | --- | --- |
-| `POST /api/v1/gare` | Gestore | `nome`, `tracciatoId`, `dataOraInizio`, `durataMinuti`, `capienzaMassima` | `201 Created`; restituisce `garaId`, nome, tracciato, intervallo e capienza. Gara e occupazione sono create nella stessa transazione. Tracciato inattivo, orario passato, capienza non valida o sovrapposizione: `409`. |
+| `POST /api/v1/gare` | Gestore | `nome`, `tracciatoId`, `dataOraInizio`, `durataMinuti`, `capienza` | `201 Created`; restituisce `garaId`, nome, tracciato, intervallo e capienza. Gara e occupazione sono create nella stessa transazione. Tracciato inattivo, orario passato, capienza non valida o sovrapposizione: `409`. |
+| `GET /api/v1/gare` | Gestore | — | `200 OK`; elenco di tutte le gare programmate e passate con nome, tracciato, data e ora di inizio, data e ora di fine e capienza. |
 | `GET /api/v1/gare/{garaId}` | Gestore | — | `200 OK`; restituisce `garaId`, nome, tracciato, intervallo e capienza. Gara inesistente: `404`. |
 
 ### Iscrizioni, risultati e classifiche (Race Service)
@@ -452,6 +453,6 @@ Gli errori usano un oggetto JSON uniforme:
 | `401` | `NON_AUTENTICATO`, `SERVIZIO_NON_AUTENTICATO` | Credenziale utente o credenziale tecnica assente, non valida o scaduta. |
 | `403` | `NON_AUTORIZZATO`, `SERVIZIO_NON_AUTORIZZATO` | Utente senza il ruolo richiesto o servizio autenticato senza permesso per l'endpoint. |
 | `404` | `RISORSA_NON_TROVATA`, `GARA_NON_TROVATA` | Risorsa inesistente, gara non trovata o risorsa non appartenente al cliente autenticato. |
-| `409` | `EMAIL_GIA_REGISTRATA`, `POSTI_ESAURITI`, `SOVRAPPOSIZIONE`, `PRENOTAZIONE_ATTIVA_ESISTENTE`, `ISCRIZIONE_ATTIVA_ESISTENTE`, `ISCRIZIONE_NON_CONFERMATA`, `TRACCIATO_NON_ATTIVO`, `TRACCIATO_CON_ATTIVITA_FUTURE`, `ATTIVITA_GIA_INIZIATA`, `GARA_NON_TERMINATA`, `NESSUN_RISULTATO_DA_PUBBLICARE`, `RISULTATI_NON_PUBBLICATI`, `RISULTATI_GIA_PUBBLICATI` | Conflitto con lo stato o con una regola di dominio. |
+| `409` | `CONFLITTO`, `EMAIL_GIA_REGISTRATA`, `POSTI_ESAURITI`, `SOVRAPPOSIZIONE`, `PRENOTAZIONE_ATTIVA_ESISTENTE`, `ISCRIZIONE_ATTIVA_ESISTENTE`, `ISCRIZIONE_NON_CONFERMATA`, `TRACCIATO_NON_ATTIVO`, `TRACCIATO_CON_ATTIVITA_FUTURE`, `ATTIVITA_GIA_INIZIATA`, `GARA_NON_TERMINATA`, `NESSUN_RISULTATO_DA_PUBBLICARE`, `RISULTATI_NON_PUBBLICATI`, `RISULTATI_GIA_PUBBLICATI` | Conflitto con lo stato o con una regola di dominio. |
 | `503` | `SERVIZIO_DIPENDENTE_NON_DISPONIBILE` | Un microservizio necessario non è raggiungibile; la richiesta fallisce senza autorizzare o confermare un'operazione. |
 | `500` | `ERRORE_INTERNO` | Errore inatteso; la risposta non espone stack trace o dati sensibili. |

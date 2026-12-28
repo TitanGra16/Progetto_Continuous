@@ -39,6 +39,7 @@ public class GaraControllerTests {
     
     private static final String GARE = "/api/v1/gare";
     private static final String GESTORE = "Bearer token-gestore";
+    private static final String CLIENTE = "Bearer token-cliente";
 
     @Autowired
     private MockMvc mockMvc;
@@ -62,6 +63,8 @@ public class GaraControllerTests {
     void preparaUtenti() {
         when(userServiceClient.verificaSessione("token-gestore"))
                 .thenReturn(new SessioneUtente(1L, "GESTORE"));
+        when(userServiceClient.verificaSessione("token-cliente"))
+            .thenReturn(new SessioneUtente(2L, "CLIENTE"));
     }
 
     private Long inserisciTracciato(boolean attivo) {
@@ -168,7 +171,8 @@ public class GaraControllerTests {
         .isEqualTo(1L);
 
         creaGara(tracciatoId, nome, inizio.plusMinutes(30), 30, 8, GESTORE)
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codice").value("SOVRAPPOSIZIONE"));
     }
 
     @Test
@@ -182,7 +186,8 @@ public class GaraControllerTests {
                 .andExpect(jsonPath("$.codice").value("RICHIESTA_NON_VALIDA"));
 
         creaGara(tracciatoId, nome, inizio, 45, 13, GESTORE)
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codice").value("CONFLITTO"));
     }
 
     @Test
@@ -204,6 +209,21 @@ public class GaraControllerTests {
 
         creaGara(tracciatoId, nome, inizioPassato, 45, 8, GESTORE)
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void rifiutaCreazioneDaClienteEVisitatore() throws Exception {
+        String nome = "CIV National";
+        Long tracciatoId = inserisciTracciato(true);
+        LocalDateTime inizio = LocalDateTime.now(ZoneOffset.UTC).plusHours(2).withNano(0);
+
+        creaGara(tracciatoId, nome, inizio, 45, 8, CLIENTE)
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codice").value("NON_AUTORIZZATO"));
+
+        creaGara(tracciatoId, nome, inizio, 45, 8, null)
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.codice").value("NON_AUTENTICATO"));
     }
 
 }

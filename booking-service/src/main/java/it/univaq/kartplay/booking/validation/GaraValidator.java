@@ -11,8 +11,12 @@ public class GaraValidator {
         if (dati == null) {
             throw new IllegalArgumentException("I dati della gara sono obbligatori.");
         } 
-        if (dati.nome() == null || dati.nome().isEmpty()) {
+        if (dati.nome() == null || dati.nome().isBlank()) {
             throw new IllegalArgumentException("Il nome della gara è obbligatorio.");
+        }
+
+        if (dati.nome().length() > 150) {
+            throw new IllegalArgumentException("Il nome della gara non può superare i 150 caratteri.");
         }
 
         if (dati.tracciatoId() == null || dati.tracciatoId() <= 0 ||

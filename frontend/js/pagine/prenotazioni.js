@@ -30,18 +30,24 @@ function formattaStato(statoPrenotazione) {
     };
 }
 
+function analizzaData(valore) {
+    if (typeof valore !== "string" || valore.trim().length === 0) {
+        return null;
+    }
+    const data = new Date(valore);
+    return Number.isNaN(data.getTime()) ? null : data;
+}
+
 // Nota: verificare i nomi esatti dei campi JSON (nomeTracciato, dataOraInizio,
 // dataOraFine, stato) quando GET /api/v1/prenotazioni/mie sarà disponibile su Main.
 function creaSchedaPrenotazione(prenotazione) {
-    const inizio = new Date(prenotazione?.dataOraInizio);
-    const fine = new Date(prenotazione?.dataOraFine);
-    const inizioValido = !Number.isNaN(inizio.getTime());
-    const fineValida = !Number.isNaN(fine.getTime());
+    const inizio = analizzaData(prenotazione?.dataOraInizio);
+    const fine = analizzaData(prenotazione?.dataOraFine);
 
-    const dataTesto = inizioValido ? formatoData.format(inizio) : "—";
-    const orarioTesto = inizioValido && fineValida
+    const dataTesto = inizio ? formatoData.format(inizio) : "—";
+    const orarioTesto = inizio && fine
         ? `${formatoOra.format(inizio)} – ${formatoOra.format(fine)}`
-        : inizioValido
+        : inizio
             ? formatoOra.format(inizio)
             : "—";
 
@@ -65,7 +71,6 @@ function creaSchedaPrenotazione(prenotazione) {
     const dati = crea("dl", { classe: "sessione-scheda__dati" });
     dati.append(creaDato("Data", dataTesto));
     dati.append(creaDato("Orario", orarioTesto));
-    dati.append(creaDato("Stato", infoStato.etichetta));
     scheda.append(dati);
 
     return scheda;

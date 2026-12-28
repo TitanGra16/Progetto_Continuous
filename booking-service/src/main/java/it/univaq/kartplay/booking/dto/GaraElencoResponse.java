@@ -9,8 +9,5 @@ public record GaraElencoResponse(
         String nomeTracciato,
         Instant dataOraInizio,
         Instant dataOraFine,
-        int capienza,
-        long postiOccupati,
-        long postiDisponibili,
-        boolean prenotabile) {
+        int capienza) {
 }

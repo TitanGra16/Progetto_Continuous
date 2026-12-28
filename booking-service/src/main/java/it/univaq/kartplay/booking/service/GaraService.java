@@ -16,7 +16,6 @@ import it.univaq.kartplay.booking.validation.GaraValidator;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -46,41 +45,22 @@ public class GaraService {
     @Transactional(readOnly = true)
     public List<GaraElencoResponse> elencoGare() {
 
-        StringBuilder sql = new StringBuilder("""
+        String sql = """
                 SELECT g.gara_id AS gara_id,
                        o.tracciato_id AS tracciato_id,
                        g.nome AS nome,
                        t.nome AS nome_tracciato,
                        o.data_ora_inizio AS data_ora_inizio,
                        o.data_ora_fine AS data_ora_fine,
-                       o.capienza_richiesta AS capienza,
-                       COUNT(p.prenotazione_id) AS posti_occupati,
-                       GREATEST(0, o.capienza_richiesta - COUNT(p.prenotazione_id)) AS posti_disponibili,
-                       CASE WHEN COUNT(p.prenotazione_id) < o.capienza_richiesta
-                            THEN TRUE ELSE FALSE END AS prenotabile
+                       o.capienza_richiesta AS capienza
                 FROM gara g
                 JOIN occupazione_tracciato o ON o.occupazione_id = g.occupazione_id
                 JOIN tracciato t ON t.tracciato_id = o.tracciato_id
-                LEFT JOIN prenotazione p
-                       ON p.gara_id = g.gara_id
-                      AND p.stato = 'CONFERMATA'
-                WHERE o.tipo_occupazione = 'GARA'
-                  AND t.attivo = TRUE
-                """);
-
-        List<Object> parametri = new ArrayList<>();
-        parametri.add(LocalDateTime.now(ZoneOffset.UTC));
-
-
-        sql.append("""
-                
-                GROUP BY g.gara_id, o.tracciato_id, g.nome, t.nome,
-                         o.data_ora_inizio, o.data_ora_fine, o.capienza_richiesta
                 ORDER BY o.data_ora_inizio ASC
-                """);
+                """;
 
         return jdbcTemplate.query(
-                sql.toString(),
+                sql,
                 (risultato, indice) -> new GaraElencoResponse(
                         risultato.getLong("gara_id"),
                         risultato.getLong("tracciato_id"),
@@ -90,11 +70,7 @@ public class GaraService {
                                 .toInstant(ZoneOffset.UTC),
                         LocalDateTime.parse(risultato.getString("data_ora_fine").replace(' ', 'T'))
                                 .toInstant(ZoneOffset.UTC),
-                        risultato.getInt("capienza"),
-                        risultato.getLong("posti_occupati"),
-                        risultato.getLong("posti_disponibili"),
-                        risultato.getBoolean("prenotabile")),
-                parametri.toArray());
+                        risultato.getInt("capienza")));
     }
 
     @Transactional

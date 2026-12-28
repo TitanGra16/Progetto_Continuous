@@ -38,6 +38,18 @@ public class GestoreEccezioni {
         return new ErroreResponse("RISORSA_NON_TROVATA", e.getMessage(), List.of());
     }
 
+    @ExceptionHandler(SessioneNonTrovataException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErroreResponse sessioneNonTrovata(SessioneNonTrovataException e) {
+        return new ErroreResponse("RISORSA_NON_TROVATA", e.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(PrenotazioneRifiutataException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErroreResponse prenotazioneRifiutata(PrenotazioneRifiutataException e) {
+        return new ErroreResponse(e.getCodice(), e.getMessage(), List.of());
+    }
+
     /** Corpo mancante o JSON sbagliato, per esempio un testo al posto di un numero. */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)

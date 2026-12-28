@@ -34,7 +34,15 @@ public class Gara {
     protected Gara() {
     }
 
-    /** Crea la gara. */
+    /** Crea una nuova gara. */
+    public Gara(String nome, Long occupazioneId) {
+        this.nome = nome;
+        this.occupazioneId = occupazioneId;
+        this.dataCreazione = LocalDateTime.now(ZoneOffset.UTC);
+        this.dataModifica = this.dataCreazione;
+    }
+
+    /** Crea una nuova gara con una data di modifica specificata. */
     public Gara(String nome, Long occupazioneId, LocalDateTime dataModifica) {
         this.nome = nome;
         this.occupazioneId = occupazioneId;

@@ -2,9 +2,27 @@
 
 ## Metodo e organizzazione
 
-Abbiamo scelto un approccio **Agile** invece di pianificare tutto in modo sequenziale: la traccia del progetto finale non è ancora formalizzata e vogliamo poter rivedere le priorità e il lavoro in base ai risultati. Organizziamo il flusso con **Kanban**, senza ruoli o cerimonie Scrum.
+Per lo sviluppo di Kart Play abbiamo scelto di seguire un
+approccio Agile, organizzando il lavoro tramite Kanban.
 
-Il Product Backlog è organizzato su Excel per raccogliere user stories con ID, criteri di accettazione, priorità e stime. La traccia e i contenuti del backlog finale non sono ancora formalizzati. Ogni settimana definiamo su Excel gli obiettivi incrementali e scegliamo le user stories da affrontare. Creiamo GitHub Issues per le attività operative; GitHub Projects è la fonte dello stato di ciascuna Issue.
+Abbiamo preferito questo approccio rispetto a uno sequenziale
+perché ci permette di sviluppare e verificare le funzionalità
+un po' alla volta, intervenendo su eventuali problemi senza
+dover aspettare la fine del progetto.
+
+Abbiamo suddiviso il lavoro in quattro settimane, che nel
+progetto chiamiamo sprint. Ogni settimana ha un obiettivo
+e un insieme di attività da completare.
+
+Per organizzare il lavoro utilizziamo:
+
+- Excel per il Product Backlog e la pianificazione settimanale.
+- GitHub Issues per descrivere e assegnare le attività.
+- GitHub Projects per tenere traccia del loro avanzamento.
+- Pull Request per controllare e integrare le modifiche.
+
+Le stime delle user story sono state concordate dal gruppo
+tramite Planning Poker.
 
 ## Board Kanban
 
@@ -22,18 +40,61 @@ L'Auto-add to project aggiunge le Issue aperte di `Progetto_Continuous` che corr
 
 ## Team e pianificazione
 
-Il gruppo è composto da Giuseppe Maglione, Marco Marinanza, Francesco Patricelli e Davide Benignetti. Non sono assegnati ruoli fissi: ci coordiniamo e condividiamo sviluppo, documentazione, test e review.
+Il gruppo MelonMusk è composto da quattro studenti.
 
-Ogni settimana definiamo gli obiettivi e selezioniamo le user stories dal backlog Excel. Per renderle operative, apriamo le Issues necessarie, assegniamo le attività e procediamo con sviluppo e verifica continui. A fine settimana controlliamo i risultati e ripianifichiamo le attività incomplete, aggiornando i dati di pianificazione.
+Non abbiamo assegnato ruoli fissi, ma abbiamo suddiviso
+le attività in base alle disponibilità e alle parti del
+progetto su cui ciascuno ha lavorato maggiormente.
+
+| Componente | Attività principali |
+| --- | --- |
+| Giuseppe Maglione | Backlog, autenticazione, consultazione delle prenotazioni, risultati e documentazione |
+| Marco Marinanza | Architettura, sessioni, gestione delle gare e integrazione tra servizi |
+| Francesco Patricelli | Frontend, Docker Compose e integrazione delle interfacce |
+| Davide Benignetti | Database, migrazioni, pipeline CI e gestione delle prenotazioni |
+
+Tutti i componenti contribuiscono anche ai test, alla
+documentazione e alla revisione del codice degli altri.
+
+### Organizzazione settimanale
+
+All'inizio di ogni settimana controlliamo il backlog,
+definiamo l'obiettivo da raggiungere e ci dividiamo
+le attività.
+
+Durante lo sviluppo ci aggiorniamo tramite il gruppo
+e le discussioni su GitHub, soprattutto quando dobbiamo
+modificare file o funzionalità condivise.
+
+Quando una funzionalità è pronta, apriamo una Pull Request
+e chiediamo a un altro componente di revisionarla.
+
+Alla fine della settimana controlliamo cosa è stato
+completato, quali problemi abbiamo incontrato e cosa
+rimane da fare.
 
 ## Metriche
 
-Registriamo, senza anticipare risultati non verificati:
+Per capire come procede il progetto utilizziamo i dati
+raccolti nel backlog e nelle esecuzioni di GitHub Actions.
 
-- attività pianificate e completate;
-- percentuale di completamento delle attività pianificate, escludendo quelle annullate o Not planned;
-- attività incomplete o bloccate;
-- esiti della CI.
+Per ogni settimana consideriamo:
+
+- Story Point pianificati e completati.
+- Numero di attività pianificate e completate.
+- Attività rimaste incomplete, bloccate o annullate.
+- Percentuale di completamento.
+- Numero di esecuzioni della pipeline ed esiti positivi.
+
+Gli Story Point vengono assegnati alle user story.
+I task tecnici vengono conteggiati tra le attività,
+ma non ricevono una stima in Story Point.
+
+Le attività annullate vengono escluse dal calcolo
+della percentuale di completamento.
+
+I risultati e i problemi riscontrati sono riportati
+nel [resoconto degli sprint](resoconto.md).
 
 ## Integrazione del codice
 

@@ -145,6 +145,19 @@ class PrenotazioneControllerTests {
     }
 
     @Test
+    void rifiutaSessioneSuTracciatoDisattivato() throws Exception {
+        Long sessioneId = inserisciSessione(domani, 5);
+        jdbcTemplate.update("""
+                UPDATE tracciato t
+                JOIN occupazione_tracciato o ON o.tracciato_id = t.tracciato_id
+                JOIN sessione s ON s.occupazione_id = o.occupazione_id
+                SET t.attivo = FALSE
+                WHERE s.sessione_id = ?
+                """, sessioneId);
+        verificaRifiuto(sessioneId, "TRACCIATO_NON_ATTIVO");
+    }
+
+    @Test
     void sessioneGiaPrenotataHaPrecedenzaSuPostiEsauriti() throws Exception {
         Long sessioneId = inserisciSessione(domani, 1);
         inserisciPrenotazione(sessioneId, UTENTE, "CONFERMATA");

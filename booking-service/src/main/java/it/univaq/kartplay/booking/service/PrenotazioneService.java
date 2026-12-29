@@ -3,12 +3,14 @@ package it.univaq.kartplay.booking.service;
 import it.univaq.kartplay.booking.datamodel.OccupazioneTracciato;
 import it.univaq.kartplay.booking.datamodel.Prenotazione;
 import it.univaq.kartplay.booking.datamodel.Prenotazione.Stato;
+import it.univaq.kartplay.booking.datamodel.Tracciato;
 import it.univaq.kartplay.booking.dto.PrenotazioneResponse;
 import it.univaq.kartplay.booking.exception.PrenotazioneRifiutataException;
 import it.univaq.kartplay.booking.exception.SessioneNonTrovataException;
 import it.univaq.kartplay.booking.repository.OccupazioneTracciatoRepository;
 import it.univaq.kartplay.booking.repository.PrenotazioneRepository;
 import it.univaq.kartplay.booking.repository.SessioneRepository;
+import it.univaq.kartplay.booking.repository.TracciatoRepository;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import org.springframework.stereotype.Service;
@@ -26,14 +28,17 @@ public class PrenotazioneService {
     private final PrenotazioneRepository prenotazioneRepository;
     private final SessioneRepository sessioneRepository;
     private final OccupazioneTracciatoRepository occupazioneRepository;
+    private final TracciatoRepository tracciatoRepository;
 
     public PrenotazioneService(
             PrenotazioneRepository prenotazioneRepository,
             SessioneRepository sessioneRepository,
-            OccupazioneTracciatoRepository occupazioneRepository) {
+            OccupazioneTracciatoRepository occupazioneRepository,
+            TracciatoRepository tracciatoRepository) {
         this.prenotazioneRepository = prenotazioneRepository;
         this.sessioneRepository = sessioneRepository;
         this.occupazioneRepository = occupazioneRepository;
+        this.tracciatoRepository = tracciatoRepository;
     }
 
     /**
@@ -46,8 +51,8 @@ public class PrenotazioneService {
      *
      * @throws IllegalArgumentException se l'identificativo non è positivo
      * @throws SessioneNonTrovataException se la sessione non esiste
-     * @throws PrenotazioneRifiutataException se la sessione è iniziata, già prenotata,
-     *         sovrapposta a un'altra prenotazione del cliente oppure piena
+     * @throws PrenotazioneRifiutataException se la sessione è iniziata, su un tracciato
+     *         disattivato, già prenotata, sovrapposta a un'altra prenotazione del cliente oppure piena
      */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Esito prenota(Long sessioneId, Long utenteId) {
@@ -66,6 +71,11 @@ public class PrenotazioneService {
         if (!inizio.isAfter(LocalDateTime.now(ZoneOffset.UTC))) {
             throw new PrenotazioneRifiutataException(
                     "ATTIVITA_GIA_INIZIATA", "La sessione è già iniziata e non può più essere prenotata.");
+        }
+        if (!tracciatoRepository.findById(occupazione.getTracciatoId())
+                .map(Tracciato::isAttivo).orElse(false)) {
+            throw new PrenotazioneRifiutataException(
+                    "TRACCIATO_NON_ATTIVO", "Il tracciato è disattivato e la sessione non può essere prenotata.");
         }
         Prenotazione esistente = prenotazioneRepository
                 .findBySessioneIdAndUtenteId(sessioneId, utenteId).orElse(null);

@@ -231,7 +231,8 @@ public class GaraControllerTests {
         String nome =  "CIV National";
         LocalDateTime inizio = LocalDateTime.now(ZoneOffset.UTC).plusHours(2).withNano(0);
 
-        creaGara(5L, nome, inizio, 50, 10, GESTORE)
+        creaGara(Long.MAX_VALUE, nome, inizio, 50, 10, GESTORE)
+                .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.codice").value("RISORSA_NON_TROVATA"));
     }
 

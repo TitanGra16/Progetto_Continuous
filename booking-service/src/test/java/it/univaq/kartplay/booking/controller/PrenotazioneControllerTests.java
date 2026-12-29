@@ -197,4 +197,45 @@ class PrenotazioneControllerTests {
         mockMvc.perform(post("/api/v1/sessioni/{id}/prenotazioni", sessioneId))
                 .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    void clienteConsultaSoloLePropriePrenotazioniConFiltroStato() throws Exception {
+        Long primaSessione = inserisciSessione(domani, 5);
+        Long secondaSessione = inserisciSessione(domani.plusHours(2), 5);
+        Long pConfermata = inserisciPrenotazione(secondaSessione, UTENTE, "CONFERMATA");
+        Long pAnnullata = inserisciPrenotazione(primaSessione, UTENTE, "ANNULLATA");
+        // Prenotazione di un altro cliente: non deve mai apparire.
+        inserisciPrenotazione(primaSessione, 99, "CONFERMATA");
+
+        mockMvc.perform(get("/api/v1/prenotazioni/mie").header(HttpHeaders.AUTHORIZATION, CLIENTE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].prenotazioneId").value(pConfermata))
+                .andExpect(jsonPath("$[0].sessioneId").value(secondaSessione))
+                .andExpect(jsonPath("$[0].nomeTracciato").value("Circuito"))
+                .andExpect(jsonPath("$[0].stato").value("CONFERMATA"))
+                .andExpect(jsonPath("$[1].prenotazioneId").value(pAnnullata))
+                .andExpect(jsonPath("$[1].stato").value("ANNULLATA"));
+
+        mockMvc.perform(get("/api/v1/prenotazioni/mie")
+                        .param("stato", "CONFERMATA")
+                        .header(HttpHeaders.AUTHORIZATION, CLIENTE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].prenotazioneId").value(pConfermata));
+
+        mockMvc.perform(get("/api/v1/prenotazioni/mie")
+                        .param("stato", "NON_VALIDO")
+                        .header(HttpHeaders.AUTHORIZATION, CLIENTE))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codice").value("RICHIESTA_NON_VALIDA"));
+    }
+
+    @Test
+    void soloIlClientePuoConsultareLePropriePrenotazioni() throws Exception {
+        mockMvc.perform(get("/api/v1/prenotazioni/mie").header(HttpHeaders.AUTHORIZATION, GESTORE))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/prenotazioni/mie"))
+                .andExpect(status().isUnauthorized());
+    }
 }

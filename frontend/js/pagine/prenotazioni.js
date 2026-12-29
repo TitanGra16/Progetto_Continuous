@@ -38,8 +38,6 @@ function analizzaData(valore) {
     return Number.isNaN(data.getTime()) ? null : data;
 }
 
-// Nota: verificare i nomi esatti dei campi JSON (nomeTracciato, dataOraInizio,
-// dataOraFine, stato) quando GET /api/v1/prenotazioni/mie sarà disponibile su Main.
 function creaSchedaPrenotazione(prenotazione) {
     const inizio = analizzaData(prenotazione?.dataOraInizio);
     const fine = analizzaData(prenotazione?.dataOraFine);

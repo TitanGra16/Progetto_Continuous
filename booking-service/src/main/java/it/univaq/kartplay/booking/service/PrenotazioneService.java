@@ -4,6 +4,7 @@ import it.univaq.kartplay.booking.datamodel.OccupazioneTracciato;
 import it.univaq.kartplay.booking.datamodel.Prenotazione;
 import it.univaq.kartplay.booking.datamodel.Prenotazione.Stato;
 import it.univaq.kartplay.booking.datamodel.Tracciato;
+import it.univaq.kartplay.booking.dto.PrenotazioneElencoResponse;
 import it.univaq.kartplay.booking.dto.PrenotazioneResponse;
 import it.univaq.kartplay.booking.exception.PrenotazioneRifiutataException;
 import it.univaq.kartplay.booking.exception.SessioneNonTrovataException;
@@ -13,6 +14,7 @@ import it.univaq.kartplay.booking.repository.SessioneRepository;
 import it.univaq.kartplay.booking.repository.TracciatoRepository;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -98,5 +100,17 @@ public class PrenotazioneService {
         }
         Prenotazione nuova = prenotazioneRepository.save(new Prenotazione(sessioneId, utenteId));
         return new Esito(PrenotazioneResponse.da(nuova), true);
+    }
+
+    /**
+     * Restituisce le prenotazioni del cliente autenticato, eventualmente filtrate per stato (UE-09).
+     *
+     * @param utenteId identificativo del cliente autenticato
+     * @param stato filtro facoltativo sullo stato della prenotazione
+     * @return elenco delle prenotazioni del cliente
+     */
+    @Transactional(readOnly = true)
+    public List<PrenotazioneElencoResponse> consultaPrenotazioni(Long utenteId, Stato stato) {
+        return prenotazioneRepository.trovaPrenotazioniCliente(utenteId, stato);
     }
 }

@@ -48,7 +48,8 @@ public class SecurityConfig {
                                 "/api/v1/autenticazione/registrazione",
                                 "/api/v1/autenticazione/accesso",
                                 "/api/v1/autenticazione/uscita",
-                                "/api/v1/interno/autenticazione/verifica"
+                                "/api/v1/interno/autenticazione/verifica",
+                                "/api/v1/interno/utenti/nomi-pubblici"
                         ).permitAll()
                         // Actuator espone solo /actuator/health (application.properties);
                         // consentire GET /actuator/** permette agli altri percorsi non esposti di restituire 404.

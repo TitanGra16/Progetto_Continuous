@@ -1,5 +1,6 @@
 // Script della pagina "Le mie prenotazioni" (UE-09).
 import { richiesta } from "../api.js";
+import { pulsanteAnnullamento } from "./annullamento.js";
 import { EVENTO_SESSIONE, ruoloCorrente, RUOLI } from "../sessione.js";
 import { crea, inizializzaPagina } from "../ui.js";
 
@@ -70,6 +71,9 @@ function creaSchedaPrenotazione(prenotazione) {
     dati.append(creaDato("Data", dataTesto));
     dati.append(creaDato("Orario", orarioTesto));
     scheda.append(dati);
+    if (prenotazione?.stato === "CONFERMATA" && inizio && inizio.getTime() > Date.now()) {
+        scheda.append(pulsanteAnnullamento(prenotazione.prenotazioneId, caricaPrenotazioni));
+    }
 
     return scheda;
 }
@@ -89,7 +93,7 @@ async function caricaPrenotazioni() {
     if (ruoloCorrente() !== RUOLI.CLIENTE) {
         stato.textContent = "Pagina riservata ai clienti.";
         elenco.replaceChildren();
-        return;
+        return false;
     }
 
     stato.textContent = "Caricamento delle prenotazioni…";
@@ -106,10 +110,12 @@ async function caricaPrenotazioni() {
         }
 
         mostraPrenotazioni(prenotazioni);
+        return true;
 
     } catch (errore) {
         elenco.replaceChildren();
         stato.textContent = errore.message;
+        return false;
     }
 }
 

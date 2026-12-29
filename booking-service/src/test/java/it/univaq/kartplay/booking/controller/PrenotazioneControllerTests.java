@@ -199,7 +199,7 @@ class PrenotazioneControllerTests {
     }
 
     @Test
-    void clienteConsultaSoloLePropriePrenotazioniConFiltroStato() throws Exception {
+    void clienteConsultaSoloLePropriePrenotazioni() throws Exception {
         Long primaSessione = inserisciSessione(domani, 5);
         Long secondaSessione = inserisciSessione(domani.plusHours(2), 5);
         Long pConfermata = inserisciPrenotazione(secondaSessione, UTENTE, "CONFERMATA");
@@ -232,7 +232,14 @@ class PrenotazioneControllerTests {
     }
 
     @Test
-    void soloIlClientePuoConsultareLePropriePrenotazioni() throws Exception {
+    void clienteSenzaPrenotazioniRiceveElencoVuoto() throws Exception {
+        mockMvc.perform(get("/api/v1/prenotazioni/mie").header(HttpHeaders.AUTHORIZATION, CLIENTE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void soloIlClientePuoConsultareLePrenotazioni() throws Exception {
         mockMvc.perform(get("/api/v1/prenotazioni/mie").header(HttpHeaders.AUTHORIZATION, GESTORE))
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/api/v1/prenotazioni/mie"))

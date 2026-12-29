@@ -1,0 +1,35 @@
+package it.univaq.kartplay.race.exception;
+
+import it.univaq.kartplay.race.dto.ErroreResponse;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+@RestControllerAdvice
+public class GestoreEccezioni {
+    @ExceptionHandler(NonAutenticatoException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ErroreResponse accesso() {
+        return new ErroreResponse("NON_AUTENTICATO", "Accedi per continuare.", List.of());
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ErroreResponse permessi() {
+        return new ErroreResponse("NON_AUTORIZZATO", "Accesso non consentito.", List.of());
+    }
+
+    @ExceptionHandler(ServizioNonDisponibileException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public ErroreResponse servizio(ServizioNonDisponibileException errore) {
+        return new ErroreResponse("SERVIZIO_DIPENDENTE_NON_DISPONIBILE", errore.getMessage(), List.of());
+    }
+
+    @ExceptionHandler({MethodArgumentTypeMismatchException.class, IllegalArgumentException.class})
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErroreResponse filtri() {
+        return new ErroreResponse("RICHIESTA_NON_VALIDA", "Controlla i filtri delle gare.", List.of());
+    }
+}

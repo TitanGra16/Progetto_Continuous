@@ -102,6 +102,48 @@ function sessioneValida(sessione) {
         && typeof sessione.prenotabile === "boolean";
 }
 
+async function caricaPrenotazioni(sessioneId, pannello) {
+    pannello.textContent = "Caricamento prenotazioni…";
+
+    try {
+        const dati = await richiesta(
+            "booking",
+            `/sessioni/${sessioneId}/prenotazioni`,
+            { autenticata: true },
+        );
+
+        if (ruoloCorrente() !== RUOLI.GESTORE) {
+            pannello.replaceChildren();
+            return;
+        }
+
+        pannello.replaceChildren();
+
+        pannello.append(crea("p", {
+            testo: `Capienza: ${dati.capienza} · Occupati: ${dati.postiOccupati} · Disponibili: ${dati.postiDisponibili}`,
+        }));
+
+        if (dati.prenotazioni.length === 0) {
+            pannello.append(crea("p", {
+                testo: "Nessuna prenotazione presente.",
+            }));
+            return;
+        }
+
+        const elenco = crea("ul");
+
+        for (const prenotazione of dati.prenotazioni) {
+            elenco.append(crea("li", {
+                testo: `${prenotazione.nome} ${prenotazione.cognome} — ${prenotazione.stato}`,
+            }));
+        }
+
+        pannello.append(elenco);
+    } catch (errore) {
+        pannello.textContent = errore.message;
+    }
+}
+
 function creaVoceSessione(sessione) {
     const inizio = new Date(sessione.dataOraInizio);
     const fine = new Date(sessione.dataOraFine);
@@ -125,6 +167,26 @@ function creaVoceSessione(sessione) {
         classe: "gestione-riga__stato",
         testo: sessione.prenotabile ? "Prenotabile" : "Completa",
     }));
+
+    const dettaglio = crea("details");
+
+    dettaglio.append(crea("summary", {
+        testo: "Visualizza prenotazioni",
+    }));
+
+    const pannello = crea("div", {
+        attributi: { "aria-live": "polite" },
+    });
+
+    dettaglio.append(pannello);
+
+    dettaglio.addEventListener("toggle", () => {
+        if (dettaglio.open) {
+            caricaPrenotazioni(sessione.sessioneId, pannello);
+        }
+    });
+
+    dati.append(dettaglio);
     voce.append(dati);
     return voce;
 }

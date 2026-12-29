@@ -3,6 +3,7 @@ package it.univaq.kartplay.booking.controller;
 import it.univaq.kartplay.booking.datamodel.Prenotazione.Stato;
 import it.univaq.kartplay.booking.dto.PrenotazioneElencoResponse;
 import it.univaq.kartplay.booking.dto.PrenotazioneResponse;
+import it.univaq.kartplay.booking.dto.SessionePrenotazioniResponse;
 import it.univaq.kartplay.booking.service.PrenotazioneService;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -41,5 +42,11 @@ public class PrenotazioneController {
             @AuthenticationPrincipal Long utenteId,
             @RequestParam(required = false) Stato stato) {
         return prenotazioneService.consultaPrenotazioni(utenteId, stato);
+    }
+
+    /** Restituisce prenotazioni, nominativi e posti residui di una sessione per il gestore (UE-11). */
+    @GetMapping("/sessioni/{sessioneId}/prenotazioni")
+    public SessionePrenotazioniResponse monitoraPrenotazioni(@PathVariable Long sessioneId) {
+        return prenotazioneService.monitoraPrenotazioni(sessioneId);
     }
 }

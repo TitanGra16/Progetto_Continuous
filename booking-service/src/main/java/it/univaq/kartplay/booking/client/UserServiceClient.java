@@ -4,6 +4,7 @@ import it.univaq.kartplay.booking.exception.NonAutenticatoException;
 import it.univaq.kartplay.booking.exception.ServizioNonDisponibileException;
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -72,5 +73,36 @@ public class UserServiceClient {
             throw new ServizioNonDisponibileException();
         }
         return sessione;
+    }
+
+    /**
+     * Richiede allo User Service nome e cognome pubblici degli utenti indicati.
+     *
+     * @param utentiId elenco degli identificativi utente da risolvere
+     * @return elenco dei nomi pubblici ricevuti dallo User Service
+     * @throws ServizioNonDisponibileException se lo User Service non risponde o restituisce una risposta non valida
+     */
+    public List<UtenteNome> nomiPubblici(List<Long> utentiId) {
+        if (utentiId.isEmpty()) {
+            return List.of();
+        }
+
+        UtenteNome[] utenti;
+        try {
+            utenti = restClient.post()
+                    .uri("/api/v1/interno/utenti/nomi-pubblici")
+                    .body(Map.of("utentiId", utentiId))
+                    .retrieve()
+                    .body(UtenteNome[].class);
+        } catch (RestClientException e) {
+            log.warn("Recupero dei nomi pubblici non riuscito: {}", e.getMessage());
+            throw new ServizioNonDisponibileException();
+        }
+
+        if (utenti == null) {
+            throw new ServizioNonDisponibileException();
+        }
+
+        return List.of(utenti);
     }
 }

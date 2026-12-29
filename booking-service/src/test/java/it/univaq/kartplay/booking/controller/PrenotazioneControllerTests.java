@@ -10,9 +10,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import it.univaq.kartplay.booking.client.SessioneUtente;
 import it.univaq.kartplay.booking.client.UserServiceClient;
+import it.univaq.kartplay.booking.client.UtenteNome;
+import it.univaq.kartplay.booking.exception.ServizioNonDisponibileException;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -278,5 +281,80 @@ class PrenotazioneControllerTests {
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/api/v1/prenotazioni/mie"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void gestoreMonitoraPrenotazioni() throws Exception {
+        Long sessioneId = inserisciSessione(domani, 5);
+        Long pConfermata = inserisciPrenotazione(sessioneId, 2L, "CONFERMATA");
+        Long pAnnullata = inserisciPrenotazione(sessioneId, 3L, "ANNULLATA");
+
+        when(userServiceClient.nomiPubblici(List.of(2L, 3L)))
+                .thenReturn(List.of(
+                        new UtenteNome(2L, "Mario", "Rossi"),
+                        new UtenteNome(3L, "Luca", "Verdi")
+                ));
+
+        mockMvc.perform(get("/api/v1/sessioni/{id}/prenotazioni", sessioneId)
+                        .header(HttpHeaders.AUTHORIZATION, GESTORE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sessioneId").value(sessioneId))
+                .andExpect(jsonPath("$.capienza").value(5))
+                .andExpect(jsonPath("$.postiOccupati").value(1))
+                .andExpect(jsonPath("$.postiDisponibili").value(4))
+                .andExpect(jsonPath("$.prenotazioni.length()").value(2))
+                .andExpect(jsonPath("$.prenotazioni[0].prenotazioneId").value(pConfermata))
+                .andExpect(jsonPath("$.prenotazioni[0].utenteId").value(2))
+                .andExpect(jsonPath("$.prenotazioni[0].nome").value("Mario"))
+                .andExpect(jsonPath("$.prenotazioni[0].cognome").value("Rossi"))
+                .andExpect(jsonPath("$.prenotazioni[0].stato").value("CONFERMATA"))
+                .andExpect(jsonPath("$.prenotazioni[1].prenotazioneId").value(pAnnullata))
+                .andExpect(jsonPath("$.prenotazioni[1].utenteId").value(3))
+                .andExpect(jsonPath("$.prenotazioni[1].nome").value("Luca"))
+                .andExpect(jsonPath("$.prenotazioni[1].cognome").value("Verdi"))
+                .andExpect(jsonPath("$.prenotazioni[1].stato").value("ANNULLATA"));
+    }
+
+    @Test
+    void gestoreConsultaSessioneSenzaPrenotazioni() throws Exception {
+        Long sessioneId = inserisciSessione(domani, 4);
+
+        mockMvc.perform(get("/api/v1/sessioni/{id}/prenotazioni", sessioneId)
+                        .header(HttpHeaders.AUTHORIZATION, GESTORE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sessioneId").value(sessioneId))
+                .andExpect(jsonPath("$.capienza").value(4))
+                .andExpect(jsonPath("$.postiOccupati").value(0))
+                .andExpect(jsonPath("$.postiDisponibili").value(4))
+                .andExpect(jsonPath("$.prenotazioni.length()").value(0));
+    }
+
+    @Test
+    void clienteNonPuoMonitorarePrenotazioni() throws Exception {
+        Long sessioneId = inserisciSessione(domani, 5);
+
+        mockMvc.perform(get("/api/v1/sessioni/{id}/prenotazioni", sessioneId)
+                        .header(HttpHeaders.AUTHORIZATION, CLIENTE))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/sessioni/{id}/prenotazioni", sessioneId))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void monitoraggioSessioneInesistenteOUserServiceNonDisponibile() throws Exception {
+        mockMvc.perform(get("/api/v1/sessioni/{id}/prenotazioni", 999_999)
+                        .header(HttpHeaders.AUTHORIZATION, GESTORE))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codice").value("RISORSA_NON_TROVATA"));
+
+        Long sessioneId = inserisciSessione(domani, 5);
+        inserisciPrenotazione(sessioneId, 2L, "CONFERMATA");
+        when(userServiceClient.nomiPubblici(List.of(2L)))
+                .thenThrow(new ServizioNonDisponibileException());
+
+        mockMvc.perform(get("/api/v1/sessioni/{id}/prenotazioni", sessioneId)
+                        .header(HttpHeaders.AUTHORIZATION, GESTORE))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.codice").value("SERVIZIO_DIPENDENTE_NON_DISPONIBILE"));
     }
 }

@@ -1,0 +1,81 @@
+.pagina-gestione main {
+    justify-content: flex-start;
+}
+
+.gestione-titolo {
+    margin: var(--spazio-1) 0 var(--spazio-4);
+}
+
+.gestione-griglia {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--spazio-6);
+    align-items: start;
+}
+
+.gestione-griglia[hidden] {
+    display: none;
+}
+
+.gestione-accesso,
+.gestione-scheda {
+    padding: var(--spazio-3);
+    background: var(--ferrari-surface);
+    border: 1px solid var(--ferrari-hairline);
+    border-top: 3px solid var(--ferrari-rosso-corsa);
+}
+
+.gestione-sottotitolo {
+    margin: 0 0 var(--spazio-2);
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.gestione-stato,
+.gestione-nota {
+    margin: 0 0 var(--spazio-2);
+    color: var(--ferrari-ink-secondary);
+}
+
+.gestione-elenco {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gestione-riga {
+    padding: var(--spazio-3) 0;
+    border-top: 1px solid var(--ferrari-hairline-strong);
+}
+
+.gestione-riga__nome {
+    margin: 0;
+    font-size: 1.125rem;
+    overflow-wrap: anywhere;
+}
+
+.gestione-riga__misure,
+.gestione-riga__stato {
+    margin: var(--spazio-1) 0 0;
+    color: var(--ferrari-ink-secondary);
+}
+
+.pagina-gestione .campo input,
+.pagina-gestione .campo select {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--ferrari-canvas);
+    border-color: var(--ferrari-ink-muted);
+    color: var(--ferrari-ink-primary);
+    color-scheme: dark;
+}
+
+.pagina-gestione .campo [aria-invalid="true"] {
+    border-color: var(--ferrari-errore);
+}
+
+@media (max-width: 56rem) {
+    .gestione-griglia {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

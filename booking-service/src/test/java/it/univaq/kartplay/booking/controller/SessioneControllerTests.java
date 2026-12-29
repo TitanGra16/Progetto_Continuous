@@ -287,7 +287,8 @@ class SessioneControllerTests {
         .isEqualTo(1L);
 
         creaSessione(tracciatoId, inizio.plusMinutes(30), 30, 8, GESTORE)
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codice").value("SOVRAPPOSIZIONE"));
     }
 
     @Test

@@ -12,7 +12,7 @@ dei tre microservizi, senza API Gateway né reverse proxy.
 
 ```text
 frontend/
-  index.html          Home: menu e presentazione, nessuna funzionalità di dominio
+  index.html          Home: presentazione, menu e accessi rapidi per ruolo
   tracciati.html      Catalogo pubblico dei tracciati attivi
   tracciato.html      Dettaglio pubblico di un tracciato
   gare.html           Gare future e posti disponibili (cliente e gestore)
@@ -78,8 +78,10 @@ frattempo non viene cancellata. La sessione viene conservata tramite
 delle pagine. Viene rimossa al logout, alla scadenza o quando il backend rifiuta
 il token. Questa soluzione è adottata per il contesto dimostrativo del progetto.
 
-Il ruolo serve esclusivamente a mostrare le voci di menu pertinenti (RNF-10):
-**le autorizzazioni effettive sono sempre verificate dal backend**.
+Nella home, la sezione **Accesso rapido** mostra agli utenti autenticati i collegamenti attivi in base al ruolo (RNF-10).
+Su schermi fino a `40rem` di larghezza, il menu nasconde le voci delle funzionalità in arrivo per lasciare spazio ai collegamenti disponibili.
+
+**Le autorizzazioni effettive sono sempre verificate dal backend**.
 
 ## Provare il frontend in locale
 

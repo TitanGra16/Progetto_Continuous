@@ -249,7 +249,28 @@ a {
     font-size: 0.9rem;
 }
 
+/* Le voci future occupano meno spazio dei collegamenti disponibili. */
+#navigazione .menu {
+    column-gap: 0.875rem;
+}
+
+#navigazione .menu__voce--in-arrivo {
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+}
+
+#navigazione .menu__voce--in-arrivo::after {
+    margin-left: 0.25rem;
+    padding: 0;
+    border: 0;
+    letter-spacing: normal;
+}
+
 @media (max-width: 40rem) {
+    #navigazione li:has(.menu__voce--in-arrivo) {
+        display: none;
+    }
+
     .intestazione__riga {
         flex-direction: column;
         align-items: flex-start;

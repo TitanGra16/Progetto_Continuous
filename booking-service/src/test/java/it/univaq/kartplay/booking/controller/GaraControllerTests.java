@@ -226,4 +226,14 @@ public class GaraControllerTests {
                 .andExpect(jsonPath("$.codice").value("NON_AUTENTICATO"));
     }
 
+    @Test
+    void rifiutaCreazioneConTracciatoInesistente() throws Exception {
+        String nome =  "CIV National";
+        LocalDateTime inizio = LocalDateTime.now(ZoneOffset.UTC).plusHours(2).withNano(0);
+
+        creaGara(Long.MAX_VALUE, nome, inizio, 50, 10, GESTORE)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codice").value("RISORSA_NON_TROVATA"));
+    }
+
 }

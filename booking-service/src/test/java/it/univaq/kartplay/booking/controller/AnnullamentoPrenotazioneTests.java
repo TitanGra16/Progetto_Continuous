@@ -69,12 +69,14 @@ class AnnullamentoPrenotazioneTests {
     @Test
     void rifiutaPrenotazioneAltruiOSessioneIniziata() throws Exception {
         annulla("altro").andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.messaggio").value("Prenotazione non trovata."))
                 .andExpect(jsonPath("$.codice").value("RISORSA_NON_TROVATA"));
         jdbc.update("""
                 UPDATE occupazione_tracciato SET data_ora_inizio = UTC_TIMESTAMP() - INTERVAL 1 MINUTE
                 WHERE occupazione_id = (SELECT occupazione_id FROM sessione WHERE sessione_id = ?)
                 """, sessioneId);
         annulla("cliente").andExpect(status().isConflict())
+                .andExpect(jsonPath("$.messaggio").value("La sessione è già iniziata."))
                 .andExpect(jsonPath("$.codice").value("ATTIVITA_GIA_INIZIATA"));
         assertThat(confermate()).isEqualTo(2);
     }

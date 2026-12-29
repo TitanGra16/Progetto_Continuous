@@ -1,13 +1,13 @@
 package it.univaq.kartplay.booking.service;
 
+import it.univaq.kartplay.booking.exception.PrenotazioneNonTrovataException;
+import it.univaq.kartplay.booking.exception.PrenotazioneRifiutataException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AnnullamentoPrenotazioneService {
-
-    public enum Esito { ANNULLATA, NON_TROVATA, SESSIONE_INIZIATA }
 
     private final JdbcTemplate jdbc;
 
@@ -16,7 +16,7 @@ public class AnnullamentoPrenotazioneService {
     }
 
     @Transactional
-    public Esito annulla(long prenotazioneId, long utenteId) {
+    public void annulla(long prenotazioneId, long utenteId) {
         // Blocchiamo prima la sessione, nello stesso ordine usato per prenotare.
         var sessioni = jdbc.queryForList("""
                 SELECT s.sessione_id FROM sessione s
@@ -26,7 +26,7 @@ public class AnnullamentoPrenotazioneService {
                 ) FOR UPDATE
                 """, Long.class, prenotazioneId, utenteId);
         if (sessioni.isEmpty()) {
-            return Esito.NON_TROVATA;
+            throw new PrenotazioneNonTrovataException();
         }
 
         var stati = jdbc.queryForList("""
@@ -35,10 +35,10 @@ public class AnnullamentoPrenotazioneService {
                 FOR UPDATE
                 """, String.class, prenotazioneId, utenteId, sessioni.getFirst());
         if (stati.isEmpty()) {
-            return Esito.NON_TROVATA;
+            throw new PrenotazioneNonTrovataException();
         }
         if ("ANNULLATA".equals(stati.getFirst())) {
-            return Esito.ANNULLATA;
+            return;
         }
 
         int modifiche = jdbc.update("""
@@ -49,6 +49,9 @@ public class AnnullamentoPrenotazioneService {
                 WHERE p.prenotazione_id = ? AND p.utente_id = ?
                   AND p.stato = 'CONFERMATA' AND o.data_ora_inizio > UTC_TIMESTAMP(6)
                 """, prenotazioneId, utenteId);
-        return modifiche == 1 ? Esito.ANNULLATA : Esito.SESSIONE_INIZIATA;
+        if (modifiche == 0) {
+            throw new PrenotazioneRifiutataException(
+                    "ATTIVITA_GIA_INIZIATA", "La sessione è già iniziata.");
+        }
     }
 }

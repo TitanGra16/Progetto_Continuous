@@ -15,6 +15,7 @@ import it.univaq.kartplay.booking.repository.OccupazioneTracciatoRepository;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -139,7 +140,8 @@ class SessioneControllerTests {
                 SELECT DATE_FORMAT(o.data_ora_inizio, '%Y-%m-%dT%H:%i:%s')
                 FROM sessione s
                 JOIN occupazione_tracciato o ON o.occupazione_id = s.occupazione_id
-                """, String.class)).isEqualTo(inizio.toString());
+                """, String.class)).isEqualTo(
+                inizio.format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")));
 
         mockMvc.perform(get(SESSIONI).header(HttpHeaders.AUTHORIZATION, GESTORE))
                 .andExpect(status().isOk())
@@ -287,7 +289,8 @@ class SessioneControllerTests {
         .isEqualTo(1L);
 
         creaSessione(tracciatoId, inizio.plusMinutes(30), 30, 8, GESTORE)
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codice").value("SOVRAPPOSIZIONE"));
     }
 
     @Test

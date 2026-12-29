@@ -1,0 +1,32 @@
+package it.univaq.kartplay.booking.controller;
+
+import it.univaq.kartplay.booking.dto.PrenotazioneResponse;
+import it.univaq.kartplay.booking.service.PrenotazioneService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/** Endpoint REST delle prenotazioni. I permessi sono in SecurityConfig. */
+@RestController
+@RequestMapping("/api/v1")
+public class PrenotazioneController {
+
+    private final PrenotazioneService prenotazioneService;
+
+    public PrenotazioneController(PrenotazioneService prenotazioneService) {
+        this.prenotazioneService = prenotazioneService;
+    }
+
+    /** Prenota un posto (UE-08, solo cliente): 201 se è nuova, 200 se riattiva quella annullata. */
+    @PostMapping("/sessioni/{sessioneId}/prenotazioni")
+    public ResponseEntity<PrenotazioneResponse> prenota(
+            @PathVariable Long sessioneId, @AuthenticationPrincipal Long utenteId) {
+        PrenotazioneService.Esito esito = prenotazioneService.prenota(sessioneId, utenteId);
+        return ResponseEntity.status(esito.nuova() ? HttpStatus.CREATED : HttpStatus.OK)
+                .body(esito.prenotazione());
+    }
+}

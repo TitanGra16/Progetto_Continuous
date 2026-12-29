@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.server.ResponseStatusException;
 
 /** Converte le eccezioni del Booking Service nel formato uniforme degli errori (docs/api.md). */
 @RestControllerAdvice
@@ -36,6 +37,18 @@ public class GestoreEccezioni {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErroreResponse tracciatoNonTrovato(TracciatoNonTrovatoException e) {
         return new ErroreResponse("RISORSA_NON_TROVATA", e.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(SessioneNonTrovataException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErroreResponse sessioneNonTrovata(SessioneNonTrovataException e) {
+        return new ErroreResponse("RISORSA_NON_TROVATA", e.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(PrenotazioneRifiutataException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErroreResponse prenotazioneRifiutata(PrenotazioneRifiutataException e) {
+        return new ErroreResponse(e.getCodice(), e.getMessage(), List.of());
     }
 
     /** Corpo mancante o JSON sbagliato, per esempio un testo al posto di un numero. */
@@ -75,5 +88,15 @@ public class GestoreEccezioni {
     @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
     public ErroreResponse servizioNonDisponibile(ServizioNonDisponibileException e) {
         return new ErroreResponse("SERVIZIO_DIPENDENTE_NON_DISPONIBILE", e.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErroreResponse conflitto(ResponseStatusException e) {
+        String descrizione = e.getReason();
+        String codice = descrizione != null && descrizione.contains("sovrappone")
+                ? "SOVRAPPOSIZIONE"
+                : "CONFLITTO";
+        return new ErroreResponse(codice, descrizione, List.of());
     }
 }

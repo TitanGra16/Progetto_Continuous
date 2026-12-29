@@ -276,6 +276,11 @@ chiavi esterne.
   verifica i posti confermati e aggiorna la prenotazione solo se resta
   capienza. L'annullamento blocca la stessa riga ma non controlla la
   disponibilità: cambia soltanto lo stato e libera il posto.
+- Un cliente non può avere due prenotazioni confermate in orari sovrapposti,
+  anche su tracciati diversi; due sessioni consecutive sono ammesse. Per questo
+  la prenotazione blocca, in ordine di `sessione_id`, anche le altre sessioni che
+  si svolgono nello stesso intervallo. La transazione usa `READ COMMITTED`, così
+  i controlli dopo il blocco vedono le prenotazioni appena confermate.
 - Per una nuova iscrizione o la riattivazione di una riga annullata, Race
   recupera prima i dati aggiornati della gara da Booking; nella stessa
   transazione esegue l'upsert di `gara_riferimento`, la legge con
@@ -376,7 +381,7 @@ valida rispondono `401`.
 | --- | --- | --- | --- |
 | `POST /api/v1/sessioni` | Gestore | `tracciatoId`, `dataOraInizio`, `durataMinuti`, `capienza` | `201 Created`; restituisce sessione, intervallo e capienza. Tracciato inattivo, orario passato, capienza non valida o sovrapposizione: `409`. |
 | `GET /api/v1/sessioni` | Cliente, gestore | Filtri facoltativi: `tracciatoId`, `da`, `a` | `200 OK`; sessioni future con tracciato, intervallo, capienza, posti occupati, posti disponibili e indicazione `prenotabile`. |
-| `POST /api/v1/sessioni/{sessioneId}/prenotazioni` | Cliente autenticato | Nessun corpo | `201 Created` per una prenotazione nuova; `200 OK` se riattiva una riga annullata. Restituisce `prenotazioneId`, `sessioneId`, `stato`. Sessione piena, iniziata o non prenotabile, oppure prenotazione già attiva: `409`. |
+| `POST /api/v1/sessioni/{sessioneId}/prenotazioni` | Cliente autenticato | Nessun corpo | `201 Created` per una prenotazione nuova; `200 OK` se riattiva una riga annullata. Restituisce `prenotazioneId`, `sessioneId`, `stato`. Sessione inesistente: `404`. Negli altri casi `409`, controllati in quest'ordine: sessione iniziata (`ATTIVITA_GIA_INIZIATA`), tracciato disattivato (`TRACCIATO_NON_ATTIVO`), già prenotata (`PRENOTAZIONE_ATTIVA_ESISTENTE`), sovrapposta a un'altra prenotazione del cliente (`SOVRAPPOSIZIONE`), piena (`POSTI_ESAURITI`). |
 | `GET /api/v1/prenotazioni/mie` | Cliente autenticato | Facoltativo: `stato` | `200 OK`; solo prenotazioni del cliente, incluse quelle annullate, con tracciato, data, orario e stato. |
 | `DELETE /api/v1/prenotazioni/{prenotazioneId}` | Cliente proprietario | — | Annulla la prenotazione e libera un posto; `204 No Content`. Ripetere la cancellazione non libera altri posti. Prenotazione altrui o inesistente: `404`; sessione già iniziata: `409`. |
 | `GET /api/v1/sessioni/{sessioneId}/prenotazioni` | Gestore | — | `200 OK`; elenco delle prenotazioni con `utenteId`, nome, cognome e stato, posti occupati e posti disponibili. Sessione inesistente: `404`; User Service non disponibile per i nomi: `503`. |
@@ -385,7 +390,8 @@ valida rispondono `401`.
 
 | Metodo e percorso | Permesso | Richiesta | Risposta e condizioni |
 | --- | --- | --- | --- |
-| `POST /api/v1/gare` | Gestore | `nome`, `tracciatoId`, `dataOraInizio`, `durataMinuti`, `capienzaMassima` | `201 Created`; restituisce `garaId`, nome, tracciato, intervallo e capienza. Gara e occupazione sono create nella stessa transazione. Tracciato inattivo, orario passato, capienza non valida o sovrapposizione: `409`. |
+| `POST /api/v1/gare` | Gestore | `nome`, `tracciatoId`, `dataOraInizio`, `durataMinuti`, `capienza` | `201 Created`; restituisce `garaId`, nome, tracciato, intervallo e capienza. Gara e occupazione sono create nella stessa transazione. Tracciato inattivo, orario passato, capienza non valida o sovrapposizione: `409`. |
+| `GET /api/v1/gare` | Gestore | — | `200 OK`; elenco di tutte le gare programmate e passate con nome, tracciato, data e ora di inizio, data e ora di fine e capienza. |
 | `GET /api/v1/gare/{garaId}` | Gestore | — | `200 OK`; restituisce `garaId`, nome, tracciato, intervallo e capienza. Gara inesistente: `404`. |
 
 ### Iscrizioni, risultati e classifiche (Race Service)
@@ -452,6 +458,6 @@ Gli errori usano un oggetto JSON uniforme:
 | `401` | `NON_AUTENTICATO`, `SERVIZIO_NON_AUTENTICATO` | Credenziale utente o credenziale tecnica assente, non valida o scaduta. |
 | `403` | `NON_AUTORIZZATO`, `SERVIZIO_NON_AUTORIZZATO` | Utente senza il ruolo richiesto o servizio autenticato senza permesso per l'endpoint. |
 | `404` | `RISORSA_NON_TROVATA`, `GARA_NON_TROVATA` | Risorsa inesistente, gara non trovata o risorsa non appartenente al cliente autenticato. |
-| `409` | `EMAIL_GIA_REGISTRATA`, `POSTI_ESAURITI`, `SOVRAPPOSIZIONE`, `PRENOTAZIONE_ATTIVA_ESISTENTE`, `ISCRIZIONE_ATTIVA_ESISTENTE`, `ISCRIZIONE_NON_CONFERMATA`, `TRACCIATO_NON_ATTIVO`, `TRACCIATO_CON_ATTIVITA_FUTURE`, `ATTIVITA_GIA_INIZIATA`, `GARA_NON_TERMINATA`, `NESSUN_RISULTATO_DA_PUBBLICARE`, `RISULTATI_NON_PUBBLICATI`, `RISULTATI_GIA_PUBBLICATI` | Conflitto con lo stato o con una regola di dominio. |
+| `409` | `CONFLITTO`, `EMAIL_GIA_REGISTRATA`, `POSTI_ESAURITI`, `SOVRAPPOSIZIONE`, `PRENOTAZIONE_ATTIVA_ESISTENTE`, `ISCRIZIONE_ATTIVA_ESISTENTE`, `ISCRIZIONE_NON_CONFERMATA`, `TRACCIATO_NON_ATTIVO`, `TRACCIATO_CON_ATTIVITA_FUTURE`, `ATTIVITA_GIA_INIZIATA`, `GARA_NON_TERMINATA`, `NESSUN_RISULTATO_DA_PUBBLICARE`, `RISULTATI_NON_PUBBLICATI`, `RISULTATI_GIA_PUBBLICATI` | Conflitto con lo stato o con una regola di dominio. |
 | `503` | `SERVIZIO_DIPENDENTE_NON_DISPONIBILE` | Un microservizio necessario non è raggiungibile; la richiesta fallisce senza autorizzare o confermare un'operazione. |
 | `500` | `ERRORE_INTERNO` | Errore inatteso; la risposta non espone stack trace o dati sensibili. |

@@ -15,10 +15,12 @@ frontend/
   index.html          Home: menu e presentazione, nessuna funzionalità di dominio
   tracciati.html      Catalogo pubblico dei tracciati attivi
   tracciato.html      Dettaglio pubblico di un tracciato
+  gare.html           Gare future e posti disponibili (cliente e gestore)
   sessioni.html       Elenco e disponibilità delle sessioni future (utenti autenticati)
   gestione-tracciati.html  Gestione dei tracciati attivi (solo gestore)
   css/style.css       Stile comune (colori, layout, menu, messaggi, pulsanti, moduli, tabelle)
   css/tracciati.css   Stile del catalogo dei tracciati
+  css/gare.css        Disposizione delle schede delle gare
   css/sessioni.css    Stile della pagina delle sessioni future
   css/gestione-tracciati.css  Stile della pagina del gestore
   js/config.js        UNICO punto con gli indirizzi delle API dei microservizi
@@ -130,7 +132,12 @@ La configurazione di Nginx:
 - In `gestione-tracciati.html` il gestore può creare, modificare e disattivare
   i tracciati. L'elenco mostra solo quelli attivi. La disattivazione conserva
   i dati e lo storico. La descrizione è obbligatoria (massimo 1000 caratteri).
+- In `gare.html` il cliente e il gestore consultano le gare future tramite
+  `GET /api/v1/gare` del Race Service. Le gare esaurite restano visibili.
+  Se non ci sono gare viene mostrato un avviso. Se il servizio non risponde,
+  il pulsante Riprova permette di aggiornare l'elenco.
 - In `sessioni.html` clienti e gestori possono consultare le sessioni future
   sui tracciati attivi, filtrare per tracciato e intervallo temporale e vedere
-  posti residui e stato (`Prenotabile` / `Esaurita`).
+  posti residui e stato (`Prenotabile` / `Esaurita`). I clienti possono prenotare
+  un posto con il pulsante "Prenota" e vedono l'esito nella pagina.
 - Non sono presenti test automatici del codice JavaScript.

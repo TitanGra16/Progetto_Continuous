@@ -140,4 +140,7 @@ La configurazione di Nginx:
   sui tracciati attivi, filtrare per tracciato e intervallo temporale e vedere
   posti residui e stato (`Prenotabile` / `Esaurita`). I clienti possono prenotare
   un posto con il pulsante "Prenota" e vedono l'esito nella pagina.
+- In `prenotazioni.html` il cliente autenticato può consultare
+  le proprie prenotazioni, incluse quelle annullate, visualizzando
+  tracciato, data, orario e stato.
 - Non sono presenti test automatici del codice JavaScript.

@@ -1,0 +1,20 @@
+/* Stili specifici per la pagina "Le mie prenotazioni" (UE-09).
+   Griglie, schede, intestazioni e badge base vengono riutilizzati da sessioni.css. */
+
+.prenotazioni-stato {
+    margin: 0 0 var(--spazio-3);
+    color: var(--ferrari-ink-secondary);
+}
+
+.prenotazioni-stato:empty {
+    display: none;
+}
+
+.prenotazione-scheda--annullata {
+    border-top-color: var(--ferrari-hairline-strong);
+    opacity: 0.78;
+}
+
+.prenotazione-badge--annullata {
+    color: var(--ferrari-ink-muted);
+}

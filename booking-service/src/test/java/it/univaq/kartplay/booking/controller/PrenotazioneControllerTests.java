@@ -1,0 +1,200 @@
+package it.univaq.kartplay.booking.controller;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import it.univaq.kartplay.booking.client.SessioneUtente;
+import it.univaq.kartplay.booking.client.UserServiceClient;
+import jakarta.persistence.EntityManager;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Verifica la prenotazione delle sessioni su MySQL (UE-08). */
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+class PrenotazioneControllerTests {
+
+    private static final long UTENTE = 2L;
+    private static final String CLIENTE = "Bearer token-cliente";
+    private static final String GESTORE = "Bearer token-gestore";
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private EntityManager entityManager;
+
+    @MockitoBean
+    private UserServiceClient userServiceClient;
+
+    private final LocalDateTime domani = LocalDateTime.now(ZoneOffset.UTC).plusDays(1).withNano(0);
+
+    @BeforeEach
+    void preparaUtenti() {
+        when(userServiceClient.verificaSessione("token-cliente"))
+                .thenReturn(new SessioneUtente(UTENTE, "CLIENTE"));
+        when(userServiceClient.verificaSessione("token-gestore"))
+                .thenReturn(new SessioneUtente(1L, "GESTORE"));
+    }
+
+    private Long ultimoId() {
+        return jdbcTemplate.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
+    }
+
+    /** Inserisce una sessione di 30 minuti su un nuovo tracciato. */
+    private Long inserisciSessione(LocalDateTime inizio, int capienza) {
+        jdbcTemplate.update("""
+                INSERT INTO tracciato (nome, descrizione, lunghezza_m, capienza_massima,
+                                       attivo, data_creazione, data_modifica)
+                VALUES ('Circuito', 'Descrizione', 1200, 12, TRUE, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+                """);
+        jdbcTemplate.update("""
+                INSERT INTO occupazione_tracciato (tracciato_id, tipo_occupazione, data_ora_inizio,
+                                                   data_ora_fine, capienza_richiesta)
+                VALUES (?, 'SESSIONE', ?, ?, ?)
+                """, ultimoId(), inizio, inizio.plusMinutes(30), capienza);
+        jdbcTemplate.update(
+                "INSERT INTO sessione (occupazione_id, data_creazione) VALUES (?, UTC_TIMESTAMP(6))", ultimoId());
+        return ultimoId();
+    }
+
+    private Long inserisciPrenotazione(Long sessioneId, long utenteId, String stato) {
+        jdbcTemplate.update("""
+                INSERT INTO prenotazione (sessione_id, utente_id, stato, data_creazione, data_modifica)
+                VALUES (?, ?, ?, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+                """, sessioneId, utenteId, stato);
+        return ultimoId();
+    }
+
+    private ResultActions prenota(Object sessioneId, String token) throws Exception {
+        return mockMvc.perform(post("/api/v1/sessioni/{id}/prenotazioni", sessioneId)
+                .header(HttpHeaders.AUTHORIZATION, token));
+    }
+
+    private void verificaRifiuto(Long sessioneId, String codice) throws Exception {
+        prenota(sessioneId, CLIENTE)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codice").value(codice))
+                .andExpect(jsonPath("$.messaggio").isNotEmpty());
+    }
+
+    @Test
+    void clientePrenotaEIPostiDiminuiscono() throws Exception {
+        Long sessioneId = inserisciSessione(domani, 5);
+
+        prenota(sessioneId, CLIENTE)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.prenotazioneId").isNumber())
+                .andExpect(jsonPath("$.sessioneId").value(sessioneId))
+                .andExpect(jsonPath("$.stato").value("CONFERMATA"));
+
+        mockMvc.perform(get("/api/v1/sessioni").header(HttpHeaders.AUTHORIZATION, CLIENTE))
+                .andExpect(jsonPath("$[0].postiOccupati").value(1))
+                .andExpect(jsonPath("$[0].postiDisponibili").value(4));
+    }
+
+    @Test
+    void riattivaLaPrenotazioneAnnullata() throws Exception {
+        Long sessioneId = inserisciSessione(domani, 1);
+        Long prenotazioneId = inserisciPrenotazione(sessioneId, UTENTE, "ANNULLATA");
+
+        prenota(sessioneId, CLIENTE)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.prenotazioneId").value(prenotazioneId))
+                .andExpect(jsonPath("$.stato").value("CONFERMATA"));
+
+        entityManager.flush();
+        assertThat(jdbcTemplate.queryForList(
+                "SELECT stato FROM prenotazione WHERE sessione_id = ?", String.class, sessioneId))
+                .containsExactly("CONFERMATA");
+    }
+
+    @Test
+    void rifiutaSessionePienaAncheSeLaPrenotazioneEraAnnullata() throws Exception {
+        Long sessioneId = inserisciSessione(domani, 1);
+        inserisciPrenotazione(sessioneId, 99, "CONFERMATA");
+        verificaRifiuto(sessioneId, "POSTI_ESAURITI");
+
+        inserisciPrenotazione(sessioneId, UTENTE, "ANNULLATA");
+        verificaRifiuto(sessioneId, "POSTI_ESAURITI");
+    }
+
+    @Test
+    void rifiutaSessioneGiaIniziata() throws Exception {
+        LocalDateTime pocoFa = LocalDateTime.now(ZoneOffset.UTC).minusMinutes(5);
+        verificaRifiuto(inserisciSessione(pocoFa, 5), "ATTIVITA_GIA_INIZIATA");
+    }
+
+    @Test
+    void rifiutaSessioneSuTracciatoDisattivato() throws Exception {
+        Long sessioneId = inserisciSessione(domani, 5);
+        jdbcTemplate.update("""
+                UPDATE tracciato t
+                JOIN occupazione_tracciato o ON o.tracciato_id = t.tracciato_id
+                JOIN sessione s ON s.occupazione_id = o.occupazione_id
+                SET t.attivo = FALSE
+                WHERE s.sessione_id = ?
+                """, sessioneId);
+        verificaRifiuto(sessioneId, "TRACCIATO_NON_ATTIVO");
+    }
+
+    @Test
+    void sessioneGiaPrenotataHaPrecedenzaSuPostiEsauriti() throws Exception {
+        Long sessioneId = inserisciSessione(domani, 1);
+        inserisciPrenotazione(sessioneId, UTENTE, "CONFERMATA");
+        verificaRifiuto(sessioneId, "PRENOTAZIONE_ATTIVA_ESISTENTE");
+    }
+
+    @Test
+    void rifiutaSessioneSovrappostaSuUnAltroTracciato() throws Exception {
+        Long prenotata = inserisciSessione(domani, 5);
+        Long prenotazioneId = inserisciPrenotazione(prenotata, UTENTE, "CONFERMATA");
+        Long sovrapposta = inserisciSessione(domani.plusMinutes(15), 5);
+        Long consecutiva = inserisciSessione(domani.plusMinutes(30), 5);
+
+        verificaRifiuto(sovrapposta, "SOVRAPPOSIZIONE");
+        prenota(consecutiva, CLIENTE).andExpect(status().isCreated());
+
+        // Annullate entrambe, l'orario torna libero.
+        entityManager.flush();
+        jdbcTemplate.update("UPDATE prenotazione SET stato = 'ANNULLATA' WHERE prenotazione_id >= ?", prenotazioneId);
+        prenota(sovrapposta, CLIENTE).andExpect(status().isCreated());
+    }
+
+    @Test
+    void rifiutaSessioneInesistenteOIdentificativoNonValido() throws Exception {
+        prenota(999_999, CLIENTE)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codice").value("RISORSA_NON_TROVATA"));
+        prenota(0, CLIENTE).andExpect(status().isBadRequest());
+        prenota("abc", CLIENTE).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void soloIlClientePuoPrenotare() throws Exception {
+        Long sessioneId = inserisciSessione(domani, 5);
+
+        prenota(sessioneId, GESTORE).andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/v1/sessioni/{id}/prenotazioni", sessioneId))
+                .andExpect(status().isUnauthorized());
+    }
+}

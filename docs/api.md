@@ -276,6 +276,11 @@ chiavi esterne.
   verifica i posti confermati e aggiorna la prenotazione solo se resta
   capienza. L'annullamento blocca la stessa riga ma non controlla la
   disponibilità: cambia soltanto lo stato e libera il posto.
+- Un cliente non può avere due prenotazioni confermate in orari sovrapposti,
+  anche su tracciati diversi; due sessioni consecutive sono ammesse. Per questo
+  la prenotazione blocca, in ordine di `sessione_id`, anche le altre sessioni che
+  si svolgono nello stesso intervallo. La transazione usa `READ COMMITTED`, così
+  i controlli dopo il blocco vedono le prenotazioni appena confermate.
 - Per una nuova iscrizione o la riattivazione di una riga annullata, Race
   recupera prima i dati aggiornati della gara da Booking; nella stessa
   transazione esegue l'upsert di `gara_riferimento`, la legge con
@@ -376,7 +381,7 @@ valida rispondono `401`.
 | --- | --- | --- | --- |
 | `POST /api/v1/sessioni` | Gestore | `tracciatoId`, `dataOraInizio`, `durataMinuti`, `capienza` | `201 Created`; restituisce sessione, intervallo e capienza. Tracciato inattivo, orario passato, capienza non valida o sovrapposizione: `409`. |
 | `GET /api/v1/sessioni` | Cliente, gestore | Filtri facoltativi: `tracciatoId`, `da`, `a` | `200 OK`; sessioni future con tracciato, intervallo, capienza, posti occupati, posti disponibili e indicazione `prenotabile`. |
-| `POST /api/v1/sessioni/{sessioneId}/prenotazioni` | Cliente autenticato | Nessun corpo | `201 Created` per una prenotazione nuova; `200 OK` se riattiva una riga annullata. Restituisce `prenotazioneId`, `sessioneId`, `stato`. Sessione piena, iniziata o non prenotabile, oppure prenotazione già attiva: `409`. |
+| `POST /api/v1/sessioni/{sessioneId}/prenotazioni` | Cliente autenticato | Nessun corpo | `201 Created` per una prenotazione nuova; `200 OK` se riattiva una riga annullata. Restituisce `prenotazioneId`, `sessioneId`, `stato`. Sessione inesistente: `404`. Negli altri casi `409`, controllati in quest'ordine: sessione iniziata (`ATTIVITA_GIA_INIZIATA`), tracciato disattivato (`TRACCIATO_NON_ATTIVO`), già prenotata (`PRENOTAZIONE_ATTIVA_ESISTENTE`), sovrapposta a un'altra prenotazione del cliente (`SOVRAPPOSIZIONE`), piena (`POSTI_ESAURITI`). |
 | `GET /api/v1/prenotazioni/mie` | Cliente autenticato | Facoltativo: `stato` | `200 OK`; solo prenotazioni del cliente, incluse quelle annullate, con tracciato, data, orario e stato. |
 | `DELETE /api/v1/prenotazioni/{prenotazioneId}` | Cliente proprietario | — | Annulla la prenotazione e libera un posto; `204 No Content`. Ripetere la cancellazione non libera altri posti. Prenotazione altrui o inesistente: `404`; sessione già iniziata: `409`. |
 | `GET /api/v1/sessioni/{sessioneId}/prenotazioni` | Gestore | — | `200 OK`; elenco delle prenotazioni con `utenteId`, nome, cognome e stato, posti occupati e posti disponibili. Sessione inesistente: `404`; User Service non disponibile per i nomi: `503`. |

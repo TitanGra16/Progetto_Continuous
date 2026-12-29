@@ -1,4 +1,4 @@
-// Script della pagina di consultazione delle sessioni future (UE-07).
+// Script della pagina delle sessioni future: consultazione (UE-07) e prenotazione (UE-08).
 import { richiesta } from "../api.js";
 import { EVENTO_SESSIONE, RUOLI, ruoloCorrente } from "../sessione.js";
 import {
@@ -84,7 +84,48 @@ function creaSchedaSessione(sessione) {
     ));
     scheda.append(dati);
 
+    if (sessione.prenotabile && ruoloCorrente() === RUOLI.CLIENTE) {
+        const pulsante = crea("button", {
+            classe: "pulsante",
+            testo: "Prenota",
+            attributi: { type: "button" },
+        });
+        pulsante.addEventListener("click", () => prenota(sessione, pulsante));
+        scheda.append(pulsante);
+    }
+
     return scheda;
+}
+
+async function prenota(sessione, pulsante) {
+    pulisciMessaggi();
+    pulsante.disabled = true;
+    let testo;
+    let tipo;
+    try {
+        await richiesta("booking", `/sessioni/${sessione.sessioneId}/prenotazioni`, {
+            metodo: "POST",
+            autenticata: true,
+        });
+        const inizio = new Date(sessione.dataOraInizio);
+        testo = `Prenotazione confermata: ${sessione.nomeTracciato}, `
+            + `${formatoData.format(inizio)} alle ${formatoOra.format(inizio)}.`;
+        tipo = "successo";
+    } catch (errore) {
+        if (errore.stato === 401) {
+            mostraErrore("Accesso richiesto", errore.message, true);
+            return;
+        }
+        testo = errore.message;
+        tipo = "errore";
+    }
+    // Anche dopo un rifiuto i posti possono essere cambiati: si aggiorna l'elenco.
+    await caricaSessioni();
+    pulsante.disabled = false;
+    if (!sezioneSessioni.hidden) {
+        mostraMessaggio(testo, tipo);
+        document.getElementById("messaggi").scrollIntoView({ block: "center" });
+    }
 }
 
 function mostraSessioni(sessioni) {

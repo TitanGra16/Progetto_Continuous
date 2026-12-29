@@ -242,6 +242,7 @@ Una sessione rappresenta un intervallo di tempo durante il quale i clienti posso
 - Una sessione non può sovrapporsi a una gara sullo stesso tracciato.
 - Ogni cliente può prenotare un solo posto per ciascuna sessione.
 - Non sono consentite prenotazioni attive duplicate per lo stesso cliente e la stessa sessione.
+- Un cliente non può prenotare sessioni con orari sovrapposti, anche su tracciati diversi.
 - La prenotazione viene confermata automaticamente se la sessione non è ancora iniziata e sono disponibili posti.
 - Non è possibile superare la capienza della sessione, anche in presenza di richieste contemporanee.
 - Il cliente può annullare una propria prenotazione soltanto prima dell'inizio della sessione.

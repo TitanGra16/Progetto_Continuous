@@ -1,12 +1,17 @@
 package it.univaq.kartplay.booking.service;
 
+import it.univaq.kartplay.booking.client.UserServiceClient;
+import it.univaq.kartplay.booking.client.UtenteNome;
 import it.univaq.kartplay.booking.datamodel.OccupazioneTracciato;
 import it.univaq.kartplay.booking.datamodel.Prenotazione;
 import it.univaq.kartplay.booking.datamodel.Prenotazione.Stato;
 import it.univaq.kartplay.booking.datamodel.Tracciato;
 import it.univaq.kartplay.booking.dto.PrenotazioneElencoResponse;
 import it.univaq.kartplay.booking.dto.PrenotazioneResponse;
+import it.univaq.kartplay.booking.dto.SessionePrenotazioniResponse;
+import it.univaq.kartplay.booking.dto.SessionePrenotazioniResponse.PrenotazioneCliente;
 import it.univaq.kartplay.booking.exception.PrenotazioneRifiutataException;
+import it.univaq.kartplay.booking.exception.ServizioNonDisponibileException;
 import it.univaq.kartplay.booking.exception.SessioneNonTrovataException;
 import it.univaq.kartplay.booking.repository.OccupazioneTracciatoRepository;
 import it.univaq.kartplay.booking.repository.PrenotazioneRepository;
@@ -14,7 +19,9 @@ import it.univaq.kartplay.booking.repository.SessioneRepository;
 import it.univaq.kartplay.booking.repository.TracciatoRepository;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,16 +38,19 @@ public class PrenotazioneService {
     private final SessioneRepository sessioneRepository;
     private final OccupazioneTracciatoRepository occupazioneRepository;
     private final TracciatoRepository tracciatoRepository;
+    private final UserServiceClient userServiceClient;
 
     public PrenotazioneService(
             PrenotazioneRepository prenotazioneRepository,
             SessioneRepository sessioneRepository,
             OccupazioneTracciatoRepository occupazioneRepository,
-            TracciatoRepository tracciatoRepository) {
+            TracciatoRepository tracciatoRepository,
+            UserServiceClient userServiceClient) {
         this.prenotazioneRepository = prenotazioneRepository;
         this.sessioneRepository = sessioneRepository;
         this.occupazioneRepository = occupazioneRepository;
         this.tracciatoRepository = tracciatoRepository;
+        this.userServiceClient = userServiceClient;
     }
 
     /**
@@ -112,5 +122,66 @@ public class PrenotazioneService {
     @Transactional(readOnly = true)
     public List<PrenotazioneElencoResponse> consultaPrenotazioni(Long utenteId, Stato stato) {
         return prenotazioneRepository.trovaPrenotazioniCliente(utenteId, stato);
+    }
+
+    /**
+     * Restituisce prenotazioni, nominativi dei clienti e posti residui di una sessione (UE-11).
+     *
+     * @param sessioneId identificativo della sessione da monitorare
+     * @return riepilogo con capienza, posti occupati/disponibili ed elenco delle prenotazioni
+     * @throws IllegalArgumentException se l'identificativo della sessione non è positivo
+     * @throws SessioneNonTrovataException se la sessione non esiste
+     * @throws ServizioNonDisponibileException se lo User Service non è raggiungibile o non restituisce un nominativo
+     */
+    @Transactional(readOnly = true)
+    public SessionePrenotazioniResponse monitoraPrenotazioni(Long sessioneId) {
+        if (sessioneId <= 0) {
+            throw new IllegalArgumentException("Identificativo della sessione non valido.");
+        }
+
+        OccupazioneTracciato occupazione = sessioneRepository.findById(sessioneId)
+                .flatMap(sessione -> occupazioneRepository.findById(sessione.getOccupazioneId()))
+                .orElseThrow(SessioneNonTrovataException::new);
+
+        List<Prenotazione> prenotazioni = prenotazioneRepository
+                .findAllBySessioneIdOrderByIdAsc(sessioneId);
+
+        List<Long> utentiId = prenotazioni.stream()
+                .map(Prenotazione::getUtenteId)
+                .distinct()
+                .toList();
+
+        Map<Long, UtenteNome> nomi = new HashMap<>();
+        for (UtenteNome utente : userServiceClient.nomiPubblici(utentiId)) {
+            nomi.put(utente.utenteId(), utente);
+        }
+
+        List<PrenotazioneCliente> elenco = prenotazioni.stream()
+                .map(prenotazione -> {
+                    UtenteNome utente = nomi.get(prenotazione.getUtenteId());
+                    if (utente == null) {
+                        throw new ServizioNonDisponibileException();
+                    }
+                    return new PrenotazioneCliente(
+                            prenotazione.getId(),
+                            prenotazione.getUtenteId(),
+                            utente.nome(),
+                            utente.cognome(),
+                            prenotazione.getStato());
+                })
+                .toList();
+
+        long occupati = prenotazioni.stream()
+                .filter(p -> p.getStato() == Stato.CONFERMATA)
+                .count();
+
+        int capienza = occupazione.getCapienzaRichiesta();
+
+        return new SessionePrenotazioniResponse(
+                sessioneId,
+                capienza,
+                occupati,
+                Math.max(0, capienza - occupati),
+                elenco);
     }
 }

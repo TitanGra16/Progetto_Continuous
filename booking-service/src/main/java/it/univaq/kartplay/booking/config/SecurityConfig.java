@@ -54,6 +54,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/sessioni").hasAnyRole("CLIENTE", "GESTORE")
                         .requestMatchers(HttpMethod.POST, "/api/v1/sessioni").hasRole("GESTORE")
                         .requestMatchers(HttpMethod.POST, "/api/v1/sessioni/*/prenotazioni").hasRole("CLIENTE")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/sessioni/*/prenotazioni").hasRole("GESTORE")
                         .requestMatchers(HttpMethod.GET, "/api/v1/prenotazioni/mie").hasRole("CLIENTE")
                         .requestMatchers(HttpMethod.GET, "/api/v1/gare").hasRole("GESTORE")
                         .requestMatchers(HttpMethod.POST, "/api/v1/gare").hasRole("GESTORE")

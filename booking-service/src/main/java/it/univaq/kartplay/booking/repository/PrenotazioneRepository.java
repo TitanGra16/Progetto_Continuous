@@ -51,4 +51,12 @@ public interface PrenotazioneRepository extends JpaRepository<Prenotazione, Long
     List<PrenotazioneElencoResponse> trovaPrenotazioniCliente(
             @Param("utenteId") Long utenteId,
             @Param("stato") Prenotazione.Stato stato);
+
+    /**
+     * Restituisce tutte le prenotazioni di una sessione, ordinate per identificativo crescente.
+     *
+     * @param sessioneId identificativo della sessione
+     * @return elenco delle prenotazioni della sessione
+     */
+    List<Prenotazione> findAllBySessioneIdOrderByIdAsc(Long sessioneId);
 }

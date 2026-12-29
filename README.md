@@ -13,6 +13,24 @@ Il progetto è **Kart Play**, un'applicazione a microservizi per gestire traccia
 
 Lavoriamo tutti sullo stesso repository, senza branch personali fissi. Usiamo un processo Agile con organizzazione **Kanban**. Il Product Backlog e la pianificazione settimanale sono su Excel; le attività operative sono gestite con GitHub Issues e il loro stato ufficiale è nel [GitHub Project](https://github.com/users/TitanGra16/projects/6/views/1).
 
+## Documentazione
+
+Abbiamo suddiviso la documentazione del progetto
+in più file per rendere più semplice la consultazione.
+
+| Documento | Contenuto |
+| --- | --- |
+| [Progetto](docs/progetto.md) | Descrizione, obiettivi e requisiti |
+| [Processo di sviluppo](docs/processo-sviluppo.md) | Metodo di lavoro e pianificazione |
+| [Workflow del team](docs/team-workflow.md) | Gestione delle attività e delle Pull Request |
+| [Architettura](docs/architecture.md) | Microservizi e scelte tecnologiche |
+| [API](docs/api.md) | Endpoint REST e modello dei dati |
+| [Continuous Integration](docs/ci-cd.md) | Pipeline e test automatici |
+| [DevSecOps](docs/devsecops.md) | Sicurezza e gestione dell'applicazione |
+| [Debito tecnico](docs/debito-tecnico.md) | Problemi individuati e interventi effettuati |
+| [Resoconto](docs/resoconto.md) | Risultati degli sprint e verifiche |
+| [Contributi](CONTRIBUTING.md) | Istruzioni per collaborare al progetto |
+
 ## Flusso di lavoro (in breve)
 
 1. Pianifichiamo la settimana su Excel, scegliendo le user stories dal Product Backlog.

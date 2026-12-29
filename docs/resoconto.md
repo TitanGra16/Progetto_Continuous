@@ -1,6 +1,6 @@
 # Resoconto Sprint 1
 
-## Funzionalita realizzate
+## Funzionalità realizzate
 
 - **Catalogo tracciati:** consultazione dei tracciati attivi e delle relative schede di dettaglio.
 - **Account utenti:** registrazione e autenticazione.
@@ -49,11 +49,18 @@ lo sviluppo.
 
 ## Verifica
 
-Le funzionalità presenti su `Main` sono state verificate tramite la suite di test automatici e di integrazione su MySQL 8.4.13 (`./mvnw -T 3 test`), con esito positivo su tutti i moduli:
+Abbiamo verificato le funzionalità dello Sprint 2 tramite i test automatici eseguiti dalla pipeline GitHub Actions. Nell'esecuzione successiva al merge della PR #76 sono stati superati tutti i 95 test.
 
-- `user-service`: 19 test superati (0 fallimenti, 0 errori).
-- `booking-service`: 65 test superati (0 fallimenti, 0 errori), inclusi i 15 test di concorrenza sulle prenotazioni.
-- `race-service`: 7 test superati (0 fallimenti, 0 errori).
+| Microservizio | Test eseguiti | Fallimenti | Errori |
+| --- | ---: | ---: | ---: |
+| User Service | 19 | 0 | 0 |
+| Booking Service | 69 | 0 | 0 |
+| Race Service | 7 | 0 | 0 |
+| Totale | 95 | 0 | 0 |
+
+Tra i test del Booking Service sono presenti anche 15 esecuzioni dedicate alla concorrenza sulle prenotazioni.
+
+[Risultati della pipeline](https://github.com/TitanGra16/Progetto_Continuous/actions/runs/52596332515)
 
 Il collaudo manuale end-to-end tramite Docker Compose (comprensivo del monitoraggio prenotazioni del gestore, dopo il merge della PR per #30) è ancora da eseguire.
 

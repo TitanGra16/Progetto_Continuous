@@ -7,13 +7,13 @@
 
 ## Cosa fa il file `.github/workflows/ci.yml`
 
-1. Parte su Pull Request verso `Main` e push su `Main`.
+1. La pipeline parte quando apriamo o aggiorniamo una Pull Request verso `Main` e dopo ogni push su `Main`. Possiamo anche avviarla manualmente da GitHub Actions.
 2. Prepara Java 21.
 3. Crea il file `.env` copiando `.env.example`: sono valori fittizi, validi solo per quella esecuzione.
 4. Esegue `./mvnw --batch-mode --no-transfer-progress -T 3 clean verify` dalla radice: compila i tre microservizi e lancia i test. I test avviano un MySQL temporaneo con Testcontainers.
 5. Salva i report dei test come artifact `report-test`, scaricabile dalla pagina dell'esecuzione anche quando un test fallisce.
 6. Costruisce le immagini dei microservizi e del frontend con `docker compose build`, usando lo SHA del commit come tag (nelle Pull Request è quello del merge di prova creato da GitHub). I test non vengono ripetuti qui, perché sono già passati al punto 4.
-7. Avvia MySQL, i servizi e il frontend con `docker compose up --wait`, che aspetta gli health check.
+7. Avvia MySQL, i microservizi e il frontend tramite `docker compose up -d --wait --wait-timeout 180`. La pipeline aspetta che i container siano pronti, con un tempo massimo di attesa di 180 secondi.
 8. Lancia `scripts/smoke-test.sh`: controlla i tre servizi e il frontend e prova una registrazione vera, che passa dall'API al database.
 9. Se qualcosa va in errore, stampa lo stato e i log dei container.
 
@@ -23,7 +23,7 @@ in parallelo, riducendo i tempi di attesa della build.
 Utilizziamo il Maven Wrapper per eseguire la stessa versione
 di Maven sia in locale sia su GitHub Actions.
 
-È tutto in un unico job: i passi sono in ordine e se uno fallisce si salta al salvataggio dei report e alla stampa dei log. Il Compose è lo stesso che usiamo in locale, quindi la CI prova la configurazione vera.
+Abbiamo organizzato la pipeline in un unico job, in modo da eseguire i passaggi in ordine. Se la compilazione o i test falliscono, la costruzione delle immagini Docker non viene eseguita. Il salvataggio dei report viene comunque tentato, anche in caso di errore. Se un passaggio fallisce, la pipeline prova inoltre a mostrare lo stato e i log dei container per aiutarci a individuare il problema. Il Compose è lo stesso che usiamo in locale, quindi la CI prova la configurazione vera.
 
 Per la consegna si usa la stessa variabile dei tag, per esempio `IMAGE_TAG=1.0.0 docker compose build`.
 

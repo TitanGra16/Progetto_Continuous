@@ -39,6 +39,24 @@ Le operazioni riservate al gestore vengono controllate
 anche dal backend, in modo che un cliente non possa
 eseguirle semplicemente modificando una richiesta.
 
+### Gestione delle sessioni
+
+Quando un utente effettua il login, lo User Service genera
+un token che viene utilizzato per le richieste che richiedono
+l'autenticazione.
+
+Il frontend conserva il token in `sessionStorage`, in modo da
+mantenere l'accesso durante la navigazione tra le pagine.
+
+La sessione ha una durata di otto ore e viene invalidata
+quando l'utente effettua il logout.
+
+Abbiamo scelto questa soluzione per mantenere semplice la
+gestione dell'accesso nel progetto. Un limite di questa scelta
+è che il token è accessibile da JavaScript. In un eventuale
+ambiente di produzione valuteremmo una gestione tramite
+cookie `HttpOnly`, insieme alle relative protezioni.
+
 ### Configurazione
 
 Le credenziali utilizzate per configurare i servizi
@@ -58,10 +76,15 @@ e di limitare gli accessi ai rispettivi database.
 
 ### Frontend e container
 
-Per il frontend abbiamo configurato CORS e alcune
-intestazioni di sicurezza tramite Nginx.
+Abbiamo configurato CORS nei microservizi Spring Boot per
+permettere al frontend di effettuare richieste alle API
+dal browser.
 
-I container applicativi utilizzano utenti non root.
+Nginx viene utilizzato per servire le pagine HTML, i file
+CSS e JavaScript e per impostare alcune intestazioni di
+sicurezza.
+
+I container applicativi vengono eseguiti con utenti non root.
 
 La pipeline GitHub Actions ha permessi di lettura
 sul contenuto della repository.

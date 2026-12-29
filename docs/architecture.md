@@ -6,6 +6,11 @@ Kart Play è progettato come applicazione web suddivisa in tre microservizi,
 coerenti con le aree funzionali del progetto e proporzionati agli obiettivi
 del corso. La suddivisione descritta è la base concordata per la Issue #8.
 
+Questo documento descrive l'architettura prevista per l'intero progetto.
+Le funzionalità vengono implementate progressivamente durante le quattro
+settimane di lavoro. Lo stato delle singole attività è disponibile su
+GitHub Projects e nei resoconti degli sprint.
+
 ## Componenti e responsabilità
 
 | Componente | Responsabilità | Dati di cui è proprietario |

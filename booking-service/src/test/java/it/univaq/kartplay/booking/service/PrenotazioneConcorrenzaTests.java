@@ -4,12 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import it.univaq.kartplay.booking.datamodel.OccupazioneTracciato;
 import it.univaq.kartplay.booking.datamodel.OccupazioneTracciato.TipoOccupazione;
-import it.univaq.kartplay.booking.datamodel.Prenotazione.Stato;
 import it.univaq.kartplay.booking.datamodel.Sessione;
 import it.univaq.kartplay.booking.datamodel.Tracciato;
 import it.univaq.kartplay.booking.exception.PrenotazioneRifiutataException;
 import it.univaq.kartplay.booking.repository.OccupazioneTracciatoRepository;
-import it.univaq.kartplay.booking.repository.PrenotazioneRepository;
 import it.univaq.kartplay.booking.repository.SessioneRepository;
 import it.univaq.kartplay.booking.repository.TracciatoRepository;
 import java.time.LocalDateTime;
@@ -27,6 +25,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * Verifica su MySQL le prenotazioni contemporanee della stessa sessione (TA-02.03).
@@ -53,7 +52,7 @@ class PrenotazioneConcorrenzaTests {
     private SessioneRepository sessioneRepository;
 
     @Autowired
-    private PrenotazioneRepository prenotazioneRepository;
+    private JdbcTemplate jdbcTemplate;
 
     private Tracciato tracciato;
     private OccupazioneTracciato occupazione;
@@ -70,7 +69,7 @@ class PrenotazioneConcorrenzaTests {
 
     @AfterEach
     void cancellaDati() {
-        prenotazioneRepository.deleteAll();
+        jdbcTemplate.update("DELETE FROM prenotazione WHERE sessione_id = ?", sessione.getId());
         sessioneRepository.delete(sessione);
         occupazioneRepository.delete(occupazione);
         tracciatoRepository.delete(tracciato);
@@ -123,8 +122,10 @@ class PrenotazioneConcorrenzaTests {
     }
 
     private void verificaPrenotazioniSalvate(int numero) {
-        assertThat(prenotazioneRepository.findAll()).hasSize(numero)
-                .allMatch(prenotazione -> prenotazione.getStato() == Stato.CONFERMATA);
+        assertThat(jdbcTemplate.queryForList(
+                "SELECT stato FROM prenotazione WHERE sessione_id = ?", String.class, sessione.getId()))
+                .hasSize(numero)
+                .containsOnly(CONFERMATA);
     }
 
     @RepeatedTest(RIPETIZIONI)

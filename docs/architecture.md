@@ -136,26 +136,37 @@ coordinamento transazionale tra Booking e Race.
 
 ## Struttura Maven
 
-La repository sarà un progetto Maven multi-modulo con un POM aggregatore alla
-radice (`packaging` `pom`) e tre moduli applicativi indipendenti:
-`user-service`, `booking-service` e `race-service`. Ogni modulo sarà
-un'applicazione Spring Boot eseguibile, con configurazione, dipendenze e test
-propri; il frontend resterà separato dai moduli Java. Le versioni delle
-dipendenze Spring saranno gestite centralmente dal progetto radice. Non ci
-sarà un modulo condiviso per entità di dominio, per evitare che i servizi
-dipendano dai modelli interni gli uni degli altri.
+Il progetto è organizzato tramite Maven multi-modulo.
+
+Nella cartella principale è presente un POM che gestisce
+le configurazioni e le versioni delle dipendenze comuni.
+
+I tre moduli sono:
+
+- user-service
+- booking-service
+- race-service
+
+Ogni modulo contiene una propria applicazione Spring Boot,
+con le relative configurazioni e i propri test.
+
+Abbiamo mantenuto separate le classi di dominio dei servizi
+per evitare che una modifica interna a un microservizio
+richieda modifiche anche agli altri.
+
+Il frontend si trova in una cartella separata dai moduli Java.
 
 ## Versioni, porte e configurazione locale
 
-Per mantenere un ambiente comune, tutti i moduli Java useranno Java 21,
-Spring Boot 4.2.0 e la stessa versione di MySQL 8.4.13 LTS. Java 21 è già
-impostato nel POM e nella CI del repository. La versione Spring Boot sarà
+Per mantenere un ambiente comune, tutti i moduli Java usano Java 21,
+Spring Boot 4.2.0 e la stessa versione di MySQL 8.4.13 LTS. Java 21 è
+impostato nel POM e nella CI del repository. La versione Spring Boot è
 definita una sola volta nel POM radice; le versioni del driver MySQL e di
-Flyway saranno gestite dal suo dependency management per evitare
+Flyway sono gestite dal suo dependency management per evitare
 disallineamenti tra moduli.
 
-In Docker Compose ogni servizio Spring ascolterà sulla porta interna `8080`;
-le porte esposte solo su `localhost` saranno:
+In Docker Compose ogni servizio Spring ascolta sulla porta interna `8080`;
+le porte esposte solo su `localhost` sono:
 
 | Componente | Porta locale | Porta nel container |
 | --- | ---: | ---: |
@@ -169,18 +180,18 @@ Ogni servizio espone tramite Spring Boot Actuator soltanto l'endpoint di
 health `/actuator/health` (stato `UP`/`DOWN`, senza dettagli), usato dal
 `HEALTHCHECK` della rispettiva immagine Docker.
 
-Tra container si useranno i nomi DNS `user-service`, `booking-service`,
+Tra container si usano i nomi DNS `user-service`, `booking-service`,
 `race-service` e `mysql`, con le rispettive porte interne; le chiamate dei
-servizi non useranno `localhost`.
+servizi non usano `localhost`.
 
-Flyway gestirà lo schema con migrazioni SQL versionate, conservate
+Flyway gestisce lo schema con migrazioni SQL versionate, conservate
 separatamente in ciascun modulo in `src/main/resources/db/migration`. Ogni
-servizio applicherà le migrazioni soltanto al proprio database all'avvio.
-L'inizializzazione MySQL creerà i tre database e gli account dedicati; le
-applicazioni useranno ciascuna il proprio account, senza credenziali
+servizio applica le migrazioni soltanto al proprio database all'avvio.
+L'inizializzazione MySQL crea i tre database e gli account dedicati; le
+applicazioni usano ciascuna il proprio account, senza credenziali
 amministrative.
 
-Docker Compose imposterà le proprietà Spring per ogni modulo in questo modo:
+Docker Compose imposta le proprietà Spring per ogni modulo in questo modo:
 
 | Modulo | `SPRING_DATASOURCE_URL` | Username e password |
 | --- | --- | --- |
@@ -188,9 +199,9 @@ Docker Compose imposterà le proprietà Spring per ogni modulo in questo modo:
 | `booking-service` | `jdbc:mysql://mysql:3306/booking_db` | `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD` |
 | `race-service` | `jdbc:mysql://mysql:3306/race_db` | `RACE_DB_USERNAME`, `RACE_DB_PASSWORD` |
 
-Le configurazioni locali saranno fornite tramite `.env`, escluso dal
-controllo versione; `.env.example` conterrà solo nomi e valori segnaposto.
-Il file `.env` conterrà porte e credenziali; Docker Compose assegnerà a ogni
+Le configurazioni locali sono fornite tramite `.env`, escluso dal
+controllo versione; `.env.example` contiene solo nomi e valori segnaposto.
+Il file `.env` contiene porte e credenziali; Docker Compose assegna a ogni
 container i valori `SPRING_DATASOURCE_USERNAME` e
 `SPRING_DATASOURCE_PASSWORD` riferiti al suo database.
 
@@ -203,5 +214,62 @@ container i valori `SPRING_DATASOURCE_USERNAME` e
 | `BOOKING_SERVICE_INTERNAL_KEY`, `RACE_SERVICE_INTERNAL_KEY` | Credenziali tecniche distinte; User Service autorizza Booking e Race, mentre Booking autorizza Race. |
 | `CORS_ALLOWED_ORIGIN` | Origine esatta `http://localhost:8080`, autorizzata dalle tre API. |
 
-`SERVER_PORT` resterà `8080` in tutti i container. Le chiavi e le password
-reali saranno presenti soltanto nel `.env` locale e non nei file versionati.
+`SERVER_PORT` resta `8080` in tutti i container. Le chiavi e le password
+reali sono presenti soltanto nel `.env` locale e non nei file versionati.
+
+## Servizi cloud
+
+Durante il corso abbiamo visto diversi modi per utilizzare
+le risorse e i servizi messi a disposizione dal cloud.
+
+Per il nostro progetto abbiamo considerato tre modelli.
+
+| Modello | Significato | Esempio |
+| --- | --- | --- |
+| IaaS | Infrastructure as a Service | Una macchina virtuale su cui installare Docker |
+| PaaS | Platform as a Service | Una piattaforma che gestisce l'ambiente in cui eseguire i servizi |
+| SaaS | Software as a Service | GitHub per la gestione del codice e delle attività |
+
+Nel nostro caso abbiamo utilizzato GitHub per condividere
+il codice, organizzare il lavoro e gestire le Pull Request.
+
+Per eseguire automaticamente la pipeline abbiamo utilizzato
+GitHub Actions, che ci mette a disposizione un ambiente
+di esecuzione già configurato.
+
+Non abbiamo configurato un server cloud permanente.
+Per eseguire l'applicazione in locale utilizziamo
+Docker Compose.
+
+## Utilizzo delle risorse dinamiche
+
+Quando viene avviata una pipeline, GitHub Actions mette
+a disposizione un runner Ubuntu temporaneo.
+
+Su questo ambiente vengono scaricati i file del progetto,
+configurato Java ed eseguita la build.
+
+Durante i test di integrazione utilizziamo Testcontainers
+per avviare istanze temporanee di MySQL.
+
+Successivamente Docker Compose avvia i container
+dell'applicazione per effettuare gli smoke test.
+
+Al termine dell'esecuzione il runner viene eliminato
+insieme alle risorse locali utilizzate.
+
+Questo ci permette di eseguire le verifiche senza dover
+mantenere un server dedicato sempre acceso.
+
+## Confronto con altre tecnologie
+
+Di seguito riportiamo un confronto tra le scelte adottate nel
+progetto e alcune alternative comuni.
+
+| Scelta | Alternativa | Motivazione |
+| --- | --- | --- |
+| Docker Compose | Kubernetes | Per avviare i nostri servizi su un singolo computer era sufficiente Docker Compose. |
+| GitHub Actions | Jenkins | Avevamo già il progetto su GitHub e non era necessario configurare un altro server. |
+| Maven | Gradle | Maven ci permetteva di organizzare i tre moduli tramite un POM comune. |
+| JavaScript | React | Le pagine previste potevano essere realizzate con HTML, CSS e JavaScript senza aggiungere un framework. |
+| Testcontainers | H2 | Volevamo eseguire i test utilizzando lo stesso tipo di database dell'applicazione. |

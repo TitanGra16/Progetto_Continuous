@@ -45,6 +45,12 @@ public class GestoreEccezioni {
         return new ErroreResponse("RISORSA_NON_TROVATA", e.getMessage(), List.of());
     }
 
+    @ExceptionHandler(PrenotazioneNonTrovataException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErroreResponse prenotazioneNonTrovata(PrenotazioneNonTrovataException e) {
+        return new ErroreResponse("RISORSA_NON_TROVATA", e.getMessage(), List.of());
+    }
+
     @ExceptionHandler(PrenotazioneRifiutataException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public ErroreResponse prenotazioneRifiutata(PrenotazioneRifiutataException e) {

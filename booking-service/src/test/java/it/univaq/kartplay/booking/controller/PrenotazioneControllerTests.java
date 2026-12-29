@@ -2,6 +2,7 @@ package it.univaq.kartplay.booking.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -95,6 +96,39 @@ class PrenotazioneControllerTests {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codice").value(codice))
                 .andExpect(jsonPath("$.messaggio").isNotEmpty());
+    }
+
+    @Test
+    void prenotaConsultaAnnullaERiprenotaUltimoPosto() throws Exception {
+        Long sessioneId = inserisciSessione(domani, 1);
+        prenota(sessioneId, CLIENTE).andExpect(status().isCreated());
+        entityManager.flush();
+        entityManager.clear();
+        Long id = jdbcTemplate.queryForObject(
+                "SELECT prenotazione_id FROM prenotazione WHERE sessione_id = ? AND utente_id = ?",
+                Long.class, sessioneId, UTENTE);
+        mockMvc.perform(get("/api/v1/prenotazioni/mie").header(HttpHeaders.AUTHORIZATION, CLIENTE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].prenotazioneId").value(id))
+                .andExpect(jsonPath("$[0].stato").value("CONFERMATA"));
+        verificaPosti(0);
+        mockMvc.perform(delete("/api/v1/prenotazioni/{id}", id).header(HttpHeaders.AUTHORIZATION, CLIENTE))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/v1/prenotazioni/mie").header(HttpHeaders.AUTHORIZATION, CLIENTE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].stato").value("ANNULLATA"));
+        verificaPosti(1);
+        prenota(sessioneId, CLIENTE).andExpect(status().isOk())
+                .andExpect(jsonPath("$.prenotazioneId").value(id))
+                .andExpect(jsonPath("$.stato").value("CONFERMATA"));
+        entityManager.flush();
+        verificaPosti(0);
+    }
+
+    private void verificaPosti(int disponibili) throws Exception {
+        mockMvc.perform(get("/api/v1/sessioni").header(HttpHeaders.AUTHORIZATION, CLIENTE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].postiDisponibili").value(disponibili));
     }
 
     @Test

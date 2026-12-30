@@ -24,6 +24,7 @@ in più file per rendere più semplice la consultazione.
 | [Processo di sviluppo](docs/processo-sviluppo.md) | Metodo di lavoro e pianificazione |
 | [Workflow del team](docs/team-workflow.md) | Gestione delle attività e delle Pull Request |
 | [Architettura](docs/architecture.md) | Microservizi e scelte tecnologiche |
+| [Scelte tecnologiche](docs/scelte-tecnologiche.md) | Tecnologie utilizzate e motivazioni |
 | [API](docs/api.md) | Endpoint REST e modello dei dati |
 | [Continuous Integration](docs/ci-cd.md) | Pipeline e test automatici |
 | [DevSecOps](docs/devsecops.md) | Sicurezza e gestione dell'applicazione |

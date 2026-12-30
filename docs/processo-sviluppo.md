@@ -51,7 +51,7 @@ progetto su cui ciascuno ha lavorato maggiormente.
 | Giuseppe Maglione | Backlog, autenticazione, consultazione delle prenotazioni, risultati e documentazione |
 | Marco Marinanza | Architettura, sessioni, gestione delle gare e integrazione tra servizi |
 | Francesco Patricelli | Frontend, Docker Compose e integrazione delle interfacce |
-| Davide Benignetti | Database, migrazioni, pipeline CI e gestione delle prenotazioni |
+| Davide Benignetti | Database, migrazioni, pipeline CI, gestione dei tracciati e prenotazioni |
 
 Tutti i componenti contribuiscono anche ai test, alla
 documentazione e alla revisione del codice degli altri.

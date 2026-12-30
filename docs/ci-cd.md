@@ -17,8 +17,9 @@
 8. Lancia `scripts/smoke-test.sh`: controlla i tre servizi e il frontend e prova una registrazione vera, che passa dall'API al database.
 9. Se qualcosa va in errore, stampa lo stato e i log dei container.
 
-Il parametro `-T 3` permette a Maven di lavorare sui moduli
-in parallelo, riducendo i tempi di attesa della build.
+Il parametro `-T 3` permette a Maven di eseguire i moduli
+in parallelo. Abbiamo introdotto questa configurazione con
+l'obiettivo di ridurre i tempi di esecuzione della build.
 
 Utilizziamo il Maven Wrapper per eseguire la stessa versione
 di Maven sia in locale sia su GitHub Actions.

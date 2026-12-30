@@ -13,7 +13,7 @@ alla loro risoluzione.
 | Problema | Priorità | Stato | Riferimento |
 | --- | --- | --- | --- |
 | Test ridondanti | Media | Risolto | [#36](https://github.com/TitanGra16/Progetto_Continuous/issues/36) |
-| Tempi elevati della CI | Media | Risolto | [#38](https://github.com/TitanGra16/Progetto_Continuous/issues/38) |
+| Tempi elevati della CI | Media | Da monitorare | [#38](https://github.com/TitanGra16/Progetto_Continuous/issues/38) |
 | Test instabile sul formato delle date | Alta | Risolto | [#69](https://github.com/TitanGra16/Progetto_Continuous/issues/69) |
 | Documentazione non aggiornata | Media | In corso | [#67](https://github.com/TitanGra16/Progetto_Continuous/issues/67) |
 
@@ -35,15 +35,27 @@ L'intervento è stato effettuato nella PR #37.
 ## Tempi di esecuzione della CI
 
 Durante le prove in locale abbiamo notato che la build
-richiedeva parecchio tempo, anche perché i tre moduli
-venivano eseguiti uno dopo l'altro.
+richiedeva parecchio tempo.
 
-Dato che i microservizi sono indipendenti, abbiamo
-utilizzato l'opzione -T 3 di Maven per eseguire
-i moduli in parallelo.
+Abbiamo quindi introdotto l'esecuzione parallela dei moduli
+Maven tramite l'opzione `-T 3` e rivisto alcune configurazioni
+dei test.
 
-In questo modo abbiamo cercato di ridurre i tempi
-di attesa durante lo sviluppo.
+Confrontando due esecuzioni su GitHub Actions abbiamo
+ottenuto i seguenti risultati.
+
+| Esecuzione | Tempo Maven |
+| --- | --- |
+| Prima della modifica | 1 minuto e 25 secondi |
+| Dopo la modifica | 1 minuto e 31 secondi |
+
+In queste due esecuzioni non abbiamo riscontrato un
+miglioramento dei tempi sulla CI. Dato che i tempi possono
+variare tra un'esecuzione e l'altra, abbiamo deciso di
+continuare a monitorarli.
+
+- [Pipeline precedente](https://github.com/TitanGra16/Progetto_Continuous/actions/runs/52027396865)
+- [Pipeline successiva](https://github.com/TitanGra16/Progetto_Continuous/actions/runs/52029595363)
 
 ## Test sul formato delle date
 

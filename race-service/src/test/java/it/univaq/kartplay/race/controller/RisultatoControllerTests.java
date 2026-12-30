@@ -26,7 +26,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Verifica HTTP, permessi e salvataggio su MySQL per la registrazione dei tempi (UE-17). */
+/** Verifica HTTP, permessi e salvataggio su MySQL per la registrazione dei tempi (UE-18). */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional

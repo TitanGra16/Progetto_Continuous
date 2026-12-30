@@ -6,7 +6,7 @@ import java.util.Optional;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-/** Accesso JDBC ai risultati e ai controlli locali sulla gara in {@code race_db} (UE-17). */
+/** Accesso JDBC ai risultati e ai controlli locali sulla gara in {@code race_db} (UE-18). */
 @Repository
 public class RisultatoRepository {
 

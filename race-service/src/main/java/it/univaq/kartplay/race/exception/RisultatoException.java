@@ -2,7 +2,7 @@ package it.univaq.kartplay.race.exception;
 
 import org.springframework.http.HttpStatus;
 
-/** Eccezione di dominio per errori nella registrazione dei risultati di gara (UE-17). */
+/** Eccezione di dominio per errori nella registrazione dei risultati di gara (UE-18). */
 public class RisultatoException extends RuntimeException {
 
     private final HttpStatus stato;

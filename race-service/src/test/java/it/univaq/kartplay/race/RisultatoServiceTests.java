@@ -22,7 +22,7 @@ import org.springframework.transaction.support.SimpleTransactionStatus;
 import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Test unitari essenziali per la logica di {@link RisultatoService} (UE-17). */
+/** Test unitari essenziali per la logica di {@link RisultatoService} (UE-18). */
 class RisultatoServiceTests {
 
     private final BookingServiceClient booking = mock(BookingServiceClient.class);

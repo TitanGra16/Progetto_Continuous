@@ -9,7 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Gestisce l'inserimento e la correzione dei tempi migliori delle gare concluse (UE-17). */
+/** Gestisce l'inserimento e la correzione dei tempi migliori delle gare concluse (UE-18). */
 @Service
 public class RisultatoService {
 

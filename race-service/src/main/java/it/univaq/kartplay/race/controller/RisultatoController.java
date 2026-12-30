@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Endpoint REST per l'inserimento e la correzione dei tempi di gara (UE-17, solo gestore). */
+/** Endpoint REST per l'inserimento e la correzione dei tempi di gara (UE-18, solo gestore). */
 @RestController
 @RequestMapping("/api/v1/gare")
 public class RisultatoController {

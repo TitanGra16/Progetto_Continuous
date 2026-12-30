@@ -1,34 +1,49 @@
 # Scelte tecnologiche
 
-Queste sono le tecnologie e gli strumenti usati per la base del progetto. La traccia e il backlog del progetto finale non sono ancora formalizzati; le scelte applicative potranno essere riviste quando saranno definiti.
+Per realizzare Kart Play abbiamo scelto strumenti che ci
+permettessero di sviluppare, testare e avviare il progetto
+su computer diversi.
 
-| Cosa ci serve | Per ora scegliamo | Alternativa / perché |
-| --- | --- | --- |
-| Linguaggio dell'esempio | Java 21 | Il corso cita Maven/Gradle; Java è comodo per provare build e JUnit. |
-| Build | Maven | Gradle andrebbe bene, ma partire con Maven ci sembra più semplice. |
-| Test | JUnit 5 | Integrato nel progetto Maven. |
-| Pipeline | GitHub Actions | È dentro GitHub; Jenkins sarebbe possibile ma richiede una configurazione separata. |
-| Container | Docker | Per provare avvio e versione dell'immagine. |
-| Più container | Docker Compose | Il professore lo permette come alternativa a Kubernetes nei progetti semplici. |
-| Gestione codice | GitHub Flow | Branch temporaneo per attività, PR verso `Main`, review e squash merge. |
-| Product Backlog | Excel | User stories con ID, criteri di accettazione, priorità e stime; pianificazione settimanale sullo stesso strumento. |
-| Attività e stato | GitHub Issues + GitHub Projects | Issues per le attività operative; il Project è la fonte dello stato Kanban. |
+## Tecnologie utilizzate
 
-## XaaS / cloud
+| Tecnologia | Utilizzo |
+| --- | --- |
+| Java 21 | Sviluppo del backend |
+| Spring Boot | Realizzazione dei tre microservizi |
+| Spring Security | Autenticazione e controllo degli accessi |
+| MySQL | Memorizzazione dei dati |
+| Flyway | Gestione delle migrazioni del database |
+| HTML, CSS e JavaScript | Realizzazione del frontend |
+| Nginx | Distribuzione dei file statici |
+| Maven | Compilazione e gestione delle dipendenze |
+| JUnit | Test automatici |
+| Testcontainers | Test di integrazione con MySQL |
+| Docker | Creazione delle immagini |
+| Docker Compose | Avvio dell'applicazione |
+| GitHub Actions | Esecuzione della pipeline CI |
+| GitHub Projects | Organizzazione delle attività |
+| Excel | Product Backlog e pianificazione |
 
-Servizi e ambienti effettivamente usati:
+## Motivazioni
 
-- **SaaS:** GitHub per repository, Issues, Pull Requests, Project e automazioni.
-- **IaaS / PaaS:** da scegliere **solo se servirà** un hosting o ambiente cloud vero.
-- **Risorse dinamiche:** per adesso eseguiamo l'esempio in container Docker in locale.
+Abbiamo scelto Spring Boot per realizzare i microservizi
+e Maven per gestire le dipendenze e la compilazione dei
+diversi moduli.
 
-Non affermiamo di aver fatto un deploy su AWS/Azure: al momento non l'abbiamo fatto, e la consegna del professore permette di motivare le scelte.
+Per il frontend abbiamo utilizzato HTML, CSS e JavaScript,
+dato che le funzionalità previste potevano essere realizzate
+senza aggiungere altri framework.
 
-## Alternative da citare nella relazione
+Docker Compose ci permette di avviare l'applicazione
+utilizzando una configurazione comune.
 
-- Jenkins rispetto a GitHub Actions.
-- Gradle rispetto a Maven.
-- Kubernetes rispetto a Docker Compose.
-- Architettura monolitica/modulare rispetto a microservizi.
+Per la gestione del codice e delle attività abbiamo
+utilizzato GitHub, sfruttando anche GitHub Actions per
+eseguire automaticamente i test.
 
-Sono confronti da completare usando l'esperienza fatta sul progetto finale.
+## Approfondimenti
+
+- [Architettura e confronto tra tecnologie](architecture.md)
+- [Continuous Integration](ci-cd.md)
+- [Processo di sviluppo](processo-sviluppo.md)
+- [DevSecOps](devsecops.md)

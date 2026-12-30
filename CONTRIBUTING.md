@@ -132,7 +132,15 @@ Se Git segnala conflitti:
 
 ## Product Backlog, Issues e Project
 
-Il **Product Backlog** è organizzato su Excel per raccogliere user stories con ID, criteri di accettazione, priorità e stime. La traccia e i contenuti del backlog finale non sono ancora formalizzati. Anche gli obiettivi e le attività pianificate per la settimana sono organizzati su Excel. Non aggiungere stime o priorità all'Issue come sostituti dei dati del backlog.
+Il **Product Backlog** di Kart Play è organizzato su Excel
+e contiene le user story, i criteri di accettazione,
+le priorità e le stime concordate tramite Planning Poker.
+
+Nello stesso file sono riportati gli obiettivi settimanali,
+le attività assegnate e i risultati ottenuti.
+
+Le GitHub Issues vengono utilizzate per gestire le singole
+attività durante lo sviluppo.
 
 Apriamo GitHub Issues per le attività operative, usando i modelli disponibili (attività, funzionalità e bug). Quando applicabile, riportiamo nell'Issue l'ID della user story Excel. La board privata [Progetto Continuous](https://github.com/users/TitanGra16/projects/6/views/1) è la fonte dello stato:
 

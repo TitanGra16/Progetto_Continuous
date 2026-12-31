@@ -4,6 +4,8 @@ import it.univaq.kartplay.race.exception.NonAutenticatoException;
 import it.univaq.kartplay.race.exception.ServizioNonDisponibileException;
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -72,5 +74,28 @@ public class UserServiceClient {
             throw new ServizioNonDisponibileException();
         }
         return sessione;
+    }
+
+    public record NomePubblico(long utenteId, String nome, String cognome) {}
+
+    public Map<Long, NomePubblico> nomiPubblici(List<Long> utentiId) {
+        if (utentiId.isEmpty()) return Map.of();
+        try {
+            NomePubblico[] risposta = restClient.post()
+                    .uri("/api/v1/interno/utenti/nomi-pubblici")
+                    .body(Map.of("utentiId", utentiId))
+                    .retrieve().body(NomePubblico[].class);
+            if (risposta == null) throw new ServizioNonDisponibileException();
+            Map<Long, NomePubblico> nomi = new HashMap<>();
+            for (NomePubblico nome : risposta) {
+                if (nome == null || nome.nome() == null || nome.cognome() == null) {
+                    throw new ServizioNonDisponibileException();
+                }
+                nomi.put(nome.utenteId(), nome);
+            }
+            return nomi;
+        } catch (RestClientException e) {
+            throw new ServizioNonDisponibileException();
+        }
     }
 }

@@ -103,6 +103,8 @@ class RisultatoControllerTests {
         inviaTempo(10L, 1L, GESTORE, "{\"tempoMiglioreMs\": 0}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codice").value("RICHIESTA_NON_VALIDA"));
+        inviaTempo(10L, 1L, GESTORE, "{\"tempoMiglioreMs\": 75432.89}")
+                .andExpect(status().isBadRequest());
 
         when(bookingServiceClient.gare(null, null, null)).thenReturn(List.of(garaConclusa(50L)));
         inviaTempo(999L, 1L, GESTORE, "{\"tempoMiglioreMs\": 75000}")

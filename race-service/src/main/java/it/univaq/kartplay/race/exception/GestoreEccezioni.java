@@ -27,6 +27,18 @@ public class GestoreEccezioni {
         return new ErroreResponse("SERVIZIO_DIPENDENTE_NON_DISPONIBILE", errore.getMessage(), List.of());
     }
 
+    @ExceptionHandler(GaraNonTrovataException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErroreResponse garaNonTrovata(GaraNonTrovataException errore) {
+        return new ErroreResponse("RISORSA_NON_TROVATA", errore.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(IscrizioneRifiutataException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErroreResponse iscrizioneRifiutata(IscrizioneRifiutataException errore) {
+        return new ErroreResponse(errore.getCodice(), errore.getMessage(), List.of());
+    }
+
     @ExceptionHandler({MethodArgumentTypeMismatchException.class, IllegalArgumentException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErroreResponse filtri() {

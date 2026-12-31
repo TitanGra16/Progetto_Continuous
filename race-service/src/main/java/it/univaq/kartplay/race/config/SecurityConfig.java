@@ -47,6 +47,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/gare").hasAnyRole("CLIENTE", "GESTORE")
                         // È esposto solo /actuator/health, gli altri percorsi rispondono 404.
                         .requestMatchers(HttpMethod.GET, "/actuator/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/gare/{garaId}/iscrizioni").hasRole("GESTORE")
                         .anyRequest().denyAll()
                 )
                 .exceptionHandling(errori -> errori

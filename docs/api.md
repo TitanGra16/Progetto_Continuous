@@ -414,6 +414,16 @@ ricevono la stessa posizione. Gli endpoint di lettura non restituiscono email.
 La cronologia del tracciato è filtrata sui risultati pubblicati e non esclude
 le gare passate di un tracciato disattivato.
 
+#### Partecipanti alla gara (UE-15)
+
+Per una gara esistente, anche senza iscritti, il gestore riceve un oggetto
+con `garaId`, `capienza`, `numeroIscritti`, `postiDisponibili` e `partecipanti`.
+La lista contiene solo le iscrizioni confermate, ordinate per `iscrizioneId`.
+Ogni voce riporta `iscrizioneId`, `nome`, `cognome` e `tempoMiglioreMs` (nullo
+se il tempo non è stato registrato). I conteggi derivano dalla stessa lista.
+Se mancano i dati dei piloti, il servizio risponde con `503` per evitare
+di mostrare un elenco parziale. Un cliente riceve `403`, un visitatore `401`.
+
 ### API interne tra microservizi
 
 | Metodo e percorso | Permesso | Richiesta | Risposta e condizioni |

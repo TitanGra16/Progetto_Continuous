@@ -16,6 +16,7 @@ frontend/
   tracciati.html      Catalogo pubblico dei tracciati attivi
   tracciato.html      Dettaglio pubblico di un tracciato
   gare.html           Gare future e posti disponibili (cliente e gestore)
+  partecipanti.html   Iscritti confermati, posti e tempi per gara (solo gestore)
   sessioni.html       Elenco e disponibilità delle sessioni future (utenti autenticati)
   gestione-tracciati.html  Gestione dei tracciati attivi (solo gestore)
   css/style.css       Stile comune (colori, layout, menu, messaggi, pulsanti, moduli, tabelle)
@@ -134,6 +135,10 @@ La configurazione di Nginx:
 - In `gestione-tracciati.html` il gestore può creare, modificare e disattivare
   i tracciati. L'elenco mostra solo quelli attivi. La disattivazione conserva
   i dati e lo storico. La descrizione è obbligatoria (massimo 1000 caratteri).
+- In `partecipanti.html` il gestore seleziona una gara tra quelle restituite
+  da Booking. La pagina legge `GET /api/v1/gare/{garaId}/iscrizioni` dal Race
+  Service. **Aggiorna elenco** ricarica le gare e mantiene la selezione se
+  ancora disponibile. Senza iscritti restano visibili capienza e posti liberi.
 - In `gare.html` il cliente e il gestore consultano le gare future tramite
   `GET /api/v1/gare` del Race Service. Le gare esaurite restano visibili.
   Se non ci sono gare viene mostrato un avviso. Se il servizio non risponde,

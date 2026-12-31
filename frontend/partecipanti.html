@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Partecipanti — Kart Play</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- home.css contiene il tema scuro (classe pagina-home), riutilizzato anche qui. -->
+    <link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="css/gestione-gare.css">
+    <link rel="stylesheet" href="css/partecipanti.css">
+    <script type="module" src="js/pagine/partecipanti.js"></script>
+</head>
+<body class="pagina-home pagina-gestione">
+    <a class="salta-al-contenuto" href="#contenuto">Vai al contenuto</a>
+
+    <header class="intestazione">
+        <div class="contenitore intestazione__riga">
+            <a class="logo" href="index.html">Kart Play</a>
+            <nav id="navigazione" aria-label="Navigazione principale"></nav>
+        </div>
+    </header>
+
+    <main id="contenuto" class="contenitore">
+        <noscript>
+            <p class="messaggio messaggio--errore">Per usare Kart Play è necessario abilitare JavaScript.</p>
+        </noscript>
+
+        <p class="etichetta-sezione">Area gestore</p>
+        <h1 class="home-titolo gestione-titolo">Partecipanti</h1>
+
+        <!-- tabindex="-1": lo script può portare qui il focus dopo ogni operazione. -->
+        <div id="messaggi" class="messaggi" aria-live="polite" tabindex="-1"></div>
+
+        <p id="stato" role="status"></p>
+        <div id="gestione" hidden>
+            <div class="filtri-partecipanti">
+                <div class="campo">
+                    <label for="gara">Seleziona gara</label>
+                    <select id="gara"></select>
+                </div>
+                <button class="pulsante" id="aggiorna" type="button">Aggiorna elenco</button>
+            </div>
+            <section id="riepilogo" class="gestione-scheda" hidden aria-labelledby="titolo-gara">
+                <h2 class="gestione-sottotitolo" id="titolo-gara"></h2>
+                <p id="dettagli"></p>
+                <dl class="conteggi">
+                    <div><dt>Iscritti</dt><dd id="iscritti"></dd></div>
+                    <div><dt>Capienza</dt><dd id="capienza"></dd></div>
+                    <div><dt>Posti liberi</dt><dd id="liberi"></dd></div>
+                </dl>
+                <p id="vuoto" hidden>Nessuna iscrizione confermata.</p>
+                <table id="tabella" aria-label="Partecipanti confermati">
+                    <thead><tr><th scope="col">Pilota</th><th scope="col">Miglior tempo</th></tr></thead>
+                    <tbody id="piloti"></tbody>
+                </table>
+                <p id="legenda" hidden>&mdash; Tempo non registrato</p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="piede">
+        <div class="contenitore">
+            <p>Kart Play — gruppo MelonMusk, Università degli Studi dell'Aquila</p>
+        </div>
+    </footer>
+</body>
+</html>

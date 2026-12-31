@@ -22,6 +22,7 @@ export const VOCI_NAVIGAZIONE = Object.freeze([
     { etichetta: "Storico tempi", pagina: null, ruoli: AUTENTICATI, userStory: "UE-21" },
     { etichetta: "Gestione tracciati", pagina: "gestione-tracciati.html", ruoli: [RUOLI.GESTORE], userStory: "UE-03" },
     { etichetta: "Gestione gare", pagina: "gestione-gare.html", ruoli: [RUOLI.GESTORE], userStory: "UE-12" },
+    { etichetta: "Partecipanti", pagina: "partecipanti.html", ruoli: [RUOLI.GESTORE], userStory: "UE-15" },
     { etichetta: "Gestione sessioni", pagina: "gestione-sessioni.html", ruoli: [RUOLI.GESTORE], userStory: "UE-06" },
     { etichetta: "Registrati", pagina: "registrazione.html", ruoli: [RUOLI.VISITATORE], userStory: "UE-04" },
     { etichetta: "Accedi", pagina: "accesso.html", ruoli: [RUOLI.VISITATORE], userStory: "UE-05" },

@@ -27,10 +27,17 @@
         <div id="messaggi" class="messaggi" aria-live="polite"></div>
 
         <p class="etichetta-sezione">Kart Play · Competizioni</p>
-        <h1 id="titolo" tabindex="-1" class="sessioni-titolo">Gare in programma</h1>
+        <h1 id="titolo" tabindex="-1" class="sessioni-titolo">Gare</h1>
+        <div id="filtri-gare" hidden>
+            <label for="periodo">Mostra</label>
+            <select id="periodo">
+                <option value="FUTURA">Gare in programma</option>
+                <option value="CONCLUSA">Gare con risultati pubblicati</option>
+            </select>
+            <button id="riprova" type="button" class="pulsante pulsante--secondario sessioni-errore__azione" hidden>Riprova</button>
+        </div>
         <p id="stato" role="status">Caricamento delle gare…</p>
         <a id="accesso" class="pulsante sessioni-errore__azione" href="accesso.html" hidden>Vai all'accesso</a>
-        <button id="riprova" type="button" class="pulsante sessioni-errore__azione" hidden>Riprova</button>
         <div id="elenco-gare" class="sessioni-griglia"></div>
     </main>
 

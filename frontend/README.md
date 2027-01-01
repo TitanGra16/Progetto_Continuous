@@ -143,6 +143,20 @@ La configurazione di Nginx:
   `GET /api/v1/gare` del Race Service. Le gare esaurite restano visibili.
   Se non ci sono gare viene mostrato un avviso. Se il servizio non risponde,
   il pulsante Riprova permette di aggiornare l'elenco.
+  "Aggiorna gare" ricarica i dati senza cambiare filtro. Il filtro per le gare
+  con risultati pubblicati usa `GET /api/v1/gare?periodo=CONCLUSA` e mostra
+  solo le gare con `risultatiPubblicati` uguale a `true`, dalla più recente.
+  Per le gare future il cliente vede lo stato da `GET /api/v1/iscrizioni/mie`.
+  Con posti disponibili e senza iscrizione attiva, "Iscriviti" invia
+  `POST /api/v1/gare/{garaId}/iscrizioni` senza corpo e ricarica i dati.
+  In caso di rifiuto la pagina mostra il messaggio del servizio. Se lo stato
+  non è verificabile (servizio non disponibile, dati non validi o più
+  iscrizioni per la stessa gara), le gare restano visibili senza il pulsante.
+  Al cambio di sessione la pagina scarta le risposte precedenti.
+  Per le gare pubblicate "Mostra classifica" richiede
+  `GET /api/v1/gare/{garaId}/classifica` e mantiene le posizioni del servizio.
+  Se il servizio risponde con 403 la pagina segnala il permesso mancante.
+  Con 401 la sessione scaduta viene chiusa e la pagina invita ad accedere.
 - In `sessioni.html` clienti e gestori possono consultare le sessioni future
   sui tracciati attivi, filtrare per tracciato e intervallo temporale e vedere
   posti residui e stato (`Prenotabile` / `Esaurita`). I clienti possono prenotare
@@ -153,4 +167,7 @@ La configurazione di Nginx:
 - In `iscrizioni.html` il cliente autenticato consulta le proprie iscrizioni
   alle gare, incluse quelle annullate, con gara, tracciato, data, orario e
   stato. Prima compaiono le gare future, dalla più vicina, poi quelle passate.
-- Non sono presenti test automatici del codice JavaScript.
+- La pagina delle gare ha test automatici in `test/gare.test.js`. Usano il test
+  runner di Node.js (versione 22 o successiva), senza dipendenze da installare:
+  dalla cartella `frontend` eseguire `node --test`. Le risposte del Race Service
+  sono simulate. `package.json` serve solo a indicare che i file sono moduli ES.

@@ -49,6 +49,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/actuator/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/gare/{garaId}/iscrizioni").hasRole("GESTORE")
                         .requestMatchers(HttpMethod.POST, "/api/v1/gare/*/iscrizioni").hasRole("CLIENTE")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/iscrizioni/mie").hasRole("CLIENTE")
                         .anyRequest().denyAll()
                 )
                 .exceptionHandling(errori -> errori

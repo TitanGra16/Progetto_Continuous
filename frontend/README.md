@@ -164,6 +164,9 @@ La configurazione di Nginx:
 - In `prenotazioni.html` il cliente autenticato può consultare
   le proprie prenotazioni, incluse quelle annullate, visualizzando
   tracciato, data, orario e stato.
+- In `iscrizioni.html` il cliente autenticato consulta le proprie iscrizioni
+  alle gare, incluse quelle annullate, con gara, tracciato, data, orario e
+  stato. Prima compaiono le gare future, dalla più vicina, poi quelle passate.
 - La pagina delle gare ha test automatici in `test/gare.test.js`. Usano il test
   runner di Node.js (versione 22 o successiva), senza dipendenze da installare:
   dalla cartella `frontend` eseguire `node --test`. Le risposte del Race Service

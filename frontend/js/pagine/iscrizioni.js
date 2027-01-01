@@ -8,6 +8,7 @@ const stato = document.getElementById("stato");
 
 const formatoData = new Intl.DateTimeFormat("it-IT", { dateStyle: "medium" });
 const formatoOra = new Intl.DateTimeFormat("it-IT", { timeStyle: "short" });
+let versione = 0;
 
 function creaDato(etichetta, valore) {
     const contenitore = crea("div", { classe: "sessione-scheda__dato" });
@@ -47,9 +48,14 @@ function creaScheda(iscrizione) {
 }
 
 async function caricaIscrizioni() {
+    // Se la sessione cambia durante il caricamento, la risposta tardiva va scartata.
+    const corrente = ++versione;
     elenco.replaceChildren();
-    if (ruoloCorrente() !== RUOLI.CLIENTE) {
-        stato.textContent = "Pagina riservata ai clienti.";
+    const ruolo = ruoloCorrente();
+    if (ruolo !== RUOLI.CLIENTE) {
+        stato.textContent = ruolo === RUOLI.VISITATORE
+            ? "Accedi per consultare le tue iscrizioni."
+            : "Pagina riservata ai clienti.";
         return;
     }
 
@@ -57,9 +63,11 @@ async function caricaIscrizioni() {
     try {
         // L'ordine è già quello deciso dal Race Service.
         const iscrizioni = await richiesta("race", "/iscrizioni/mie", { autenticata: true });
+        if (corrente !== versione) return;
         elenco.replaceChildren(...iscrizioni.map(creaScheda));
         stato.textContent = iscrizioni.length === 0 ? "Non hai ancora effettuato alcuna iscrizione." : "";
     } catch (errore) {
+        if (corrente !== versione) return;
         stato.textContent = errore.message;
     }
 }

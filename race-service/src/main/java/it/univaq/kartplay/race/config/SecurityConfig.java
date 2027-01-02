@@ -45,6 +45,7 @@ public class SecurityConfig {
                         AnonymousAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/v1/gare").hasAnyRole("CLIENTE", "GESTORE")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/gare/*/iscrizioni/*/risultato").hasRole("GESTORE")
                         // È esposto solo /actuator/health, gli altri percorsi rispondono 404.
                         .requestMatchers(HttpMethod.GET, "/actuator/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/gare/{garaId}/iscrizioni").hasRole("GESTORE")

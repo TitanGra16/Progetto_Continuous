@@ -116,4 +116,23 @@ public class RisultatoRepository {
                 """;
         jdbc.update(sql, Map.of("iscrizioneId", iscrizioneId, "tempoMiglioreMs", tempoMiglioreMs));
     }
+
+    /**
+     * Recupera i risultati della gara.
+     *
+     * @param garaId identificativo della gara
+     * @return lista di mappe contenenti i risultati
+     */
+    public List<Map<String, Object>> recuperaRisultati(long garaId) {
+        String sql = """
+                SELECT i.iscrizione_id, i.utente_id, i.stato, r.tempo_migliore_ms
+                FROM iscrizione i
+                LEFT JOIN risultato r ON i.iscrizione_id = r.iscrizione_id
+                WHERE i.gara_id = :garaId
+                    AND i.stato = 'CONFERMATA'
+        """;
+
+        List<Map<String, Object>> risultati = jdbc.queryForList(sql, Map.of("garaId", garaId));
+        return risultati;
+    }
 }

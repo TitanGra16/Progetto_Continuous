@@ -150,4 +150,7 @@ La configurazione di Nginx:
 - In `prenotazioni.html` il cliente autenticato può consultare
   le proprie prenotazioni, incluse quelle annullate, visualizzando
   tracciato, data, orario e stato.
+- In `iscrizioni.html` il cliente autenticato consulta le proprie iscrizioni
+  alle gare, incluse quelle annullate, con gara, tracciato, data, orario e
+  stato. Prima compaiono le gare future, dalla più vicina, poi quelle passate.
 - Non sono presenti test automatici del codice JavaScript.

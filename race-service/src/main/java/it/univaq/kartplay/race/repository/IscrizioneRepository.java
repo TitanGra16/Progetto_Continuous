@@ -15,6 +15,7 @@ public class IscrizioneRepository {
     public record Riepilogo(long confermate, boolean risultatiPubblicati) {}
     public enum StatoIscrizione { CONFERMATA, ANNULLATA }
     public record IscrizioneEsistente(long iscrizioneId, StatoIscrizione stato) {}
+    public record IscrizioneCliente(long iscrizioneId, long garaId, StatoIscrizione stato) {}
 
     private final NamedParameterJdbcTemplate jdbc;
 
@@ -62,6 +63,24 @@ public class IscrizioneRepository {
                         riga.getLong("iscrizione_id"),
                         StatoIscrizione.valueOf(riga.getString("stato"))));
         return trovate.stream().findFirst();
+    }
+
+    /** Iscrizioni del cliente, anche annullate; con {@code stato} nullo non applica il filtro. */
+    public List<IscrizioneCliente> trovaPerUtente(long utenteId, StatoIscrizione stato) {
+        String sql = """
+                SELECT iscrizione_id, gara_id, stato
+                FROM iscrizione
+                WHERE utente_id = :utenteId
+                """;
+        MapSqlParameterSource parametri = new MapSqlParameterSource("utenteId", utenteId);
+        if (stato != null) {
+            sql += " AND stato = :stato";
+            parametri.addValue("stato", stato.name());
+        }
+        return jdbc.query(sql, parametri, (riga, numero) -> new IscrizioneCliente(
+                riga.getLong("iscrizione_id"),
+                riga.getLong("gara_id"),
+                StatoIscrizione.valueOf(riga.getString("stato"))));
     }
 
     public long creaIscrizione(long garaId, long utenteId) {
